@@ -218,3 +218,10 @@ test('Đo chỉ số cho bé: trang, file JS, menu, sitemap', async () => {
   assert.match((await req('GET', '/')).text, /dcs-teaser/);
   assert.match((await req('GET', '/sitemap.xml')).text, /do-chi-so/);
 });
+
+test('Sản phẩm nhóm Sữa hiện câu bắt buộc về sữa mẹ, miến thì không', async () => {
+  const s = get("SELECT p.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE c.slug = 'sua' AND p.active = 1");
+  assert.match((await req('GET', '/san-pham/' + s.slug)).text, /Sữa mẹ là thức ăn tốt nhất/);
+  const m = get('SELECT slug FROM products WHERE priority = 100');
+  assert.doesNotMatch((await req('GET', '/san-pham/' + m.slug)).text, /Sữa mẹ là thức ăn tốt nhất/);
+});
