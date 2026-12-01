@@ -49,7 +49,15 @@ Nên định kỳ tải bản sao lưu về máy khác / Google Drive (VPS hỏn
 scp polome:/var/backups/polome/shop-$(date +%F).db .
 ```
 
-## 4. Gắn tên miền + HTTPS (khi có tên miền)
+## 4. Nhập nhiều sản phẩm cùng lúc
+Chuẩn bị `products.json` + thư mục ảnh (định dạng ghi ở đầu `tools/import-products.js`). Script **chỉ thêm mới**, sản phẩm trùng đường dẫn sẽ bị bỏ qua.
+```bash
+polome-backup                                        # (trên VPS) sao lưu trước
+scp -r thu-muc-nhap polome:/tmp/nhap                 # (trên máy) gửi lên – để ở /tmp, user polome không đọc được /root
+ssh polome "chown -R polome: /tmp/nhap && cd /opt/polome && sudo -u polome node tools/import-products.js /tmp/nhap/products.json /tmp/nhap/img && rm -rf /tmp/nhap"
+```
+
+## 5. Gắn tên miền + HTTPS (khi có tên miền)
 1. Trỏ bản ghi **A** của tên miền (và `www`) về `160.250.4.124`.
 2. Trên VPS:
 ```bash

@@ -60,10 +60,17 @@ nên **không bê nguyên** được. Quyết định:
   quyền xem đơn, đăng ký nhận đơn cũ, đăng nhập admin, xử lý/huỷ đơn hoàn kho, CRUD sản phẩm có upload, CRUD danh mục/banner/trang/mã/cài đặt, phân quyền nhân viên, chặn CSRF.
 - [x] Kiểm tra tay trên trình duyệt: luồng Mua ngay → thanh toán → áp mã → đặt hàng; dashboard; giao diện mobile.
 
+### Dữ liệu (01/12/2026)
+- [x] 20 sản phẩm mẫu tạo lúc cài đặt (ảnh trong `public/img/sample/`). **Giá gạch ngang của 20 sản phẩm này là giá tự đặt (+25%)** → cần sửa lại.
+- [x] Nhập thêm 49 sản phẩm còn lại từ Hương Chất Kids (trừ đồ lưu niệm) bằng `tools/import-products.js`, giữ nguyên giá gốc của shop cũ;
+  thêm 3 danh mục *Dành cho mẹ*, *Thời trang*, *Chăm sóc bé* (đứng sau nhóm Food). Ảnh nằm trong `public/uploads/` trên VPS (không có trong git, đã được sao lưu hằng ngày).
+  Bản DB trước khi nhập: `/var/backups/polome/shop-truoc-nhap-kids.db`. Tổng: 69 sản phẩm, 10 danh mục.
+- [ ] Ảnh của cả 69 sản phẩm còn logo Hương Chất Kids → thay ảnh Polome.
+
 ## 5. Việc tiếp theo (đề xuất)
 1. **Thay dữ liệu thật**: sản phẩm, ảnh (ảnh mẫu hiện còn logo shop cũ), giá, mô tả, thông tin thương hiệu – làm trong Admin.
 2. **Phong cách riêng Polome**: logo, màu, font, ảnh banner thiết kế riêng.
-3. **Tên miền + HTTPS** (xem DEPLOY.md mục 4).
+3. **Tên miền + HTTPS** (xem DEPLOY.md mục 5).
 4. Thông báo đơn mới qua Zalo / Telegram / email cho chủ shop.
 5. Thanh toán chuyển khoản VietQR (repo nguồn đã có sẵn thuật toán `vietqrPayload` để tái sử dụng).
 6. Đánh giá sản phẩm của khách, bài viết / cẩm nang (blog) cho SEO.
