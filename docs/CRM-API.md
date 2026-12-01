@@ -54,6 +54,7 @@ Trạng thái đơn: `pending` (chờ xác nhận) · `confirmed` (đã xác nh�
 ## 3. Khách hàng, sản phẩm, tồn kho
 
 - `GET /customers?since=<created_at>&limit=` – khách mới (tên, SĐT, email, địa chỉ, số đơn, tổng chi). Phân trang bằng `next` như đơn.
+- `POST /customers` – CRM đẩy khách về web, kể cả **chi tiêu và số đơn mua trước khi có web** (để Thành viên / hạng tính đủ). Body: `{ "customers": [{ "phone": "0912345678", "name": "…", "email": "…", "address": "…", "spent": 6000000, "orders": 3, "note": "…" }] }` (tối đa 1000 khách / lần; gửi lại cùng SĐT là cập nhật). Trả `{ ok, saved, invalid_phones }`.
 - `GET /products` – toàn bộ sản phẩm: `id, sku, name, slug, price, stock, sold, active, variants[{label, price}]`.
 - `POST /products/<id>/stock` – đồng bộ tồn kho từ kho / CRM. Body: `{ "stock": 120 }`.
 

@@ -72,6 +72,8 @@ app.use(km.router({ express, hooks: {
 } }));
 app.use(async (req, res, next) => { res.locals.fp = req.path.startsWith('/admin') || req.path.startsWith('/api') ? {} : await km.flashMap(); next(); });
 app.use('/api/crm', require('./src/crm').api); // cổng kết nối CRM (khoá API)
+const reports = require('./src/bao-cao'); // gói 10: thống kê, nguồn khách, thành viên
+app.use(reports.router({ express, hooks: { isAdmin: req => !!staffUser(req), adminName: req => (staffUser(req) || {}).username, clientIp: req => req.ip } }));
 const mk = require('./src/mua-kem');
 app.use(mk.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
@@ -90,5 +92,6 @@ const PORT = process.env.PORT || 3000;
 if (require.main === module) {
   app.listen(PORT, () => console.log('Web chạy tại http://localhost:' + PORT));
   setInterval(() => aff.runScheduled().catch(console.error), 30 * 60 * 1000); // tự chốt kỳ hoa hồng ngày 10
+  setInterval(() => Promise.resolve(reports.runScheduled()).catch(console.error), 24 * 3600e3); // dọn số liệu truy cập cũ
 }
 module.exports = app;

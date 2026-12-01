@@ -1,0 +1,14 @@
+{
+  "name": "polome-admin-don-hang-thong-ke",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gói quản trị cho Polome: tổng quan doanh thu, nguồn khách & phễu, đơn hàng (trạng thái, in phiếu, CSV), thành viên (hạng, lịch sử mua). Chuyển từ hệ thống cũ. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "demo:reset": "node demo/server.mjs --reset",
+    "test": "node --test"
+  }
+}

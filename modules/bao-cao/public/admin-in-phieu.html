@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>In phiếu · Quản trị Polome</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="/bao-cao/assets/admin-bao-cao.css?v=1">
+  <style id="pageSize">@page { size: A5 portrait; margin: 8mm; }</style>
+</head>
+<body class="bc bc-printpage">
+  <div class="bc-printbar bc-noprint">
+    <a href="/admin/bao-cao#don-hang">← Về danh sách đơn</a>
+    <label class="bc-field bc-inline">Loại phiếu<select id="inKieu"><option value="phieu">Phiếu bán hàng (có giá)</option><option value="dong-goi">Phiếu đóng gói (không giá)</option></select></label>
+    <label class="bc-field bc-inline">Khổ giấy<select id="inKho"><option value="A5">A5</option><option value="A4">A4</option><option value="A6">A6 (100×150 – máy in nhiệt)</option></select></label>
+    <button type="button" class="bc-btn" id="inNut">In</button>
+    <span class="bc-muted bc-small" id="inTT">Đang tải…</span>
+  </div>
+  <main id="inBody"></main>
+  <script src="/bao-cao/assets/admin-in-phieu.js?v=1"></script>
+</body>
+</html>

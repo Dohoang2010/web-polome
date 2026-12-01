@@ -89,6 +89,21 @@ api.get('/customers', (req, res) => {
     FROM customers c WHERE c.created_at > ? ORDER BY c.created_at, c.id LIMIT ?`, since, limit);
   res.json({ ok: true, count: rows.length, next: rows.length ? rows[rows.length - 1].created_at : since, customers: rows });
 });
+// CRM đẩy khách hàng (kể cả chi tiêu / số đơn mua trước khi có web) → cộng vào Thành viên & hạng
+api.post('/customers', (req, res) => {
+  const list = Array.isArray(req.body.customers) ? req.body.customers : [req.body];
+  let n = 0; const bad = [];
+  for (const c of list.slice(0, 1000)) {
+    const phone = String(c.phone || '').replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0');
+    if (!/^0\d{9}$/.test(phone)) { bad.push(c.phone); continue; }
+    run(`INSERT INTO crm_customers (phone, name, email, address, spent, orders, note) VALUES (?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(phone) DO UPDATE SET name = excluded.name, email = excluded.email, address = excluded.address, spent = excluded.spent, orders = excluded.orders, note = excluded.note, updated_at = datetime('now','localtime')`,
+      phone, String(c.name || '').slice(0, 100), String(c.email || '').slice(0, 100), String(c.address || '').slice(0, 300),
+      Math.max(0, Math.round(Number(c.spent) || 0)), Math.max(0, Math.round(Number(c.orders) || 0)), String(c.note || '').slice(0, 300));
+    n++;
+  }
+  res.json({ ok: true, saved: n, invalid_phones: bad });
+});
 api.get('/products', (req, res) => {
   res.json({ ok: true, products: all('SELECT id, sku, name, slug, price, stock, sold, active, variants FROM products ORDER BY id')
     .map(p => ({ ...p, active: !!p.active, variants: JSON.parse(p.variants || '[]').map(v => ({ label: v.label, price: v.price })) })) });

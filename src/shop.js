@@ -170,6 +170,7 @@ function setOrderStatus(id, status, note, by) {
   });
   if (o.status !== status) require('./aff').statusChanged(o.code, status);
   if (by !== 'CRM') require('./crm').notify('order.status', o.code); // báo CRM, trừ khi chính CRM đổi
+  if (o.status !== status) Promise.resolve(require('./bao-cao').orderStatusChanged(o.code, { done: 'delivered' }[status] || status, { from: o.status, by })).catch(() => {}); // lịch sử trạng thái (gói 10)
   if (status === 'cancelled' && o.status !== 'cancelled') require('./khuyen-mai').orderStatusChanged(o.code, 'cancelled'); // trả lượt mã
 }
 

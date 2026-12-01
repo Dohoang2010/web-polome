@@ -139,6 +139,7 @@ ${SELLER}` },
 <li><b>Khi viết đánh giá sản phẩm</b>: tên hiển thị, số sao, nội dung, ảnh bạn tải lên.</li>
 <li><b>Dữ liệu kỹ thuật</b>: lịch sử đơn hàng; cookie đăng nhập và giỏ hàng lưu trên trình duyệt của bạn; địa chỉ IP trong nhật ký máy chủ phục vụ bảo mật.</li>
 <li><b>Dữ liệu đo lường quảng cáo (Meta Pixel)</b>: khi cửa hàng bật Meta Pixel, trình duyệt của bạn gửi tới Meta Platforms các thao tác trên website (xem trang, xem sản phẩm, thêm vào giỏ, bắt đầu thanh toán, đặt hàng thành công kèm mã sản phẩm và số tiền), cùng địa chỉ IP, thông tin trình duyệt và cookie của Meta. Chúng tôi <b>không</b> gửi họ tên, số điện thoại hay địa chỉ giao hàng của bạn cho Meta.</li>
+<li><b>Đo nguồn khách</b>: website tự ghi bạn đến từ đâu (Facebook, Zalo, Google…) và các bước xem sản phẩm, thêm giỏ, thanh toán bằng một mã ngẫu nhiên lưu trong cookie <code>pl_src</code> (30 ngày); mã này không chứa họ tên, số điện thoại hay địa chỉ IP. Trình duyệt bật "Do Not Track" thì không ghi.</li>
 </ul>
 <p>Chúng tôi <b>không</b> thu thập dữ liệu cá nhân nhạy cảm, không thu thập thông tin thẻ ngân hàng. Ngoài Meta Pixel nêu trên, website không dùng cookie quảng cáo hay theo dõi của bên thứ ba khác. Website có tải phông chữ từ Google Fonts (Google có thể nhận địa chỉ IP của bạn khi tải phông chữ).</p>
 <h2>2. Mục đích xử lý</h2>

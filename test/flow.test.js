@@ -382,3 +382,19 @@ test('Admin kiểu mới: menu nhóm, trang gói trong khung, nhân bản, xuấ
   }
   assert.match((await req('GET', '/admin/orders?days=', { who: 'adm' })).text, /Chờ xác nhận/);
 });
+
+test('Gói 10: thống kê + thành viên; CRM đẩy chi tiêu cũ của khách', async () => {
+  assert.match((await req('GET', '/admin/thong-ke', { who: 'adm' })).text, /bao-cao\?raw=1#tong-quan/);
+  assert.strictEqual((await req('GET', '/admin/thanh-vien')).location, '/admin/login');
+  assert.strictEqual((await req('GET', '/api/admin-bao-cao/tong-quan')).status, 403);
+  const tq = JSON.parse((await req('GET', '/api/admin-bao-cao/tong-quan?range=90d', { who: 'adm' })).text);
+  assert.ok(tq.ok, JSON.stringify(tq).slice(0, 200));
+  assert.match((await req('GET', '/')).text, /theo-doi\.js/);
+  // CRM đẩy khách mua trước đây
+  const key = (await req('POST', '/admin/crm/key', { body: {}, who: 'adm' })).text.match(/plm_[\w-]+/)[0];
+  const r = await (await fetch(base + '/api/crm/customers', { method: 'POST', headers: { 'x-api-key': key, 'content-type': 'application/json' },
+    body: JSON.stringify({ customers: [{ phone: '0977000999', name: 'Khách CRM', spent: 6000000, orders: 3 }, { phone: 'sai' }] }) })).json();
+  assert.strictEqual(r.saved, 1); assert.deepStrictEqual(r.invalid_phones, ['sai']);
+  const kh = JSON.parse((await req('GET', '/api/admin-bao-cao/khach-hang?q=0977000999', { who: 'adm' })).text);
+  assert.match(JSON.stringify(kh), /6000000|6\.000\.000/);
+});

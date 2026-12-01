@@ -284,7 +284,7 @@ r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', {
 const EMBED = {
   '/mua-kem': ['affiliate', 'Mua kèm & tương tự'], '/loc-ship': ['affiliate', 'Phí ship & nhãn lọc'],
   '/danh-gia': ['orders', 'Đánh giá sản phẩm'], '/goi-lai': ['orders', 'Yêu cầu gọi lại'],
-  '/khuyen-mai': ['coupons', 'Khuyến mãi'],
+  '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'],
 };
 const KM_TABS = { '/flash-sale': ['flash', 'Flash Sale'], '/combo': ['combo', 'Combo'], '/qua-tang': ['gift', 'Quà tặng & hạng'], '/ma-giam-gia': ['coupon', 'Mã giảm giá'], '/su-kien': ['event', 'Trang sự kiện'] };
 r.get(Object.keys(EMBED), (req, res, next) => {
@@ -292,6 +292,8 @@ r.get(Object.keys(EMBED), (req, res, next) => {
   const [area, title] = EMBED[req.path];
   need(area)(req, res, () => res.render('admin/embed', { title, src: '/admin' + req.path + '?raw=1', hide: '' }));
 });
+r.get('/thong-ke', need('dashboard'), (req, res) => res.render('admin/embed', { title: 'Thống kê bán hàng', src: '/admin/bao-cao?raw=1#tong-quan', hide: '.bc-top,.bc-in>h1,#bcTabs a[href="#khach-hang"]{display:none!important}' }));
+r.get('/thanh-vien', need('customers'), (req, res) => res.render('admin/embed', { title: 'Thành viên', src: '/admin/bao-cao?raw=1#khach-hang', hide: '.bc-top,.bc-in>h1,#bcTabs{display:none!important}' }));
 r.get(Object.keys(KM_TABS), need('coupons'), (req, res) => {
   const [tab, title] = KM_TABS[req.path];
   res.render('admin/embed', { title, src: '/admin/khuyen-mai?raw=1#/' + tab, hide: '#kmTabs,#kmClock{display:none!important}' });
