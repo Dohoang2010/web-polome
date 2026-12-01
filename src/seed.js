@@ -43,7 +43,7 @@ function seed({ reset = false } = {}) {
     { title: 'Miến gà sấy thăng hoa', subtitle: 'Nước dùng ninh 8 giờ · gà, măng, nấm thật · chín sau 3 phút', image: mienImg, link: '/san-pham/' + (mien ? mien.slug : ''), button: 'Mua ngay', color: '#FFE3C2', position: 'hero', sort: 1 },
     { title: 'Đặc sản Tây Bắc & đồ ăn vặt', subtitle: 'Bò xuyên tiêu, lợn đen khói mơ, cơm cháy giòn rụm', image: byPri(90), link: '/danh-muc/food', button: 'Khám phá', color: '#FBD9D0', position: 'hero', sort: 2 },
     { title: 'Bữa sáng 5 phút cho cả nhà', subtitle: 'Ngũ cốc, granola, táo đỏ Hotan – giảm đến 20%', image: byPri(60), link: '/danh-muc/food', button: 'Xem ngay', color: '#E4EDD3', position: 'hero', sort: 3 },
-    { title: 'Miến gà – quà ấm cho gia đình', subtitle: 'Mua 2 hộp freeship toàn quốc', image: mienImg, link: '/danh-muc/food', button: 'Đặt ngay', color: '#FFF1D6', position: 'side', sort: 1 },
+    { title: 'Dành cho bé', subtitle: 'Sữa, nước ép, rong biển, vitamin cho bé', image: byPri(0), link: '/danh-muc/cho-be', button: 'Xem ngay', color: '#E3EEFB', position: 'side', sort: 1 },
     { title: 'Nhập mã POLOME10', subtitle: 'Giảm 10% cho đơn đầu tiên', image: byPri(85), link: '/san-pham', button: 'Mua sắm', color: '#DDEFE9', position: 'side', sort: 2 },
   ].forEach(b => insert('banners', b));
 

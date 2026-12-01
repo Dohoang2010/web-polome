@@ -96,7 +96,7 @@ r.get('/products/:id', need('products'), (req, res, next) => {
 });
 r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCount: 20 }, { name: 'docfiles', maxCount: 20 }]), (req, res) => {
   const b = req.body, id = int(b.id);
-  const images = [].concat(b.images || []).filter(Boolean).concat(saveMedia(req.files.files));
+  const images = [].concat(b.images || []).filter(Boolean).map(u => u.replace(/\?v=\d+$/, '')).concat(saveMedia(req.files.files));
   // Giấy tờ: giữ các dòng cũ (đổi tên được), thêm file mới (tên lấy theo tên file)
   const titles = [].concat(b.doc_title || []);
   const docs = [].concat(b.doc_url || []).map((url, i) => ({ title: String(titles[i] || '').trim() || 'Giấy tờ', url })).filter(d => d.url)

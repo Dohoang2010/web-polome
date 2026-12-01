@@ -21,15 +21,13 @@ r.use((req, res, next) => {
 // Trang chủ
 r.get('/', (req, res) => {
   const cats = res.locals.cats;
-  const food = shop.listProducts({ per: 8 }).items; // sắp theo độ ưu tiên → miến & đồ ăn lên đầu
-  const hero = food[0];
+  const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
   res.render('home', {
     hero,
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),
-    food,
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
-    best: shop.listProducts({ sort: 'best', per: 10 }).items,
+    best: shop.listProducts({ sort: 'best', per: 10 }).items.filter(p => p.sold > 0), // chỉ sản phẩm đã có đơn thật
     rows: cats.filter(c => c.n).slice(0, 4).map(c => ({ cat: c, items: shop.listProducts({ cat: c.slug, per: 5 }).items })),
   });
 });

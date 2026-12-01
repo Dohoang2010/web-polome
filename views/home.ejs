@@ -14,7 +14,7 @@
         <% if (b.button) { %><span class="btn"><%= b.button %> →</span><% } %>
       </div>
       <% } %>
-      <img src="<%= b.image %>" alt="<%= b.title %>" class="<%= b.title ? '' : 'full' %>" <%= i ? 'loading=lazy' : 'fetchpriority=high' %>>
+      <img src="<%= imgV(b.image) %>" alt="<%= b.title %>" class="<%= b.title ? '' : 'full' %>" <%= i ? 'loading=lazy' : 'fetchpriority=high' %>>
     </a>
     <% }) %>
     <% if (banners.length > 1) { %><div class="dots"><% banners.forEach((b, i) => { %><button aria-label="Banner <%= i + 1 %>" class="<%= i === 0 ? 'on' : '' %>"></button><% }) %></div><% } %>
@@ -23,7 +23,7 @@
     <% sides.forEach(b => { %>
     <a href="<%= b.link || '#' %>" class="side-card" style="--bg:<%= b.color || '#FFF1D6' %>">
       <div><b><%= b.title %></b><span><%= b.subtitle %></span><% if (b.button) { %><em><%= b.button %> →</em><% } %></div>
-      <img src="<%= b.image %>" alt="<%= b.title %>" loading="lazy">
+      <img src="<%= imgV(b.image) %>" alt="<%= b.title %>" loading="lazy">
     </a>
     <% }) %>
   </div>
@@ -55,12 +55,8 @@
 </section>
 <% } %>
 
-<section class="wrap block">
-  <div class="block-hd"><h2>Món ngon được chọn nhiều</h2><a href="/san-pham">Xem tất cả →</a></div>
-  <div class="grid"><% food.slice(1).forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
-</section>
 
-<% if (sale.length) { %>
+<% if (sale.length >= 3) { %>
 <section class="flash">
   <div class="wrap">
     <div class="block-hd"><h2>⚡ <%= site.flash_title %></h2><% const _end = site.flash_end ? new Date(site.flash_end + ':00+07:00') : null; if (_end && _end > Date.now()) { %><div class="countdown" data-countdown data-end="<%= _end.toISOString() %>">Kết thúc sau <b>00</b>:<b>00</b>:<b>00</b></div><% } %></div>
@@ -80,9 +76,11 @@
 </section>
 <% }) %>
 
+<% if (best.length >= 4) { %>
 <section class="wrap block">
   <div class="block-hd"><h2>🏆 Bán chạy nhất</h2><a href="/san-pham?sort=best">Xem thêm →</a></div>
   <div class="scroller"><% best.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
 </section>
+<% } %>
 
 <%- include('partials/footer') %>

@@ -2,7 +2,7 @@
   <a href="/san-pham/<%= p.slug %>" class="card-img">
     <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300">
     <% if (p.off) { %><span class="tag-off">-<%= p.off %>%</span><% } %>
-    <% if (p.priority >= 100) { %><span class="tag-hot">Bán chạy nhất</span><% } else if (p.featured) { %><span class="tag-hot alt">Nổi bật</span><% } %>
+    <% if (p.priority >= 100) { %><span class="tag-hot">Chủ lực</span><% } else if (p.featured) { %><span class="tag-hot alt">Nổi bật</span><% } %>
     <% if (p.stock <= 0) { %><span class="sold-out">Hết hàng</span><% } %>
   </a>
   <div class="card-body">

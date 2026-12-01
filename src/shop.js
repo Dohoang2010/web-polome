@@ -1,6 +1,6 @@
 // Nghiệp vụ bán hàng: sản phẩm, giỏ hàng, mã giảm giá, đặt hàng
 const { all, get, run, tx, insert, settings } = require('./db');
-const { searchText, cleanPhone, phoneOk } = require('./util');
+const { searchText, cleanPhone, phoneOk, imgV } = require('./util');
 
 const STATUS = {
   pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', shipping: 'Đang giao', done: 'Hoàn thành', cancelled: 'Đã huỷ',
@@ -9,7 +9,7 @@ const STATUS = {
 // Chuẩn hoá 1 dòng sản phẩm từ DB
 function prep(p) {
   if (!p) return p;
-  p.images = JSON.parse(p.images || '[]');
+  p.images = JSON.parse(p.images || '[]').map(imgV);
   p.docs = JSON.parse(p.docs || '[]');
   p.variants = JSON.parse(p.variants || '[]');
   p.image = p.images[0] || '/img/no-image.svg';

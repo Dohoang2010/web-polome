@@ -4,7 +4,7 @@ const path = require('path');
 const express = require('express');
 const compression = require('compression');
 const { get, settings } = require('./src/db');
-const { money, readSession } = require('./src/util');
+const { money, readSession, imgV } = require('./src/util');
 // Chỉ Quản trị viên mới vào được mục Đối tác (xem CCCD, số tài khoản, bấm "Đã trả")
 const adminUser = req => { const id = readSession(req, 'adm'); return id ? get("SELECT username FROM users WHERE id = ? AND active = 1 AND role = 'admin'", id) : null; };
 const shop = require('./src/shop');
@@ -32,6 +32,7 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
   res.locals.site = settings();
   res.locals.money = money;
+  res.locals.imgV = imgV;
   res.locals.path = req.path;
   res.locals.query = req.query;
   res.locals.STATUS = shop.STATUS;

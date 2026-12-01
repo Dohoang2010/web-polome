@@ -228,7 +228,7 @@ test('Sản phẩm nhóm Sữa hiện câu bắt buộc về sữa mẹ, miến 
 
 test('Đồng hồ giá sốc chỉ hiện khi admin đặt ngày kết thúc thật', async () => {
   const { saveSettings, run } = require('../src/db');
-  run('UPDATE products SET old_price = price + 10000 WHERE priority = 100'); // có 1 sản phẩm giảm giá thật
+  run('UPDATE products SET old_price = price + 10000 WHERE priority >= 85'); // có 3 sản phẩm giảm giá thật
   assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
   saveSettings({ flash_end: '2099-12-31T23:59' });
   assert.match((await req('GET', '/')).text, /data-end="2099-12-31T16:59:00.000Z"/);
@@ -249,4 +249,12 @@ test('4 danh mục chính; link danh mục cũ chuyển sang danh mục mới', 
   for (const n of ['Food – đồ ăn vặt', 'Dành cho bé', 'Mỹ phẩm', 'Thời trang']) assert.ok(home.includes(n), n);
   assert.strictEqual((await req('GET', '/danh-muc/mien')).location, '/danh-muc/food');
   assert.strictEqual((await req('GET', '/danh-muc/cho-me')).location, '/danh-muc/my-pham');
+});
+
+test('Trang chủ gọn: ảnh có số phiên bản, không có khối Bán chạy khi chưa có đơn', async () => {
+  const { run } = require('../src/db');
+  run('UPDATE products SET sold = 0');
+  const home = (await req('GET', '/')).text;
+  assert.match(home, /\/img\/sample\/[^"]+\.jpg\?v=2"/);
+  assert.doesNotMatch(home, /Bán chạy nhất|Món ngon được chọn nhiều/);
 });
