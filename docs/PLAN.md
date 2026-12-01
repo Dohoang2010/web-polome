@@ -66,6 +66,8 @@ nên **không bê nguyên** được. Quyết định:
   thêm 3 danh mục *Dành cho mẹ*, *Thời trang*, *Chăm sóc bé* (đứng sau nhóm Food). Ảnh nằm trong `public/uploads/` trên VPS (không có trong git, đã được sao lưu hằng ngày).
   Bản DB trước khi nhập: `/var/backups/polome/shop-truoc-nhap-kids.db`. Tổng: 69 sản phẩm, 10 danh mục.
 - [ ] Ảnh của cả 69 sản phẩm còn logo Hương Chất Kids → thay ảnh Polome.
+- [x] 9 trang chính sách theo Luật TMĐT 2025, Luật BVQLNTD 2023, Luật BVDLCN 2025 (`src/policies.js`, cập nhật DB bằng `tools/update-pages.js`); thông tin pháp lý người bán ở Admin › Cài đặt + chân trang.
+- [ ] Chủ shop nhập tên DN / MST / ngày cấp / người đại diện; thông báo website với Bộ Công Thương (online.gov.vn) rồi dán link vào Cài đặt; luật sư xem lại nội dung chính sách.
 
 ## 5. Việc tiếp theo (đề xuất)
 1. **Thay dữ liệu thật**: sản phẩm, ảnh (ảnh mẫu hiện còn logo shop cũ), giá, mô tả, thông tin thương hiệu – làm trong Admin.
