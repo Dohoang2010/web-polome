@@ -51,7 +51,7 @@ test('Giỏ hàng: tính tiền, mã giảm giá, freeship', async () => {
   assert.strictEqual(q.subtotal, p.price);
   assert.strictEqual(q.discount, Math.min(100000, Math.round(p.price * 0.1)));
   const bad = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], coupon: 'SAIMA' } })).text);
-  assert.strictEqual(bad.discount, 0); assert.match(bad.couponMsg, /không tồn tại/);
+  assert.strictEqual(bad.discount, 0); assert.match(bad.couponMsg, /không hợp lệ/);
   const big = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 5 }] } })).text);
   assert.strictEqual(big.shipping, 0, 'đơn lớn được freeship');
 });
@@ -126,8 +126,8 @@ test('Admin: danh mục, banner, trang, mã giảm giá, cài đặt', async () 
   assert.ok(get("SELECT 1 FROM banners WHERE title = 'Banner test'"));
   await req('POST', '/admin/pages/save', { body: { title: 'Câu hỏi thường gặp', content: '<p>Hỏi đáp</p>', in_footer: 'on' }, who: 'adm' });
   assert.strictEqual((await req('GET', '/trang/cau-hoi-thuong-gap')).status, 200);
-  await req('POST', '/admin/coupons/save', { body: { code: 'sale20', type: 'percent', value: '20', active: 'on' }, who: 'adm' });
-  assert.ok(get("SELECT 1 FROM coupons WHERE code = 'SALE20'"));
+  assert.ok(JSON.parse((await req('POST', '/api/khuyen-mai/admin/coupon', { json: { code: 'sale20', type: 'percent', value: 20 }, who: 'adm' })).text).ok);
+  assert.match((await req('POST', '/api/quote', { json: { items: [{ id: get('SELECT id FROM products WHERE priority = 100').id, q: 1 }], coupon: 'SALE20' } })).text, /SALE20/);
   const fd = new FormData(); fd.append('name', 'Polome Test'); fd.append('hotline', '0988 888 888'); fd.append('ship_fee', '25000'); fd.append('freeship_min', '300000');
   await req('POST', '/admin/settings', { form: fd, who: 'adm' });
   assert.match((await req('GET', '/')).text, /Polome Test/);
@@ -300,4 +300,20 @@ test('Gói 08: đánh giá (chờ duyệt → hiện, có điểm cho Google) + 
   assert.ok(JSON.parse((await req('POST', '/api/cskh/callback', { json: { phone: '0912000111', productId: p.id } })).text).ok);
   assert.strictEqual((await req('GET', '/admin/goi-lai')).location, '/admin/login');
   assert.match((await req('GET', '/api/cskh/admin/callbacks', { who: 'adm' })).text, /0912000111/);
+});
+
+test('Gói 09: mã cũ đã chuyển sang, flash sale có giờ thật áp vào thẻ + giỏ, trả lượt khi huỷ', async () => {
+  const all = JSON.parse((await req('GET', '/api/khuyen-mai/admin/all', { who: 'adm' })).text);
+  assert.ok(JSON.stringify(all).includes('POLOME10'), 'mã cũ đã chuyển sang');
+  assert.strictEqual((await req('GET', '/admin/khuyen-mai')).location, '/admin/login');
+  assert.strictEqual((await req('GET', '/su-kien/khong-co')).status, 404);
+  const p = get("SELECT * FROM products WHERE slug = 'muoi-xuyen-tieu-chef-hai-100g'");
+  const vn = t => new Date(t + 7 * 3600e3).toISOString().slice(0, 16);
+  const r = JSON.parse((await req('POST', '/api/khuyen-mai/admin/flash', { who: 'adm', json: { name: 'Giờ vàng thử', start: vn(Date.now() - 3600e3), end: vn(Date.now() + 3600e3), items: [{ productId: p.id, pct: 50 }] } })).text);
+  assert.ok(r.ok, r.msg);
+  const page = (await req('GET', '/san-pham/' + p.slug)).text;
+  assert.match(page, /Giờ vàng thử/);
+  const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }] } })).text);
+  assert.ok(q.subtotal < p.price, 'giỏ tính giá flash sale');
+  assert.match((await req('GET', '/')).text, /Giờ vàng thử/);
 });

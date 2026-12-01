@@ -10,6 +10,7 @@
   <div class="sum-rows">
     <div><span>Tạm tính</span><span><%= money(o.subtotal) %></span></div>
     <% if (o.discount) { %><div><span>Giảm giá <%= o.coupon ? '(' + o.coupon + ')' : '' %></span><span>−<%= money(o.discount) %></span></div><% } %>
+    <% const _pr = JSON.parse(o.promo || '{}'); if (_pr.gift && _pr.gift.text) { %><div><span>🎁 Quà tặng</span><span><%= _pr.gift.text %></span></div><% } %>
     <div><span>Phí giao hàng</span><span><%= o.shipping ? money(o.shipping) : 'Miễn phí' %></span></div>
     <div class="total"><span>Tổng cộng (COD)</span><span><%= money(o.total) %></span></div>
   </div>

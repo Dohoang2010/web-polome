@@ -22,9 +22,10 @@ r.use((req, res, next) => {
 r.get('/', async (req, res) => {
   const cats = res.locals.cats;
   const ageHtml = await require('./loc-ship').homeAgeChooser(); // gói 04: Chọn sản phẩm theo tuổi bé
+  const flashHtml = await require('./khuyen-mai').flashBlockHtml(); // gói 09: flash sale có giờ thật
   const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
   res.render('home', {
-    hero, ageHtml, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'],
+    hero, ageHtml, flashHtml, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
@@ -67,10 +68,10 @@ r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noin
 r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
 
 // API giỏ hàng & đặt hàng
-r.post('/api/quote', async (req, res) => res.json(await shop.quoteFull(req.body)));
+r.post('/api/quote', async (req, res) => { try { res.json(await shop.quoteFull(req.body, req.customer)); } catch (e) { res.status(400).json({ error: e.message }); } });
 r.post('/api/orders', async (req, res) => {
   try {
-    const o = await shop.createOrder(req.body, req.customer && req.customer.id);
+    const o = await shop.createOrder(req.body, req.customer);
     const cat = id => (get('SELECT c.slug FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ?', id) || {}).slug || '';
     require('./aff').orderCreated(req, { code: o.code, phone: o.phone, userId: req.customer && req.customer.id, orderTotal: o.q.total,
       goodsTotal: o.q.subtotal - o.q.discount, items: o.q.lines.map(l => ({ productId: l.id, qty: l.qty, price: l.price, name: l.name, category: cat(l.id) })) });
@@ -156,9 +157,10 @@ r.post('/lien-he', (req, res) => {
 r.get('/doi-tac', (req, res) => res.render('doi-tac', { title: 'Đối tác bán hàng', desc: `Trở thành đối tác ${res.locals.site.name}: chia sẻ link sản phẩm, nhận hoa hồng cho mỗi đơn giao thành công.` }));
 r.get('/do-chi-so', (req, res) => res.render('do-chi-so', { title: 'Đo chỉ số cho bé theo chuẩn WHO', desc: 'Đo chiều cao, cân nặng, BMI của bé từ 0 đến 19 tuổi theo chuẩn tăng trưởng WHO. Miễn phí, kết quả hiện ngay, số đo chỉ lưu trên máy của mẹ.' }));
 r.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /gio-hang\nDisallow: /thanh-toan\nDisallow: /tai-khoan\nSitemap: ${res.locals.baseUrl}/sitemap.xml\n`));
-r.get('/sitemap.xml', (req, res) => {
+r.get('/sitemap.xml', async (req, res) => {
   const b = res.locals.baseUrl;
-  const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug)];
+  const ev = (await require('./khuyen-mai').sitemap()).map(e => e.loc.replace(/^https?:\/\/[^/]+/, ''));
+  const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug), ...ev];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`);
 });
 

@@ -1,6 +1,7 @@
 // Nghiệp vụ bán hàng: sản phẩm, giỏ hàng, mã giảm giá, đặt hàng
 const { all, get, run, tx, insert, settings } = require('./db');
 const { searchText, cleanPhone, phoneOk, imgV } = require('./util');
+const { toPolomeQuote } = require('../modules/khuyen-mai/server/index.js');
 
 const STATUS = {
   pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', shipping: 'Đang giao', done: 'Hoàn thành', cancelled: 'Đã huỷ',
@@ -87,15 +88,26 @@ function quote(items = [], couponCode = '') {
   return { lines, subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping), coupon: c.ok ? c.code : '', couponMsg: couponCode && !c.ok ? c.msg : (c.ok ? 'Đã áp dụng mã ' + c.code : ''), errors, freeshipMin: Number(s.freeship_min || 0), freeshipCoupon: !!(c.ok && c.freeship) };
 }
 
-// Báo giá đầy đủ: phí ship theo tỉnh / cách giao do gói 04 tính (luôn tính lại ở máy chủ)
-async function quoteFull(body = {}) {
-  const q = quote(body.items, body.coupon);
-  const ship = await require('./loc-ship').quote({ province: body.province, method: body.shipMethod, subtotal: q.subtotal - q.discount, freeshipCoupon: q.freeshipCoupon,
-    lines: q.lines.map(l => ({ slug: l.slug, qty: l.qty, price: l.price, basePrice: l.basePrice })) });
-  q.ship = ship; q.shipping = ship.fee || 0; q.shippingText = ship.text;
-  q.freeshipMin = ship.method === 'express' ? 0 : ship.freeshipFrom;
-  q.total = Math.max(0, q.subtotal - q.discount + q.shipping);
-  return q;
+// Báo giá đầy đủ, luôn tính ở máy chủ: tiền hàng + khuyến mãi (gói 09: flash sale, combo, mã, quà) + phí ship (gói 04).
+// Có orderCode → đang đặt đơn: giữ lượt dùng mã cho đơn này, trả { q, summary }.
+async function quoteFull(body = {}, user = null, orderCode = '') {
+  const km = require('./khuyen-mai'), loc = require('./loc-ship');
+  await km.ready;
+  const base = quote(body.items, ''); // bỏ hàng ẩn / hết hàng, giới hạn theo tồn kho
+  const b = { ...body, items: base.lines.map(l => ({ id: l.id, v: l.v, q: l.qty })) };
+  let q, summary = null;
+  if (orderCode) {
+    const k = await km.placeOrder(orderCode, b, user);
+    if (!k.ok) throw new Error(k.msg);
+    q = toPolomeQuote(k.quote); summary = k.summary;
+  } else q = await km.quote(b, user);
+  q.errors = [...base.errors, ...(q.errors || [])];
+  const ship = await loc.quote({ province: body.province, method: body.shipMethod, subtotal: q.subtotal - q.discount, freeshipCoupon: q.shipping === 0,
+    lines: base.lines.map(l => ({ slug: l.slug, qty: l.qty, price: l.price, basePrice: l.basePrice })) });
+  if (ship.method === 'express') { q.shipping = ship.fee; q.freeshipMin = 0; } // hoả tốc: phí cố định, không freeship
+  q.ship = ship; q.shippingText = ship.fee === null && q.shipping ? ship.text : '';
+  q.total = Math.max(0, q.subtotal - q.discount) + q.shipping;
+  return orderCode ? { q, summary } : q;
 }
 
 function newCode() {
@@ -107,7 +119,8 @@ function newCode() {
 }
 
 // Đặt hàng COD
-async function createOrder(body, customerId) {
+async function createOrder(body, customer) {
+  const customerId = customer && customer.id;
   const name = String(body.name || '').trim().slice(0, 100), phone = cleanPhone(body.phone);
   if (!name) throw new Error('Vui lòng nhập họ tên');
   if (!phoneOk(phone)) throw new Error('Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)');
@@ -115,30 +128,32 @@ async function createOrder(body, customerId) {
   const addr = require('./loc-ship').checkAddress(body, { requireWard: 'ward' in body });
   if (!addr.ok) throw new Error(addr.msg);
   const province = addr.tinh, address = [addr.chiTiet, addr.xa].filter(Boolean).join(', ').slice(0, 300);
-  const q = await quoteFull(body);
-  if (!q.lines.length) throw new Error(q.errors[0] || 'Giỏ hàng trống');
-  if (q.ship.fee === null) throw new Error('Vui lòng chọn tỉnh / thành phố để tính phí giao hàng');
+  const code = newCode();
+  const { q, summary } = await quoteFull(body, customer, code);
+  const km = require('./khuyen-mai');
+  if (!q.lines.length || q.ship.fee === null) {
+    km.orderStatusChanged(code, 'cancelled'); // trả lượt mã đã giữ
+    throw new Error(!q.lines.length ? q.errors[0] || 'Giỏ hàng trống' : 'Vui lòng chọn tỉnh / thành phố để tính phí giao hàng');
+  }
   const note = (q.ship.method === 'express' ? '🚀 Giao hoả tốc. ' : '') + String(body.note || '');
 
-  return tx(() => {
+  try { return tx(() => {
     // Khách hàng: tìm theo SĐT, chưa có thì tạo
     let cus = customerId ? get('SELECT * FROM customers WHERE id = ?', customerId) : get('SELECT * FROM customers WHERE phone = ?', phone);
     if (!cus) cus = { id: insert('customers', { name, phone, email: body.email || '', address, province }) };
     else run("UPDATE customers SET name = COALESCE(NULLIF(name,''), ?), address = ?, province = ? WHERE id = ?", name, address, province, cus.id);
 
-    const code = newCode();
     const orderId = insert('orders', {
       code, customer_id: cus.id, name, phone, email: String(body.email || '').slice(0, 100), address, province,
-      note: note.slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: 'cod',
+      note: note.slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: 'cod', promo: JSON.stringify(summary || {}),
     });
     for (const l of q.lines) {
       insert('order_items', { order_id: orderId, product_id: l.id, name: l.name, variant: l.variant, image: l.image, price: l.price, qty: l.qty });
       run('UPDATE products SET stock = stock - ?, sold = sold + ? WHERE id = ?', l.qty, l.qty, l.id);
     }
-    if (q.coupon) run('UPDATE coupons SET used = used + 1 WHERE code = ?', q.coupon);
     insert('order_logs', { order_id: orderId, status: 'pending', note: 'Khách đặt hàng', by_user: 'Khách' });
     return { code, total: q.total, q, phone };
-  });
+  }); } catch (e) { km.orderStatusChanged(code, 'cancelled'); throw e; }
 }
 
 // Đổi trạng thái đơn; huỷ thì hoàn kho, mở lại từ huỷ thì trừ kho lại
@@ -154,6 +169,7 @@ function setOrderStatus(id, status, note, by) {
     insert('order_logs', { order_id: id, status, note: note || '', by_user: by || '' });
   });
   if (o.status !== status) require('./aff').statusChanged(o.code, status);
+  if (status === 'cancelled' && o.status !== 'cancelled') require('./khuyen-mai').orderStatusChanged(o.code, 'cancelled'); // trả lượt mã
 }
 
 module.exports = { STATUS, prep, listProducts, productBySlug, categories, checkCoupon, quote, quoteFull, createOrder, setOrderStatus };

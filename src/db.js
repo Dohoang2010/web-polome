@@ -69,6 +69,7 @@ addCol('products', 'ages', "TEXT DEFAULT ''");        // Độ tuổi
 addCol('products', 'needs', "TEXT DEFAULT ''");       // Nhu cầu
 addCol('products', 'expiry', "TEXT DEFAULT ''");      // Hạn sử dụng (trống = dùng câu mặc định trong Cài đặt)
 addCol('products', 'docs', "TEXT DEFAULT '[]'");      // Giấy tờ: [{title, url}]
+addCol('orders', 'promo', "TEXT DEFAULT ''");         // Gói 09: tóm tắt khuyến mãi của đơn (mã, quà, combo, flash sale)
 
 // Hàm tiện dụng
 const all = (sql, ...p) => db.prepare(sql).all(...p);

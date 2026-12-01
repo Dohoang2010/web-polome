@@ -1,0 +1,14 @@
+{
+  "name": "polome-khuyen-mai-su-kien",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Module Khuyến mãi & sự kiện cho Polome: flash sale giờ thật, combo, mã giảm giá, quà tặng, hạng khách, trang sự kiện. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "demo:reset": "node demo/server.mjs --reset",
+    "test": "node --test"
+  }
+}

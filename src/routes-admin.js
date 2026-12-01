@@ -222,16 +222,7 @@ r.post('/pages/save', need('pages'), (req, res) => {
 r.post('/pages/:id/delete', need('pages'), (req, res) => { run('DELETE FROM pages WHERE id = ?', req.params.id); flash(res, '/admin/pages', 'Đã xoá trang'); });
 
 // ===== Mã giảm giá =====
-r.get('/coupons', need('coupons'), (req, res) => res.render('admin/coupons', { title: 'Mã giảm giá', items: all('SELECT * FROM coupons ORDER BY id DESC'), edit: req.query.edit ? get('SELECT * FROM coupons WHERE id = ?', req.query.edit) : null }));
-r.post('/coupons/save', need('coupons'), (req, res) => {
-  const b = req.body, id = int(b.id), code = String(b.code || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
-  if (!code) return flash(res, '/admin/coupons', 'Thiếu mã');
-  if (get('SELECT 1 FROM coupons WHERE code = ? AND id != ?', code, id)) return flash(res, '/admin/coupons', 'Mã đã tồn tại');
-  const data = { code, type: ['percent', 'fixed', 'ship'].includes(b.type) ? b.type : 'percent', value: int(b.value), min_order: int(b.min_order), max_discount: int(b.max_discount), usage_limit: int(b.usage_limit), starts_at: b.starts_at || '', ends_at: b.ends_at || '', description: b.description || '', active: b.active ? 1 : 0 };
-  id ? update('coupons', id, data) : insert('coupons', data);
-  flash(res, '/admin/coupons', 'Đã lưu mã giảm giá');
-});
-r.post('/coupons/:id/delete', need('coupons'), (req, res) => { run('DELETE FROM coupons WHERE id = ?', req.params.id); flash(res, '/admin/coupons', 'Đã xoá mã'); });
+r.get('/coupons', (req, res) => res.redirect('/admin/khuyen-mai')); // mã giảm giá nay ở Khuyến mãi (gói 09)
 
 // ===== Thư viện ảnh =====
 r.get('/media', need('media'), (req, res) => res.render('admin/media', { title: 'Thư viện ảnh', items: all('SELECT * FROM media ORDER BY id DESC'), pick: req.query.pick === '1' }));

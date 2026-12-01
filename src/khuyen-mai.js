@@ -1,0 +1,60 @@
+// Nối gói 09 "Khuyến mãi & sự kiện" (modules/khuyen-mai) với Polome.
+// Tiền giỏ (flash sale, combo, mã giảm giá, quà tặng) do gói này tính; phí ship lấy từ gói 04.
+// Mã giảm giá cũ của Polome (bảng coupons) được chuyển sang gói này 1 lần, kèm số lượt đã dùng.
+const { createPromo, createJsonStore, configFromEnv, normalizeCoupon } = require('../modules/khuyen-mai/server/index.js');
+const { all, get } = require('./db');
+const { dataFile, imgV } = require('./util');
+const loc = require('./loc-ship');
+
+const store = createJsonStore(dataFile('khuyen-mai'));
+const products = () => all('SELECT * FROM products').map(p => {
+  const imgs = JSON.parse(p.images || '[]'), vs = JSON.parse(p.variants || '[]');
+  return { id: p.id, name: p.name, slug: p.slug, price: p.price, image: imgV(imgs[0] || '/img/no-image.svg'), stock: p.stock, hidden: !p.active, compareAt: p.old_price,
+    variants: vs.map(v => ({ label: v.label, price: v.price, compareAt: v.old_price })) };
+});
+
+const km = createPromo({
+  ...configFromEnv(process.env),
+  store,
+  hooks: {
+    listProducts: async () => products(),
+    customerInfo: async phone => {
+      const r = get("SELECT COUNT(*) n, COALESCE(SUM(total), 0) s FROM orders WHERE phone = ? AND status != 'cancelled'", phone);
+      return { spend: r.s, hasOrdered: r.n > 0 };
+    },
+    // Phí ship tiêu chuẩn theo tỉnh (gói 04); mức miễn phí do gói 09 áp (cùng ngưỡng của gói 04)
+    shippingFor: async ({ items, province }) => {
+      const bySlug = new Map(all('SELECT id, slug, price, variants FROM products').map(p => [p.id, p]));
+      const lines = items.map(i => { const p = bySlug.get(Number(i.id)); return p && { slug: p.slug, qty: Number(i.q) || 1 }; }).filter(Boolean);
+      const s = await loc.quote({ province, method: 'standard', subtotal: 0, lines });
+      return { fee: s.fee == null ? s.shipFrom : s.fee, freeshipMin: s.freeshipFrom };
+    },
+  },
+});
+
+// Chuyển mã giảm giá cũ sang gói 09 (chỉ khi gói chưa có mã nào)
+km.ready = (async () => {
+  if ((await store.listItems('coupon')).length) return;
+  for (const c of all('SELECT * FROM coupons')) {
+    const { rec, errors } = normalizeCoupon({ code: c.code, type: c.type, value: c.value, max: c.max_discount, min: c.min_order, totalLimit: c.usage_limit,
+      start: c.starts_at, end: c.ends_at, description: c.description, name: c.description, off: !c.active });
+    if (errors.length) { console.warn('[khuyen-mai] bỏ mã', c.code, errors.join('; ')); continue; }
+    await store.upsertItem('coupon', rec);
+    for (const o of all("SELECT code, phone FROM orders WHERE coupon = ? AND status != 'cancelled'", c.code))
+      await store.insertCouponUse({ code: rec.code, phone: o.phone, orderCode: o.code, at: Date.now(), status: 'used', discount: 0 });
+  }
+})();
+
+module.exports = km;
+
+// Giá đang hiện khi có flash sale: { idSảnPhẩm: [ {price, strike, pctOff, flash} theo từng phân loại ] } – chỉ sản phẩm đang flash sale
+const { displayPrice } = require('../modules/khuyen-mai/server/index.js');
+km.flashMap = async () => {
+  const promo = await km.service.loadPromo(), t = Date.now(), out = {};
+  if (!promo.flashSales.length) return out;
+  for (const p of products()) {
+    const vs = (p.variants.length ? p.variants : [0]).map((_, i) => displayPrice(p, i, promo, t));
+    if (vs.some(d => d && d.flash)) out[p.id] = vs;
+  }
+  return out;
+};

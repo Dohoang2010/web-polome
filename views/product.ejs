@@ -1,4 +1,5 @@
 <%- include('partials/head') %>
+<% const _fl = fp[p.id] || []; const vp = i => { const d = _fl[i], v = p.variants[i]; return d && d.flash ? { price: d.price, old: d.strike } : { price: v ? v.price : p.price, old: v ? v.old_price || 0 : p.old_price }; }; %>
 <%- include('partials/header') %>
 <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, aggregateRating: rating || undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
 <div class="wrap">
@@ -12,15 +13,16 @@
       <h1><%= p.name %></h1>
       <div class="card-meta"><%= [p.sold >= 10 ? 'Đã bán ' + p.sold : '', p.sku ? 'Mã: ' + p.sku : ''].filter(Boolean).join(' · ') %></div>
       <div class="pd-price">
-        <b id="pPrice"><%= money(p.variants.length ? p.variants[0].price : p.price) %></b>
-        <s id="pOld"><%= (p.variants.length ? p.variants[0].old_price : p.old_price) > (p.variants.length ? p.variants[0].price : p.price) ? money(p.variants.length ? p.variants[0].old_price : p.old_price) : '' %></s>
+        <b id="pPrice"><%= money(vp(0).price) %></b>
+        <s id="pOld"><%= vp(0).old > vp(0).price ? money(vp(0).old) : '' %></s>
+        <% if (_fl[0] && _fl[0].flash) { %><span class="tag-hot">⚡ <%= _fl[0].flash.name %></span><% } %>
       </div>
       <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">⚠️ <b>Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</b> Đọc kỹ hướng dẫn sử dụng trước khi dùng.</p><% } %>
       <% if (p.cat_slug === 'cho-be' && /sữa/i.test(p.name)) { %><p class="tpcn-note">🤱 <b>Sữa mẹ là thức ăn tốt nhất cho sức khỏe và sự phát triển toàn diện của trẻ nhỏ.</b></p><% } %>
       <% if (p.highlightList.length) { %><ul class="ticks"><% p.highlightList.forEach(h => { %><li><%= h %></li><% }) %></ul><% } %>
       <% if (p.variants.length) { %>
       <div class="field"><label>Phân loại</label><div class="variants">
-        <% p.variants.forEach((v, i) => { %><button type="button" class="<%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-price="<%= v.price %>" data-old="<%= v.old_price || 0 %>"><%= v.label %></button><% }) %>
+        <% p.variants.forEach((v, i) => { %><button type="button" class="<%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-price="<%= vp(i).price %>" data-old="<%= vp(i).old %>"><%= v.label %></button><% }) %>
       </div></div>
       <% } %>
       <div class="field"><label>Số lượng</label>

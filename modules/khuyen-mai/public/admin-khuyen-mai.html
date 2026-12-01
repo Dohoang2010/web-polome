@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Khuyến mãi & sự kiện · Quản trị Polome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/khuyen-mai/assets/admin-km.css?v=2">
+</head>
+<body class="km">
+<!-- Thanh trên tạm. Khi gắn vào trang quản trị Polome có thể giữ, hoặc đưa phần <main> vào khung admin sẵn có. -->
+<header class="km-top"><div class="km-in">
+  <div class="km-brand"><span aria-hidden="true">P</span>Polome <small>Quản trị</small></div>
+  <span class="km-sp"></span>
+  <a href="/admin">← Về trang quản trị</a>
+</div></header>
+<main class="km-in">
+  <h1>Flash sale, combo, mã giảm giá, quà tặng & hạng</h1>
+  <p class="km-muted km-small" id="kmClock">Giờ hiển thị là giờ Việt Nam.</p>
+  <nav class="km-tabs" id="kmTabs" aria-label="Mục khuyến mãi"></nav>
+  <div id="kmBody" aria-live="polite"><p class="km-muted">Đang tải…</p></div>
+</main>
+<dialog class="km-dlg" id="kmDlg"><form method="dialog" id="kmDlgForm"></form></dialog>
+<div class="km-toast" id="kmToast" role="status" hidden></div>
+<script src="/khuyen-mai/assets/admin-km-core.js?v=1" defer></script>
+<script src="/khuyen-mai/assets/admin-km-tabs.js?v=1" defer></script>
+<script src="/khuyen-mai/assets/admin-km-extra.js?v=1" defer></script>
+</body>
+</html>

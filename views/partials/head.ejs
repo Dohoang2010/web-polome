@@ -19,6 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css?v=7">
 <% (typeof extraCss !== 'undefined' ? extraCss : []).forEach(h => { %><link rel="stylesheet" href="<%= h %>"><% }) %>
+<%- typeof extraHead !== 'undefined' ? extraHead : '' %>
 <style>:root{--primary:<%= site.primary %>}</style>
 </head>
 <body>

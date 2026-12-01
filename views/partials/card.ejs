@@ -1,3 +1,4 @@
+<% const _f = fp[p.id] && fp[p.id][0]; if (_f && _f.flash) p = { ...p, minPrice: _f.price, minOld: _f.strike, off: _f.pctOff }; %>
 <article class="card">
   <a href="/san-pham/<%= p.slug %>" class="card-img">
     <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300">

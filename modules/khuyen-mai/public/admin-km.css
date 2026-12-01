@@ -1,0 +1,68 @@
+/* Quản trị › Khuyến mãi – theo kiểu trang quản trị Polome (nền #F5F6FA, chữ #1F2430, màu chính #E8552B). Tiền tố "km-". */
+:root {
+  --km-p: #E8552B; --km-p-d: #BE4623; --km-p-l: #FDEDE7; --km-ink: #1F2430; --km-ink-2: #4B5263; --km-muted: #646B7A;
+  --km-line: #E3E6EE; --km-bg: #F5F6FA; --km-side: #1C1F2A; --km-green: #1A7D48; --km-green-l: #E3F4EA; --km-red: #C42F2F; --km-red-l: #FBE8E8;
+  --km-yellow-l: #FFF3D6; --km-r: 12px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body.km { margin: 0; font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--km-ink); background: var(--km-bg); }
+.km a { color: var(--km-p-d); }
+.km-top { background: var(--km-side); color: #fff; }
+.km-top .km-in { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.km-top a { color: #fff; text-decoration: none; } .km-top a:hover { text-decoration: underline; }
+.km-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.km-brand span { width: 32px; height: 32px; border-radius: 8px; background: var(--km-p); display: grid; place-items: center; }
+.km-top small { color: #C9CDD8; } .km-sp { flex: 1; }
+.km-in { max-width: 1240px; margin: 0 auto; padding: 0 16px 48px; }
+.km h1 { font-size: 22px; margin: 18px 0 4px; } .km h2 { font-size: 17px; margin: 0 0 10px; } .km h3 { font-size: 15px; margin: 16px 0 8px; }
+.km-muted { color: var(--km-muted); } .km-small { font-size: 13px; } .km-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.km-tabs { display: flex; gap: 4px; overflow-x: auto; border-bottom: 1px solid var(--km-line); margin: 12px 0 16px; }
+.km-tabs a { padding: 12px 14px; min-height: 44px; white-space: nowrap; text-decoration: none; color: var(--km-ink-2); font-weight: 600; border-bottom: 3px solid transparent; }
+.km-tabs a[aria-current="page"] { color: var(--km-p-d); border-bottom-color: var(--km-p); }
+.km a:focus-visible, .km-btn:focus-visible, .km input:focus-visible { outline: 3px solid var(--km-ink); outline-offset: 2px; }
+.km-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.km-head h2 { margin: 0; }
+.km-card { background: #fff; border: 1px solid var(--km-line); border-radius: var(--km-r); padding: 16px; margin-bottom: 16px; }
+.km-note { background: var(--km-yellow-l); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 0 0 12px; }
+.km-note--ok { background: var(--km-green-l); }
+
+.km label, .km-lab { display: block; font-size: 13px; font-weight: 600; color: var(--km-ink-2); }
+.km input:not([type=checkbox]):not([type=radio]), .km select, .km textarea { width: 100%; min-height: 40px; padding: 8px 10px; margin-top: 4px; border: 1px solid #D5D9E3; border-radius: 8px; background: #fff; font: inherit; color: inherit; }
+.km textarea { min-height: 80px; resize: vertical; }
+.km input:focus, .km select:focus, .km textarea:focus { outline: none; border-color: var(--km-p-d); box-shadow: 0 0 0 3px var(--km-p-l); }
+.km input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--km-p-d); vertical-align: middle; flex: none; }
+.km-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 14px; align-items: start; }
+.km-wide { grid-column: 1 / -1; }
+.km-help { display: block; font-weight: 400; color: var(--km-muted); font-size: 12.5px; margin-top: 3px; }
+.km-check { display: flex !important; gap: 8px; align-items: flex-start; font-weight: 400 !important; color: var(--km-ink) !important; font-size: 14px !important; margin: 6px 0; cursor: pointer; }
+.km-picker { border: 1px solid #D5D9E3; border-radius: 8px; margin-top: 4px; }
+.km-picker input[type=search] { border: 0 !important; border-bottom: 1px solid var(--km-line) !important; border-radius: 8px 8px 0 0 !important; margin: 0 !important; }
+.km-picker-list { max-height: 220px; overflow: auto; padding: 4px 10px; }
+.km-rows { display: grid; gap: 8px; margin-top: 4px; }
+.km-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) 44px; gap: 8px; align-items: end; background: var(--km-bg); border-radius: 8px; padding: 8px; }
+.km-row .km-x { min-height: 40px; }
+
+.km-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 16px; border: 0; border-radius: 8px; background: var(--km-p-d); color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.km-btn:hover { background: #9F3A1D; }
+.km a.km-btn { color: #fff; } .km a.km-btn--light { color: var(--km-ink); } /* Polome: chữ nút dạng link bị trùng màu nền */
+.km-btn--light { background: #fff; color: var(--km-ink); border: 1px solid #D5D9E3; } .km-btn--light:hover { background: var(--km-bg); }
+.km-btn--danger { background: var(--km-red); } .km-btn--sm { min-height: 34px; padding: 4px 10px; font-size: 13.5px; }
+.km-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+
+.km-tbl { width: 100%; overflow-x: auto; }
+.km table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.km th, .km td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--km-line); vertical-align: top; }
+.km th { font-size: 12.5px; color: var(--km-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+.km-tag { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--km-bg); color: var(--km-ink-2); white-space: nowrap; }
+.km-tag--on { background: var(--km-green-l); color: var(--km-green); } .km-tag--wait { background: var(--km-yellow-l); color: #7A5600; } .km-tag--off { background: #ECEEF3; color: #555B69; }
+.km-empty { text-align: center; padding: 28px 12px; color: var(--km-muted); }
+.km-sum { display: grid; gap: 4px; max-width: 420px; } .km-sum div { display: flex; justify-content: space-between; gap: 12px; } .km-sum .km-total { font-weight: 700; border-top: 1px solid var(--km-line); padding-top: 6px; }
+
+.km-dlg { border: 0; border-radius: var(--km-r); padding: 20px; max-width: 460px; width: calc(100% - 32px); }
+.km-dlg::backdrop { background: rgba(20, 22, 30, .45); }
+.km-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--km-ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 50; max-width: calc(100% - 32px); }
+.km-toast--err { background: var(--km-red); }
+@media (max-width: 640px) { .km th:nth-child(n+4), .km td:nth-child(n+4):not(:last-child) { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
