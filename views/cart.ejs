@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap narrow-wide">
+  <h1 class="page-h">Giỏ hàng</h1>
+  <div id="cartApp" class="cart-layout">
+    <div class="cart-lines"><div class="empty">Đang tải giỏ hàng…</div></div>
+    <aside class="summary" hidden>
+      <div class="coupon"><input id="cpInput" placeholder="Nhập mã giảm giá"><button class="btn btn-sm" id="cpBtn">Áp dụng</button></div>
+      <p class="cp-msg muted"></p>
+      <div class="sum-rows"></div>
+      <a href="/thanh-toan" class="btn btn-lg btn-block">Tiến hành đặt hàng</a>
+      <a href="/san-pham" class="link-muted">← Tiếp tục mua sắm</a>
+    </aside>
+  </div>
+</div>
+<%- include('partials/footer') %>

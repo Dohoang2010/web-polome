@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap page-wrap">
+  <% if (typeof footerPages !== 'undefined' && footerPages.length) { %>
+  <aside class="filters"><h3>Thông tin</h3><% footerPages.forEach(x => { %><a href="/trang/<%= x.slug %>" class="<%= path === '/trang/' + x.slug ? 'on' : '' %>"><%= x.title %></a><% }) %></aside>
+  <% } %>
+  <article class="box rich">
+    <h1><%= page.title %></h1>
+    <%- page.content %>
+    <% if (typeof contactForm !== 'undefined' && contactForm) { %>
+      <h2>Gửi tin nhắn cho chúng tôi</h2>
+      <% if (sent) { %><p class="ok-msg">Cảm ơn bạn! Chúng tôi sẽ liên hệ lại sớm.</p><% } %>
+      <form method="post" action="/lien-he" class="form-grid">
+        <label>Họ tên *<input name="name" required></label>
+        <label>Số điện thoại<input name="phone" inputmode="tel"></label>
+        <label class="full">Email<input name="email" type="email"></label>
+        <label class="full">Nội dung *<textarea name="message" rows="4" required></textarea></label>
+        <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn">Gửi tin nhắn</button>
+      </form>
+    <% } %>
+  </article>
+</div>
+<%- include('partials/footer') %>

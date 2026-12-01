@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap narrow">
+  <h1 class="page-h">Tra cứu đơn hàng</h1>
+  <form class="box track-form">
+    <input name="ma" placeholder="Mã đơn (VD: DH2612011234)" value="<%= query.ma || '' %>" required>
+    <input name="sdt" placeholder="Số điện thoại đặt hàng" value="<%= query.sdt || '' %>" required inputmode="tel">
+    <button class="btn">Tra cứu</button>
+  </form>
+  <% if (err) { %><p class="alert"><%= err %></p><% } %>
+  <% if (typeof o !== 'undefined') { %><%- include('partials/order-detail') %><% } %>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,28 @@
+<%- include('_head') %>
+<% const e = edit || { active: 1, role: 'staff' }; %>
+<div class="form-2col">
+  <div class="card">
+    <table class="tbl">
+      <thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody><% items.forEach(u => { %><tr class="<%= u.active ? '' : 'dim' %>">
+        <td><b><%= u.username %></b><br><small class="muted"><%= u.name %></small></td>
+        <td><%= u.role === 'admin' ? '👑 Quản trị viên' : '🧑‍💼 Nhân viên' %></td>
+        <td><%= u.active ? 'Hoạt động' : 'Đã khoá' %></td>
+        <td class="nowrap"><a class="btn btn-sm btn-light" href="?edit=<%= u.id %>">Sửa</a><% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/delete" class="inline"><button class="btn btn-sm btn-light" data-confirm="Xoá tài khoản <%= u.username %>?">Xoá</button></form><% } %></td>
+      </tr><% }) %></tbody>
+    </table>
+    <div class="hint mt"><b>Quản trị viên</b>: toàn quyền. <b>Nhân viên</b>: xử lý đơn hàng, khách hàng, sản phẩm, danh mục, mã giảm giá, thư viện ảnh – không vào được Cài đặt, Banner, Trang nội dung, Tài khoản.</div>
+  </div>
+  <form method="post" action="/admin/users/save" class="card sticky">
+    <h3><%= edit ? 'Sửa tài khoản' : 'Thêm tài khoản' %></h3>
+    <input type="hidden" name="id" value="<%= e.id || '' %>">
+    <label>Tên đăng nhập *<input name="username" required value="<%= e.username || '' %>" autocomplete="off"></label>
+    <label>Họ tên<input name="name" value="<%= e.name || '' %>"></label>
+    <label>Vai trò<select name="role"><option value="staff" <%= e.role === 'staff' ? 'selected' : '' %>>Nhân viên</option><option value="admin" <%= e.role === 'admin' ? 'selected' : '' %>>Quản trị viên</option></select></label>
+    <label><%= edit ? 'Mật khẩu mới (bỏ trống nếu không đổi)' : 'Mật khẩu *' %><input name="password" type="password" minlength="8" autocomplete="new-password"></label>
+    <label class="check"><input type="checkbox" name="active" <%= e.active ? 'checked' : '' %>> Cho phép đăng nhập</label>
+    <button class="btn btn-block">💾 Lưu</button>
+    <% if (edit) { %><a href="/admin/users" class="btn btn-block btn-light mt">Huỷ / thêm mới</a><% } %>
+  </form>
+</div>
+<%- include('_foot') %>

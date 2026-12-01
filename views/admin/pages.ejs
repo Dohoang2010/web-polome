@@ -1,0 +1,13 @@
+<%- include('_head', { actions: '<a class="btn" href="/admin/pages/new">+ Thêm trang</a>' }) %>
+<div class="card">
+  <p class="muted">Các trang Giới thiệu, Liên hệ, Chính sách… hiển thị ở chân trang web. Trong nội dung có thể dùng <code>{hotline}</code> <code>{email}</code> <code>{address}</code> <code>{name}</code> <code>{ship_fee}</code> <code>{freeship_min}</code> – web tự điền theo Cài đặt.</p>
+  <table class="tbl">
+    <thead><tr><th>Thứ tự</th><th>Tiêu đề</th><th>Đường dẫn</th><th>Chân trang</th><th>Cập nhật</th><th></th></tr></thead>
+    <tbody><% items.forEach(p => { %><tr>
+      <td><%= p.sort %></td><td><a href="/admin/pages/<%= p.id %>"><b><%= p.title %></b></a></td><td><a href="/trang/<%= p.slug %>" target="_blank">/trang/<%= p.slug %> ↗</a></td>
+      <td><%= p.in_footer ? '✓' : '' %></td><td><small><%= p.updated_at %></small></td>
+      <td class="nowrap"><a class="btn btn-sm btn-light" href="/admin/pages/<%= p.id %>">Sửa</a><form method="post" action="/admin/pages/<%= p.id %>/delete" class="inline"><button class="btn btn-sm btn-light" data-confirm="Xoá trang “<%= p.title %>”?">Xoá</button></form></td>
+    </tr><% }) %></tbody>
+  </table>
+</div>
+<%- include('_foot') %>

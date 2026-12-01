@@ -1,0 +1,10 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap narrow">
+  <% if (justPlaced) { %>
+  <div class="success"><div class="success-ico">✓</div><h1>Đặt hàng thành công!</h1><p>Cảm ơn <b><%= o.name %></b>. Chúng tôi sẽ gọi số <b><%= o.phone %></b> để xác nhận đơn trong giờ làm việc.<br>Lưu lại mã đơn <b><%= o.code %></b> để tra cứu.</p></div>
+  <% } %>
+  <%- include('partials/order-detail') %>
+  <div class="row-btns center"><a href="/san-pham" class="btn">Tiếp tục mua sắm</a><% if (customer) { %><a href="/tai-khoan" class="btn btn-ghost">Đơn hàng của tôi</a><% } %></div>
+</div>
+<%- include('partials/footer') %>

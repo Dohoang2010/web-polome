@@ -1,0 +1,84 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Store', name: site.name, url: baseUrl, telephone: site.hotline, address: site.address }) %></script>
+
+<section class="wrap hero">
+  <div class="slider" data-slider>
+    <% banners.forEach((b, i) => { %>
+    <a href="<%= b.link || '#' %>" class="slide <%= i === 0 ? 'on' : '' %>" style="--bg:<%= b.color || '#FFE3C2' %>">
+      <% if (b.title) { %>
+      <div class="slide-txt">
+        <span class="eyebrow"><%= i === 0 ? '⭐ Sản phẩm chủ lực' : 'Ưu đãi' %></span>
+        <h2><%= b.title %></h2>
+        <p><%= b.subtitle %></p>
+        <% if (b.button) { %><span class="btn"><%= b.button %> →</span><% } %>
+      </div>
+      <% } %>
+      <img src="<%= b.image %>" alt="<%= b.title %>" class="<%= b.title ? '' : 'full' %>" <%= i ? 'loading=lazy' : 'fetchpriority=high' %>>
+    </a>
+    <% }) %>
+    <% if (banners.length > 1) { %><div class="dots"><% banners.forEach((b, i) => { %><button aria-label="Banner <%= i + 1 %>" class="<%= i === 0 ? 'on' : '' %>"></button><% }) %></div><% } %>
+  </div>
+  <div class="hero-side">
+    <% sides.forEach(b => { %>
+    <a href="<%= b.link || '#' %>" class="side-card" style="--bg:<%= b.color || '#FFF1D6' %>">
+      <div><b><%= b.title %></b><span><%= b.subtitle %></span><% if (b.button) { %><em><%= b.button %> →</em><% } %></div>
+      <img src="<%= b.image %>" alt="<%= b.title %>" loading="lazy">
+    </a>
+    <% }) %>
+  </div>
+</section>
+
+<section class="wrap cats-strip">
+  <% cats.forEach(c => { %>
+  <a href="/danh-muc/<%= c.slug %>" class="cat-chip">
+    <span class="cat-ico"><% if (c.image) { %><img src="<%= c.image %>" alt=""><% } else { %><%= c.icon %><% } %></span>
+    <b><%= c.name %></b><small><%= c.n %> sản phẩm</small>
+  </a>
+  <% }) %>
+</section>
+
+<% if (hero) { %>
+<section class="wrap spotlight">
+  <a href="/san-pham/<%= hero.slug %>" class="spot-img"><img src="<%= hero.image %>" alt="<%= hero.name %>" loading="lazy"><% if (hero.off) { %><span class="tag-off big">-<%= hero.off %>%</span><% } %></a>
+  <div class="spot-txt">
+    <span class="eyebrow">🍜 <%= site.food_title %></span>
+    <h2><a href="/san-pham/<%= hero.slug %>"><%= hero.short_desc || hero.name %></a></h2>
+    <div class="card-meta">★ <%= hero.rating %> · Đã bán <%= hero.sold %> · <%= hero.cat_name %></div>
+    <ul class="ticks"><% hero.highlightList.slice(0, 4).forEach(h => { %><li><%= h %></li><% }) %></ul>
+    <div class="price big"><b><%= money(hero.minPrice) %></b><% if (hero.minOld > hero.minPrice) { %><s><%= money(hero.minOld) %></s><% } %></div>
+    <div class="row-btns">
+      <button class="btn btn-lg add-cart" data-id="<%= hero.id %>" data-go="1">Mua ngay</button>
+      <a class="btn btn-lg btn-ghost" href="/san-pham/<%= hero.slug %>">Xem chi tiết</a>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="wrap block">
+  <div class="block-hd"><h2>Món ngon được chọn nhiều</h2><a href="/san-pham">Xem tất cả →</a></div>
+  <div class="grid"><% food.slice(1).forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
+</section>
+
+<% if (sale.length) { %>
+<section class="flash">
+  <div class="wrap">
+    <div class="block-hd"><h2>⚡ <%= site.flash_title %></h2><div class="countdown" data-countdown>Kết thúc sau <b>00</b>:<b>00</b>:<b>00</b></div></div>
+    <div class="scroller"><% sale.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
+  </div>
+</section>
+<% } %>
+
+<% rows.forEach(row => { %>
+<section class="wrap block">
+  <div class="block-hd"><h2><%= row.cat.icon %> <%= row.cat.name %></h2><a href="/danh-muc/<%= row.cat.slug %>">Xem thêm →</a></div>
+  <div class="grid g5"><% row.items.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
+</section>
+<% }) %>
+
+<section class="wrap block">
+  <div class="block-hd"><h2>🏆 Bán chạy nhất</h2><a href="/san-pham?sort=best">Xem thêm →</a></div>
+  <div class="scroller"><% best.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,14 @@
+<article class="card">
+  <a href="/san-pham/<%= p.slug %>" class="card-img">
+    <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300">
+    <% if (p.off) { %><span class="tag-off">-<%= p.off %>%</span><% } %>
+    <% if (p.priority >= 100) { %><span class="tag-hot">Bán chạy nhất</span><% } else if (p.featured) { %><span class="tag-hot alt">Nổi bật</span><% } %>
+    <% if (p.stock <= 0) { %><span class="sold-out">Hết hàng</span><% } %>
+  </a>
+  <div class="card-body">
+    <a href="/san-pham/<%= p.slug %>" class="card-name"><%= p.short_desc || p.name %></a>
+    <div class="card-meta">★ <%= p.rating %><% if (p.sold) { %> · Đã bán <%= p.sold %><% } %></div>
+    <div class="price"><b><%= p.variants.length > 1 ? 'Từ ' : '' %><%= money(p.minPrice) %></b><% if (p.minOld > p.minPrice) { %><s><%= money(p.minOld) %></s><% } %></div>
+    <% if (p.stock > 0) { %><button class="btn btn-sm btn-block add-cart" data-id="<%= p.id %>">+ Thêm vào giỏ</button><% } %>
+  </div>
+</article>

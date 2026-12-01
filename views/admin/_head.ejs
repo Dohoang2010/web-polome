@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title><%= title %> · Quản trị <%= site.name %></title>
+<link rel="icon" href="<%= site.favicon || '/img/favicon.svg' %>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css?v=2">
+</head>
+<body>
+<aside class="side">
+  <a href="/admin" class="brand"><span>P</span><div><b><%= site.name %></b><small>Quản trị</small></div></a>
+  <nav>
+    <% const menu = [
+      ['Bán hàng'],
+      ['dashboard', '/admin', '📊', 'Tổng quan'],
+      ['orders', '/admin/orders', '🧾', 'Đơn hàng', newOrders],
+      ['customers', '/admin/customers', '👥', 'Khách hàng'],
+      ['contacts', '/admin/contacts', '💬', 'Tin nhắn liên hệ'],
+      ['Sản phẩm'],
+      ['products', '/admin/products', '📦', 'Sản phẩm'],
+      ['categories', '/admin/categories', '🗂️', 'Danh mục'],
+      ['coupons', '/admin/coupons', '🎟️', 'Mã giảm giá'],
+      ['media', '/admin/media', '🖼️', 'Thư viện ảnh'],
+      ['Website'],
+      ['banners', '/admin/banners', '🎞️', 'Banner'],
+      ['pages', '/admin/pages', '📄', 'Trang nội dung'],
+      ['settings', '/admin/settings', '⚙️', 'Cài đặt cửa hàng'],
+      ['users', '/admin/users', '🔐', 'Tài khoản & phân quyền'],
+    ];
+    menu.forEach(m => { if (m.length === 1) { %><div class="nav-group"><%= m[0] %></div><% return; }
+      const [area, href, ico, label, badge] = m; if (!can(area)) return;
+      const on = href === '/admin' ? /^\/admin\/?$/.test(path) : path.startsWith(href); %>
+      <a href="<%= href %>" class="<%= on ? 'on' : '' %>"><span><%= ico %></span><%= label %><% if (badge) { %><i><%= badge %></i><% } %></a>
+    <% }) %>
+  </nav>
+  <div class="side-foot">
+    <a href="/" target="_blank">🌐 Xem website</a>
+    <a href="/admin/profile">👤 <%= user.name || user.username %> <small>(<%= user.role === 'admin' ? 'Quản trị' : 'Nhân viên' %>)</small></a>
+    <a href="/admin/logout">↩ Đăng xuất</a>
+  </div>
+</aside>
+<div class="side-mask" onclick="document.body.classList.remove('side-open')"></div>
+<div class="main">
+  <header class="top">
+    <button class="burger" onclick="document.body.classList.toggle('side-open')" aria-label="Menu">☰</button>
+    <h1><%= title %></h1>
+    <div class="top-r"><% if (typeof actions !== 'undefined') { %><%- actions %><% } %></div>
+  </header>
+  <% if (query.ok) { %><div class="flash-msg"><%= query.ok %></div><% } %>
+  <div class="content">

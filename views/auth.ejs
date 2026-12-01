@@ -1,0 +1,16 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap auth">
+  <form method="post" class="box">
+    <h1><%= mode === 'login' ? 'Đăng nhập' : 'Tạo tài khoản' %></h1>
+    <p class="muted"><%= mode === 'login' ? 'Xem đơn hàng, lưu địa chỉ giao hàng.' : 'Đã từng đặt hàng? Đăng ký bằng đúng số điện thoại để xem lại các đơn cũ.' %></p>
+    <% if (err) { %><p class="alert"><%= err %></p><% } %>
+    <input type="hidden" name="back" value="<%= back %>">
+    <% if (mode === 'register') { %><label>Họ và tên<input name="name" required autocomplete="name"></label><% } %>
+    <label>Số điện thoại<input name="phone" required inputmode="tel" autocomplete="tel"></label>
+    <label>Mật khẩu<input name="password" type="password" required minlength="6" autocomplete="<%= mode === 'login' ? 'current-password' : 'new-password' %>"></label>
+    <button class="btn btn-lg btn-block"><%= mode === 'login' ? 'Đăng nhập' : 'Đăng ký' %></button>
+    <p class="center"><% if (mode === 'login') { %>Chưa có tài khoản? <a href="/dang-ky?back=<%= encodeURIComponent(back) %>">Đăng ký</a><% } else { %>Đã có tài khoản? <a href="/dang-nhap?back=<%= encodeURIComponent(back) %>">Đăng nhập</a><% } %></p>
+  </form>
+</div>
+<%- include('partials/footer') %>

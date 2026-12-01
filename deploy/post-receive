@@ -1,0 +1,21 @@
+#!/bin/bash
+# Chạy trên VPS mỗi khi `git push vps main`: lấy code mới, cài thư viện, kiểm thử, khởi động lại web.
+# Dữ liệu (data/, public/uploads/, .env) nằm ngoài git nên không bị đụng tới.
+set -e
+APP=/opt/polome
+while read old new ref; do
+  [ "$ref" = "refs/heads/main" ] || continue
+  echo ">> Triển khai $new"
+  git --work-tree=$APP --git-dir=/srv/polome.git checkout -f main
+  cd $APP
+  mkdir -p data public/uploads
+  npm ci --omit=dev --no-audit --no-fund --silent
+  # Kiểm thử trên DB tạm trước khi chạy thật; lỗi thì dừng, web cũ vẫn chạy
+  if ! node --test test/*.test.js >/tmp/polome-test.log 2>&1; then
+    echo "!! Kiểm thử lỗi – KHÔNG khởi động lại web. Xem /tmp/polome-test.log"; tail -30 /tmp/polome-test.log; exit 1
+  fi
+  chown -R polome:polome $APP
+  systemctl restart polome
+  sleep 2
+  systemctl is-active --quiet polome && echo ">> Web đã chạy bản mới" || { journalctl -u polome -n 30 --no-pager; exit 1; }
+done

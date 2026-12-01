@@ -1,0 +1,41 @@
+<%- include('_head') %>
+<form method="post" enctype="multipart/form-data" class="form-2col">
+  <div>
+    <div class="card">
+      <h3>Thông tin cửa hàng</h3>
+      <div class="row2"><label>Tên cửa hàng<input name="name" value="<%= site.name %>"></label><label>Khẩu hiệu<input name="slogan" value="<%= site.slogan %>"></label></div>
+      <div class="row2"><label>Hotline<input name="hotline" value="<%= site.hotline %>"></label><label>Email<input name="email" value="<%= site.email %>"></label></div>
+      <label>Địa chỉ<input name="address" value="<%= site.address %>"></label>
+      <label>Giờ làm việc<input name="hours" value="<%= site.hours %>"></label>
+      <label>Dòng thông báo đầu trang (để trống = ẩn)<input name="topbar" value="<%= site.topbar %>"></label>
+    </div>
+    <div class="card">
+      <h3>Mạng xã hội</h3>
+      <div class="row2"><label>Zalo (số điện thoại)<input name="zalo" value="<%= site.zalo %>"></label><label>Facebook (link)<input name="facebook" value="<%= site.facebook %>"></label></div>
+      <div class="row2"><label>TikTok (link)<input name="tiktok" value="<%= site.tiktok %>"></label><label>YouTube (link)<input name="youtube" value="<%= site.youtube %>"></label></div>
+      <label>Instagram (link)<input name="instagram" value="<%= site.instagram %>"></label>
+    </div>
+    <div class="card">
+      <h3>Giao hàng</h3>
+      <div class="row2"><label>Phí giao hàng (₫)<input name="ship_fee" type="number" value="<%= site.ship_fee %>"></label><label>Miễn phí ship cho đơn từ (₫)<input name="freeship_min" type="number" value="<%= site.freeship_min %>"></label></div>
+      <p class="hint">Đặt “Miễn phí ship cho đơn từ” = 0 để luôn freeship.</p>
+    </div>
+    <div class="card">
+      <h3>Trang chủ & SEO</h3>
+      <div class="row2"><label>Tiêu đề khối sản phẩm chủ lực<input name="food_title" value="<%= site.food_title %>"></label><label>Tiêu đề khối giá sốc<input name="flash_title" value="<%= site.flash_title %>"></label></div>
+      <label>Tiêu đề trang chủ (SEO)<input name="seo_title" value="<%= site.seo_title %>" placeholder="<%= site.name %> – <%= site.slogan %>" maxlength="70"></label>
+      <label>Mô tả trang chủ (SEO)<textarea name="seo_desc" rows="2" maxlength="170"><%= site.seo_desc %></textarea></label>
+    </div>
+  </div>
+  <div>
+    <div class="card sticky">
+      <h3>Nhận diện</h3>
+      <label>Logo<input type="file" name="logo_file" accept="image/*"></label>
+      <% if (site.logo) { %><div class="row-btns"><img src="<%= site.logo %>" class="logo-prev" alt=""><label class="check"><input type="checkbox" name="remove_logo"> Bỏ logo</label></div><% } %>
+      <label>Favicon (biểu tượng tab)<input type="file" name="favicon_file" accept="image/*"></label>
+      <label>Màu chủ đạo<input type="color" name="primary" value="<%= site.primary %>"></label>
+      <button class="btn btn-block">💾 Lưu cài đặt</button>
+    </div>
+  </div>
+</form>
+<%- include('_foot') %>

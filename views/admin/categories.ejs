@@ -1,0 +1,33 @@
+<%- include('_head') %>
+<% const e = edit || { active: 1, sort: items.length + 1 }; %>
+<div class="form-2col">
+  <div class="card">
+    <p class="muted">Danh mục có <b>thứ tự</b> nhỏ hiện trước (trên menu và trang chủ).</p>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Thứ tự</th><th>Danh mục</th><th class="r">Sản phẩm</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody><% items.forEach(c => { %><tr class="<%= c.active ? '' : 'dim' %>">
+        <td><%= c.sort %></td>
+        <td><% if (c.image) { %><img src="<%= c.image %>" class="thumb sm" alt=""><% } else { %><span class="ico"><%= c.icon %></span><% } %> <b><%= c.name %></b><br><small class="muted">/danh-muc/<%= c.slug %></small></td>
+        <td class="r"><%= c.n %></td>
+        <td><span class="badge <%= c.active ? 'st-done' : 'st-cancelled' %>"><%= c.active ? 'Hiện' : 'Ẩn' %></span></td>
+        <td class="nowrap"><a class="btn btn-sm btn-light" href="?edit=<%= c.id %>">Sửa</a>
+          <form method="post" action="/admin/categories/<%= c.id %>/delete" class="inline"><button class="btn btn-sm btn-light" data-confirm="Xoá danh mục “<%= c.name %>”? Sản phẩm trong danh mục sẽ chuyển thành chưa phân loại.">Xoá</button></form></td>
+      </tr><% }) %></tbody>
+    </table></div>
+  </div>
+  <form method="post" action="/admin/categories/save" enctype="multipart/form-data" class="card sticky">
+    <h3><%= edit ? 'Sửa danh mục' : 'Thêm danh mục' %></h3>
+    <input type="hidden" name="id" value="<%= e.id || '' %>">
+    <label>Tên danh mục *<input name="name" required value="<%= e.name || '' %>"></label>
+    <label>Đường dẫn (slug)<input name="slug" value="<%= e.slug || '' %>" placeholder="tự tạo từ tên"></label>
+    <div class="row2"><label>Biểu tượng (emoji)<input name="icon" value="<%= e.icon || '' %>" placeholder="🍜"></label><label>Thứ tự<input name="sort" type="number" value="<%= e.sort || 0 %>"></label></div>
+    <label>Mô tả ngắn<textarea name="description" rows="2"><%= e.description || '' %></textarea></label>
+    <label>Ảnh đại diện (không bắt buộc)<input type="file" name="file" accept="image/*"></label>
+    <% if (e.image) { %><div class="row-btns"><img src="<%= e.image %>" class="thumb" alt=""><label class="check"><input type="checkbox" onchange="this.form.image.value = this.checked ? '' : '<%= e.image %>'"> Bỏ ảnh</label></div><% } %>
+    <input type="hidden" name="image" value="<%= e.image || '' %>">
+    <label class="check"><input type="checkbox" name="active" <%= e.active ? 'checked' : '' %>> Hiển thị</label>
+    <button class="btn btn-block">💾 Lưu</button>
+    <% if (edit) { %><a href="/admin/categories" class="btn btn-block btn-light mt">Huỷ / thêm mới</a><% } %>
+  </form>
+</div>
+<%- include('_foot') %>

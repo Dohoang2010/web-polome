@@ -1,0 +1,19 @@
+<%- include('_head') %>
+<% const cnt = k => (counts.find(x => x.status === k) || { n: 0 }).n; %>
+<div class="tabs">
+  <a href="/admin/orders" class="<%= !st ? 'on' : '' %>">Tất cả <i><%= counts.reduce((t, c) => t + c.n, 0) %></i></a>
+  <% Object.keys(STATUS).forEach(k => { %><a href="?st=<%= k %>" class="<%= st === k ? 'on' : '' %>"><%= STATUS[k] %> <i><%= cnt(k) %></i></a><% }) %>
+</div>
+<form class="toolbar card">
+  <input type="hidden" name="st" value="<%= st %>">
+  <input name="q" value="<%= q %>" placeholder="Mã đơn, tên, số điện thoại…">
+  <label class="inline-lbl">Từ<input type="date" name="from" value="<%= from %>"></label>
+  <label class="inline-lbl">Đến<input type="date" name="to" value="<%= to %>"></label>
+  <button class="btn btn-light">Lọc</button>
+</form>
+<div class="card">
+  <p class="muted"><%= total.n %> đơn · Tổng giá trị <b><%= money(total.s) %></b></p>
+  <%- include('_orders-table') %>
+  <% if (pages > 1) { %><div class="pager"><% for (let i = 1; i <= pages; i++) { %><a href="?st=<%= st %>&q=<%= encodeURIComponent(q) %>&from=<%= from %>&to=<%= to %>&page=<%= i %>" class="<%= i === page ? 'on' : '' %>"><%= i %></a><% } %></div><% } %>
+</div>
+<%- include('_foot') %>

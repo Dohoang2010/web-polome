@@ -1,0 +1,142 @@
+// Nghiệp vụ bán hàng: sản phẩm, giỏ hàng, mã giảm giá, đặt hàng
+const { all, get, run, tx, insert, settings } = require('./db');
+const { searchText, cleanPhone, phoneOk } = require('./util');
+
+const STATUS = {
+  pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận', shipping: 'Đang giao', done: 'Hoàn thành', cancelled: 'Đã huỷ',
+};
+
+// Chuẩn hoá 1 dòng sản phẩm từ DB
+function prep(p) {
+  if (!p) return p;
+  p.images = JSON.parse(p.images || '[]');
+  p.variants = JSON.parse(p.variants || '[]');
+  p.image = p.images[0] || '/img/no-image.svg';
+  p.highlightList = String(p.highlights || '').split('\n').map(s => s.trim()).filter(Boolean);
+  // Giá "từ": phân loại rẻ nhất
+  if (p.variants.length) {
+    const v = p.variants.reduce((a, b) => (b.price < a.price ? b : a));
+    p.minPrice = v.price; p.minOld = v.old_price || 0;
+  } else { p.minPrice = p.price; p.minOld = p.old_price; }
+  p.off = p.minOld > p.minPrice ? Math.round((1 - p.minPrice / p.minOld) * 100) : 0;
+  return p;
+}
+
+const SORTS = {
+  pop: 'p.priority DESC, p.featured DESC, p.sold DESC, p.id DESC',
+  new: 'p.id DESC',
+  price_asc: 'p.price ASC', price_desc: 'p.price DESC',
+  best: 'p.sold DESC', sale: '(CASE WHEN p.old_price > p.price THEN 1.0 - p.price * 1.0 / p.old_price ELSE 0 END) DESC',
+};
+
+// Tìm / lọc / sắp xếp sản phẩm cho cửa hàng
+function listProducts({ q = '', cat = '', min = 0, max = 0, sort = 'pop', page = 1, per = 20, featured = false, sale = false, includeInactive = false } = {}) {
+  const w = [], a = [];
+  if (!includeInactive) w.push('p.active = 1');
+  if (q) for (const t of searchText(q).split(/\s+/).filter(Boolean)) { w.push('p.search LIKE ?'); a.push('%' + t + '%'); }
+  if (cat) { w.push('c.slug = ?'); a.push(cat); }
+  if (min) { w.push('p.price >= ?'); a.push(min); }
+  if (max) { w.push('p.price <= ?'); a.push(max); }
+  if (featured) w.push('p.featured = 1');
+  if (sale) w.push('p.old_price > p.price');
+  const where = w.length ? 'WHERE ' + w.join(' AND ') : '';
+  const from = 'FROM products p LEFT JOIN categories c ON c.id = p.category_id ' + where;
+  const total = get('SELECT COUNT(*) n ' + from, ...a).n;
+  const rows = all(`SELECT p.*, c.name cat_name, c.slug cat_slug ${from} ORDER BY ${SORTS[sort] || SORTS.pop} LIMIT ? OFFSET ?`, ...a, per, (page - 1) * per);
+  return { items: rows.map(prep), total, page, pages: Math.max(1, Math.ceil(total / per)) };
+}
+
+const productBySlug = slug => prep(get('SELECT p.*, c.name cat_name, c.slug cat_slug FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.slug = ? AND p.active = 1', slug));
+const categories = () => all('SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.active = 1) n FROM categories c WHERE c.active = 1 ORDER BY c.sort, c.id');
+
+// Kiểm tra mã giảm giá
+function checkCoupon(code, subtotal) {
+  if (!code) return { ok: false };
+  const c = get('SELECT * FROM coupons WHERE UPPER(code) = UPPER(?) AND active = 1', String(code).trim());
+  if (!c) return { ok: false, msg: 'Mã giảm giá không tồn tại' };
+  const now = new Date().toISOString().slice(0, 16);
+  if (c.starts_at && now < c.starts_at) return { ok: false, msg: 'Mã chưa đến thời gian áp dụng' };
+  if (c.ends_at && now > c.ends_at) return { ok: false, msg: 'Mã đã hết hạn' };
+  if (c.usage_limit && c.used >= c.usage_limit) return { ok: false, msg: 'Mã đã hết lượt sử dụng' };
+  if (subtotal < c.min_order) return { ok: false, msg: `Đơn tối thiểu ${c.min_order.toLocaleString('vi-VN')}₫ để dùng mã` };
+  let discount = 0, freeship = false;
+  if (c.type === 'percent') { discount = Math.round(subtotal * c.value / 100); if (c.max_discount) discount = Math.min(discount, c.max_discount); }
+  else if (c.type === 'fixed') discount = Math.min(c.value, subtotal);
+  else if (c.type === 'ship') freeship = true;
+  return { ok: true, code: c.code, discount, freeship, desc: c.description };
+}
+
+// Tính giỏ hàng: luôn lấy giá từ DB (không tin giá trình duyệt gửi)
+function quote(items = [], couponCode = '') {
+  const s = settings(), lines = [], errors = [];
+  for (const it of (Array.isArray(items) ? items : []).slice(0, 50)) {
+    const p = prep(get('SELECT * FROM products WHERE id = ? AND active = 1', Number(it.id)));
+    if (!p) { errors.push('Có sản phẩm không còn bán, đã bỏ khỏi giỏ'); continue; }
+    const vi = Number(it.v) || 0, v = p.variants.length ? p.variants[vi] || p.variants[0] : null;
+    let qty = Math.max(1, Math.min(99, parseInt(it.q, 10) || 1));
+    if (p.stock <= 0) { errors.push(`"${p.name}" đã hết hàng`); continue; }
+    if (qty > p.stock) { qty = p.stock; errors.push(`"${p.name}" chỉ còn ${p.stock} sản phẩm`); }
+    lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: p.image, variant: v ? v.label : '', price: v ? v.price : p.price, qty, stock: p.stock });
+  }
+  const subtotal = lines.reduce((t, l) => t + l.price * l.qty, 0);
+  const c = couponCode ? checkCoupon(couponCode, subtotal) : { ok: false };
+  const discount = c.ok ? c.discount : 0;
+  const freeship = c.ok && c.freeship || subtotal - discount >= Number(s.freeship_min || 0);
+  const shipping = !lines.length || freeship ? 0 : Number(s.ship_fee || 0);
+  return { lines, subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping), coupon: c.ok ? c.code : '', couponMsg: couponCode && !c.ok ? c.msg : (c.ok ? 'Đã áp dụng mã ' + c.code : ''), errors, freeshipMin: Number(s.freeship_min || 0) };
+}
+
+function newCode() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  for (;;) {
+    const code = `DH${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}${Math.floor(1000 + Math.random() * 9000)}`;
+    if (!get('SELECT 1 FROM orders WHERE code = ?', code)) return code;
+  }
+}
+
+// Đặt hàng COD
+function createOrder(body, customerId) {
+  const name = String(body.name || '').trim().slice(0, 100), phone = cleanPhone(body.phone);
+  const address = String(body.address || '').trim().slice(0, 300), province = String(body.province || '').trim().slice(0, 100);
+  if (!name) throw new Error('Vui lòng nhập họ tên');
+  if (!phoneOk(phone)) throw new Error('Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)');
+  if (!address || !province) throw new Error('Vui lòng nhập đầy đủ địa chỉ nhận hàng');
+  const q = quote(body.items, body.coupon);
+  if (!q.lines.length) throw new Error(q.errors[0] || 'Giỏ hàng trống');
+
+  return tx(() => {
+    // Khách hàng: tìm theo SĐT, chưa có thì tạo
+    let cus = customerId ? get('SELECT * FROM customers WHERE id = ?', customerId) : get('SELECT * FROM customers WHERE phone = ?', phone);
+    if (!cus) cus = { id: insert('customers', { name, phone, email: body.email || '', address, province }) };
+    else run("UPDATE customers SET name = COALESCE(NULLIF(name,''), ?), address = ?, province = ? WHERE id = ?", name, address, province, cus.id);
+
+    const code = newCode();
+    const orderId = insert('orders', {
+      code, customer_id: cus.id, name, phone, email: String(body.email || '').slice(0, 100), address, province,
+      note: String(body.note || '').slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: 'cod',
+    });
+    for (const l of q.lines) {
+      insert('order_items', { order_id: orderId, product_id: l.id, name: l.name, variant: l.variant, image: l.image, price: l.price, qty: l.qty });
+      run('UPDATE products SET stock = stock - ?, sold = sold + ? WHERE id = ?', l.qty, l.qty, l.id);
+    }
+    if (q.coupon) run('UPDATE coupons SET used = used + 1 WHERE code = ?', q.coupon);
+    insert('order_logs', { order_id: orderId, status: 'pending', note: 'Khách đặt hàng', by_user: 'Khách' });
+    return { code, total: q.total };
+  });
+}
+
+// Đổi trạng thái đơn; huỷ thì hoàn kho, mở lại từ huỷ thì trừ kho lại
+function setOrderStatus(id, status, note, by) {
+  if (!STATUS[status]) throw new Error('Trạng thái không hợp lệ');
+  const o = get('SELECT * FROM orders WHERE id = ?', id); if (!o) throw new Error('Không tìm thấy đơn');
+  if (o.status === status && !note) return;
+  tx(() => {
+    const items = all('SELECT * FROM order_items WHERE order_id = ?', id);
+    const sign = status === 'cancelled' && o.status !== 'cancelled' ? 1 : (o.status === 'cancelled' && status !== 'cancelled' ? -1 : 0);
+    for (const it of items) if (sign) run('UPDATE products SET stock = stock + ?, sold = MAX(0, sold - ?) WHERE id = ?', sign * it.qty, sign * it.qty, it.product_id);
+    run("UPDATE orders SET status = ?, updated_at = datetime('now','localtime') WHERE id = ?", status, id);
+    insert('order_logs', { order_id: id, status, note: note || '', by_user: by || '' });
+  });
+}
+
+module.exports = { STATUS, prep, listProducts, productBySlug, categories, checkCoupon, quote, createOrder, setOrderStatus };

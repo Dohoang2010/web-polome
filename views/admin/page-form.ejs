@@ -1,0 +1,17 @@
+<%- include('_head') %>
+<form method="post" action="/admin/pages/save" class="form-2col">
+  <input type="hidden" name="id" value="<%= pg.id || '' %>">
+  <div class="card">
+    <label>Tiêu đề *<input name="title" required value="<%= pg.title || '' %>"></label>
+    <label>Nội dung</label>
+    <div class="editor" data-editor="content"><div class="ed-bar"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="formatBlock" data-val="h2">H2</button><button type="button" data-cmd="formatBlock" data-val="p">Đoạn</button><button type="button" data-cmd="insertUnorderedList">• Danh sách</button><button type="button" data-cmd="insertOrderedList">1. Danh sách</button><button type="button" data-cmd="createLink">🔗 Link</button><button type="button" data-cmd="insertImage">🖼 Ảnh</button><button type="button" data-html>&lt;/&gt; HTML</button></div><div class="ed-area tall" contenteditable="true"></div><textarea name="content" hidden><%= pg.content || '' %></textarea></div>
+  </div>
+  <div class="card sticky">
+    <label>Đường dẫn<input name="slug" value="<%= pg.slug || '' %>" placeholder="tự tạo từ tiêu đề"></label>
+    <label>Thứ tự<input name="sort" type="number" value="<%= pg.sort || 0 %>"></label>
+    <label class="check"><input type="checkbox" name="in_footer" <%= pg.in_footer ? 'checked' : '' %>> Hiện ở chân trang</label>
+    <button class="btn btn-block">💾 Lưu trang</button>
+    <% if (pg.slug) { %><a href="/trang/<%= pg.slug %>" target="_blank" class="btn btn-block btn-light mt">Xem trên web ↗</a><% } %>
+  </div>
+</form>
+<%- include('_foot') %>

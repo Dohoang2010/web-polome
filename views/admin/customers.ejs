@@ -1,0 +1,16 @@
+<%- include('_head') %>
+<form class="toolbar card"><input name="q" value="<%= q %>" placeholder="Tìm theo tên hoặc số điện thoại…"><button class="btn btn-light">Tìm</button></form>
+<div class="card">
+  <p class="muted"><%= items.length %> khách hàng · sắp xếp theo tổng chi tiêu</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Khách hàng</th><th>Địa chỉ</th><th class="r">Số đơn</th><th class="r">Đã chi</th><th>Mua gần nhất</th><th>Tài khoản</th></tr></thead>
+    <tbody><% items.forEach(c => { %><tr class="row-link" onclick="location.href='/admin/customers/<%= c.id %>'">
+      <td><a href="/admin/customers/<%= c.id %>"><b><%= c.name || '(chưa có tên)' %></b></a><br><small class="muted"><%= c.phone %></small></td>
+      <td><small><%= [c.address, c.province].filter(Boolean).join(', ') %></small></td>
+      <td class="r"><%= c.orders %></td><td class="r"><b><%= money(c.spent) %></b></td>
+      <td><small><%= c.last ? c.last.slice(0, 10) : '—' %></small></td>
+      <td><%= c.password ? '✓ Đã đăng ký' : 'Khách vãng lai' %></td>
+    </tr><% }) %></tbody>
+  </table></div>
+</div>
+<%- include('_foot') %>

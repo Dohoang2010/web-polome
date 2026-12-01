@@ -1,0 +1,49 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, aggregateRating: p.sold ? { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: Math.max(1, Math.round(p.sold / 5)) } : undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
+<div class="wrap">
+  <nav class="crumbs"><a href="/">Trang chủ</a> / <% if (p.cat_slug) { %><a href="/danh-muc/<%= p.cat_slug %>"><%= p.cat_name %></a> / <% } %><span><%= p.short_desc || p.name %></span></nav>
+  <div class="pd">
+    <div class="gallery">
+      <div class="g-main"><img id="gMain" src="<%= p.image %>" alt="<%= p.name %>" width="600" height="600"></div>
+      <% if (p.images.length > 1) { %><div class="g-thumbs"><% p.images.forEach((img, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" data-src="<%= img %>"><img src="<%= img %>" alt="" loading="lazy"></button><% }) %></div><% } %>
+    </div>
+    <div class="pd-info">
+      <h1><%= p.name %></h1>
+      <div class="card-meta">★ <%= p.rating %><% if (p.sold) { %> · Đã bán <%= p.sold %><% } %><% if (p.sku) { %> · Mã: <%= p.sku %><% } %></div>
+      <div class="pd-price">
+        <b id="pPrice"><%= money(p.variants.length ? p.variants[0].price : p.price) %></b>
+        <s id="pOld"><%= (p.variants.length ? p.variants[0].old_price : p.old_price) > (p.variants.length ? p.variants[0].price : p.price) ? money(p.variants.length ? p.variants[0].old_price : p.old_price) : '' %></s>
+      </div>
+      <% if (p.highlightList.length) { %><ul class="ticks"><% p.highlightList.forEach(h => { %><li><%= h %></li><% }) %></ul><% } %>
+      <% if (p.variants.length) { %>
+      <div class="field"><label>Phân loại</label><div class="variants">
+        <% p.variants.forEach((v, i) => { %><button type="button" class="<%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-price="<%= v.price %>" data-old="<%= v.old_price || 0 %>"><%= v.label %></button><% }) %>
+      </div></div>
+      <% } %>
+      <div class="field"><label>Số lượng</label>
+        <div class="qty"><button type="button" data-d="-1">−</button><input id="pQty" type="number" min="1" max="<%= Math.max(1, p.stock) %>" value="1" aria-label="Số lượng"><button type="button" data-d="1">+</button></div>
+        <span class="muted"><%= p.stock > 0 ? 'Còn ' + p.stock + ' sản phẩm' : 'Tạm hết hàng' %></span>
+      </div>
+      <% if (p.stock > 0) { %>
+      <div class="row-btns pd-btns">
+        <button class="btn btn-lg btn-ghost" id="pAdd" data-id="<%= p.id %>">Thêm vào giỏ</button>
+        <button class="btn btn-lg" id="pBuy" data-id="<%= p.id %>">Mua ngay</button>
+      </div>
+      <% } else { %><a class="btn btn-lg btn-block" href="tel:<%= site.hotline.replace(/\s/g,'') %>">Hết hàng – Gọi đặt trước</a><% } %>
+      <div class="pd-perks">
+        <span>🚚 Freeship đơn từ <%= money(site.freeship_min) %></span><span>💵 Thanh toán khi nhận hàng</span><span>🔄 Đổi trả 7 ngày</span>
+      </div>
+      <dl class="specs"><% if (p.unit) { %><dt>Quy cách</dt><dd><%= p.unit %></dd><% } %><% if (p.origin) { %><dt>Xuất xứ</dt><dd><%= p.origin %></dd><% } %><% if (p.brand) { %><dt>Thương hiệu</dt><dd><%= p.brand %></dd><% } %></dl>
+    </div>
+  </div>
+  <div class="pd-tabs">
+    <section><h2>Mô tả sản phẩm</h2><div class="rich"><%- /<[a-z][\s\S]*>/i.test(p.description) ? p.description : String(p.description).split('\n').filter(Boolean).map(l => '<p>' + l.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</p>').join('') %></div></section>
+    <% if (p.usage) { %><section><h2>Cách dùng</h2><div class="rich"><% String(p.usage).split('\n').filter(Boolean).forEach(l => { %><p><%= l %></p><% }) %></div></section><% } %>
+  </div>
+  <% if (related.length) { %>
+  <section class="block"><div class="block-hd"><h2>Sản phẩm cùng loại</h2></div><div class="grid g5"><% related.forEach(x => { %><%- include('partials/card', { p: x }) %><% }) %></div></section>
+  <% } %>
+</div>
+<div class="sticky-buy"><b id="sPrice"><%= money(p.minPrice) %></b><% if (p.stock > 0) { %><button class="btn" onclick="document.getElementById('pBuy').click()">Mua ngay</button><% } %></div>
+<%- include('partials/footer') %>

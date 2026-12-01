@@ -1,0 +1,17 @@
+<% const steps = ['pending', 'confirmed', 'shipping', 'done']; const cur = steps.indexOf(o.status); %>
+<div class="box">
+  <div class="order-hd"><div><span class="muted">Mã đơn</span><h2><%= o.code %></h2></div><span class="badge st-<%= o.status %>"><%= STATUS[o.status] %></span></div>
+  <% if (o.status === 'cancelled') { %><p class="alert">Đơn hàng đã bị huỷ.</p><% } else { %>
+  <ol class="timeline"><% steps.forEach((s, i) => { const l = logs.filter(x => x.status === s).pop(); %><li class="<%= i <= cur ? 'done' : '' %>"><b><%= STATUS[s] %></b><small><%= l ? l.created_at.slice(0, 16) : '' %></small></li><% }) %></ol>
+  <% } %>
+  <table class="lines">
+    <% items.forEach(it => { %><tr><td><img src="<%= it.image %>" alt="" width="56" height="56"></td><td><%= it.name %><% if (it.variant) { %><br><small class="muted"><%= it.variant %></small><% } %></td><td class="nowrap">× <%= it.qty %></td><td class="nowrap r"><%= money(it.price * it.qty) %></td></tr><% }) %>
+  </table>
+  <div class="sum-rows">
+    <div><span>Tạm tính</span><span><%= money(o.subtotal) %></span></div>
+    <% if (o.discount) { %><div><span>Giảm giá <%= o.coupon ? '(' + o.coupon + ')' : '' %></span><span>−<%= money(o.discount) %></span></div><% } %>
+    <div><span>Phí giao hàng</span><span><%= o.shipping ? money(o.shipping) : 'Miễn phí' %></span></div>
+    <div class="total"><span>Tổng cộng (COD)</span><span><%= money(o.total) %></span></div>
+  </div>
+  <p class="muted">Giao đến: <b><%= o.name %></b> · <%= o.phone %><br><%= o.address %>, <%= o.province %><% if (o.note) { %><br>Ghi chú: <%= o.note %><% } %></p>
+</div>

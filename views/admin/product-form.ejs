@@ -1,0 +1,69 @@
+<%- include('_head', { actions: p.id ? `<a class="btn btn-light" target="_blank" href="/san-pham/${p.slug}">Xem trên web ↗</a>` : '' }) %>
+<form method="post" action="/admin/products/save" enctype="multipart/form-data" class="form-2col">
+  <input type="hidden" name="id" value="<%= p.id || '' %>">
+  <div>
+    <div class="card">
+      <h3>Thông tin cơ bản</h3>
+      <label>Tên sản phẩm (đầy đủ, chuẩn SEO) *<input name="name" required value="<%= p.name || '' %>" data-slug-src></label>
+      <label>Tên ngắn (hiện trên thẻ sản phẩm)<input name="short_desc" value="<%= p.short_desc || '' %>"></label>
+      <div class="row3">
+        <label>Danh mục<select name="category_id"><option value="">— Chưa chọn —</option><% cats.forEach(c => { %><option value="<%= c.id %>" <%= p.category_id === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select></label>
+        <label>Thương hiệu<input name="brand" value="<%= p.brand || '' %>"></label>
+        <label>Mã SKU<input name="sku" value="<%= p.sku || '' %>"></label>
+      </div>
+      <label>Điểm nổi bật (mỗi dòng 1 ý)<textarea name="highlights" rows="4"><%= p.highlights || '' %></textarea></label>
+      <label>Mô tả chi tiết</label>
+      <div class="editor" data-editor="description"><div class="ed-bar"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="formatBlock" data-val="h2">H2</button><button type="button" data-cmd="insertUnorderedList">• Danh sách</button><button type="button" data-cmd="createLink">🔗 Link</button><button type="button" data-cmd="insertImage">🖼 Ảnh</button><button type="button" data-html>&lt;/&gt; HTML</button></div><div class="ed-area" contenteditable="true"></div><textarea name="description" hidden><%= p.description || '' %></textarea></div>
+      <label class="mt">Cách dùng / bảo quản<textarea name="usage" rows="3"><%= p.usage || '' %></textarea></label>
+      <div class="row3">
+        <label>Quy cách<input name="unit" value="<%= p.unit || '' %>" placeholder="VD: Hộp 6 gói"></label>
+        <label>Xuất xứ<input name="origin" value="<%= p.origin || '' %>"></label>
+        <label>Đánh giá (0–5)<input name="rating" type="number" step="0.1" min="0" max="5" value="<%= p.rating ?? 5 %>"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Hình ảnh <small class="muted">– ảnh đầu tiên là ảnh đại diện, kéo thả để sắp xếp</small></h3>
+      <div class="img-list" id="imgList">
+        <% p.images.forEach(img => { %><div class="img-item" draggable="true"><img src="<%= img %>" alt=""><input type="hidden" name="images" value="<%= img %>"><button type="button" class="x" title="Bỏ ảnh">×</button></div><% }) %>
+      </div>
+      <div class="row-btns">
+        <label class="btn btn-light">⬆ Tải ảnh từ máy<input type="file" name="files" accept="image/*" multiple hidden id="imgFiles"></label>
+        <button type="button" class="btn btn-light" data-pick="#imgList">🖼 Chọn từ thư viện</button>
+      </div>
+      <div class="img-list" id="imgNew"></div>
+    </div>
+    <div class="card">
+      <h3>Phân loại & giá <small class="muted">– bỏ trống nếu sản phẩm chỉ có 1 loại</small></h3>
+      <table class="tbl variants-tbl"><thead><tr><th>Tên phân loại</th><th>Giá bán</th><th>Giá gốc (gạch ngang)</th><th></th></tr></thead><tbody id="vRows">
+        <% p.variants.forEach(v => { %><tr><td><input name="v_label" value="<%= v.label %>"></td><td><input name="v_price" type="number" value="<%= v.price %>"></td><td><input name="v_old" type="number" value="<%= v.old_price || 0 %>"></td><td><button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr><% }) %>
+      </tbody></table>
+      <button type="button" class="btn btn-sm btn-light" id="vAdd">+ Thêm phân loại</button>
+    </div>
+    <div class="card">
+      <h3>SEO <small class="muted">– bỏ trống sẽ tự lấy theo tên & mô tả</small></h3>
+      <label>Đường dẫn (slug)<input name="slug" value="<%= p.slug || '' %>" data-slug placeholder="tu-dong-tao-tu-ten"></label>
+      <label>Tiêu đề SEO<input name="seo_title" value="<%= p.seo_title || '' %>" maxlength="70"></label>
+      <label>Mô tả SEO<textarea name="seo_desc" rows="2" maxlength="170"><%= p.seo_desc || '' %></textarea></label>
+    </div>
+  </div>
+  <div>
+    <div class="card sticky">
+      <h3>Giá & kho</h3>
+      <label>Giá bán (₫) *<input name="price" type="number" value="<%= p.price || 0 %>"></label>
+      <label>Giá gốc / trước khuyến mại (₫)<input name="old_price" type="number" value="<%= p.old_price || 0 %>"></label>
+      <p class="hint">Giá gốc lớn hơn giá bán → hiện % giảm và vào mục “Giá sốc”. Nếu có phân loại, giá lấy theo phân loại đầu tiên.</p>
+      <div class="row2">
+        <label>Tồn kho<input name="stock" type="number" value="<%= p.stock ?? 0 %>"></label>
+        <label>Đã bán<input name="sold" type="number" value="<%= p.sold || 0 %>"></label>
+      </div>
+      <label>Độ ưu tiên hiển thị<input name="priority" type="number" value="<%= p.priority || 0 %>"></label>
+      <p class="hint">Số càng lớn càng lên đầu. Sản phẩm ưu tiên cao nhất (≥100) được làm <b>sản phẩm chủ lực</b> trên trang chủ.</p>
+      <label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> ⭐ Sản phẩm nổi bật</label>
+      <label class="check"><input type="checkbox" name="active" <%= p.active ? 'checked' : '' %>> Hiển thị trên web</label>
+      <button class="btn btn-block">💾 Lưu sản phẩm</button>
+      <% if (p.id) { %><button class="btn btn-block btn-danger mt" formaction="/admin/products/<%= p.id %>/delete" formnovalidate data-confirm="Xoá vĩnh viễn sản phẩm này?">Xoá sản phẩm</button><% } %>
+    </div>
+  </div>
+</form>
+<template id="vTpl"><tr><td><input name="v_label" placeholder="VD: Hộp 6 gói"></td><td><input name="v_price" type="number"></td><td><input name="v_old" type="number" value="0"></td><td><button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr></template>
+<%- include('_foot') %>

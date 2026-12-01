@@ -1,0 +1,67 @@
+# Hướng dẫn sử dụng trang quản trị Polome
+
+Vào **`<địa chỉ web>/admin`** và đăng nhập. Trên điện thoại bấm nút ☰ để mở menu.
+Mọi thay đổi **lên web ngay** sau khi bấm Lưu.
+
+## 1. Tổng quan
+Doanh thu hôm nay / tháng / tổng (không tính đơn huỷ), số đơn theo từng trạng thái (bấm để mở danh sách),
+biểu đồ doanh thu 30 ngày (rê chuột vào cột để xem số), sản phẩm bán chạy, sản phẩm **sắp hết hàng** (≤ 5).
+
+## 2. Đơn hàng
+- Số đỏ cạnh chữ "Đơn hàng" = đơn **chờ xác nhận**.
+- Mở đơn → bấm nút lớn để chuyển bước: **Xác nhận đơn → Bắt đầu giao hàng → Giao thành công**.
+- Ô "Ghi chú" khi đổi trạng thái: khách **xem được** trên trang Tra cứu đơn (VD: mã vận đơn). "Ghi chú nội bộ" thì chỉ admin thấy.
+- **Huỷ đơn** → tồn kho tự cộng lại. Mở lại đơn đã huỷ → tồn kho tự trừ lại.
+- 🖨 **In hoá đơn**: in phiếu gồm sản phẩm, tổng tiền COD, địa chỉ người nhận.
+- Lọc theo trạng thái, khoảng ngày; tìm theo mã đơn / tên / SĐT.
+
+## 3. Sản phẩm
+- **+ Thêm sản phẩm** hoặc bấm tên sản phẩm để sửa.
+- **Ảnh**: "Tải ảnh từ máy" (chọn nhiều ảnh) hoặc "Chọn từ thư viện". **Kéo thả** để đổi thứ tự – ảnh đầu tiên là ảnh đại diện. Bấm × để bỏ ảnh.
+- **Phân loại** (VD: Hộp 1 gói / Hộp 6 gói): mỗi loại có giá bán và giá gốc riêng. Không có phân loại thì để trống, dùng ô Giá bán bên phải.
+- **Giá gốc > Giá bán** → web hiện "-X%" và đưa vào khối **Giá sốc hôm nay**.
+- **Độ ưu tiên**: số càng lớn càng lên đầu trang chủ & danh sách. Sản phẩm ưu tiên cao nhất là **sản phẩm chủ lực** (khối lớn trên trang chủ).
+  Hiện tại: Miến gà = 100, đặc sản 70–90, ngũ cốc 50–60, còn lại 0.
+- **Hiển thị trên web**: bỏ tick để ẩn tạm (hoặc gạt công tắc ở danh sách).
+- Danh sách sản phẩm: sửa nhanh **giá & tồn kho** ngay trên bảng rồi bấm 💾.
+- Phần SEO có thể bỏ trống – web tự lấy theo tên và mô tả.
+
+## 4. Danh mục
+Thêm / sửa ở khung bên phải. **Thứ tự** nhỏ hiện trước trên menu và trang chủ. Biểu tượng là emoji (🍜 🥓 🥣…) hoặc tải ảnh đại diện.
+Xoá danh mục không xoá sản phẩm – sản phẩm chuyển thành "chưa phân loại".
+
+## 5. Mã giảm giá
+- **Giảm %** (có thể đặt "giảm tối đa"), **Giảm tiền**, **Miễn phí ship**.
+- Đơn tối thiểu, số lượt dùng tối đa, thời gian bắt đầu / kết thúc. Bỏ tick "Đang áp dụng" để tắt mã.
+- Mã mẫu: `POLOME10` (giảm 10%, tối đa 100K), `GIAM50K` (đơn từ 400K), `FREESHIP` (đơn từ 200K).
+
+## 6. Khách hàng
+Tự tạo khi khách đặt hàng (theo SĐT). Xem tổng chi tiêu, lịch sử mua, ghi chú nội bộ, gọi / Zalo nhanh.
+"Đã đăng ký" = khách có tài khoản đăng nhập trên web.
+
+## 7. Thư viện ảnh
+Kéo thả ảnh vào khung để tải lên (JPG/PNG/WEBP, ≤ 8MB). Nên dùng **ảnh vuông ≥ 800px** cho sản phẩm.
+"Copy link" để dán ảnh vào nội dung trang. Xoá ảnh đang dùng sẽ làm sản phẩm / banner mất ảnh.
+
+## 8. Banner (chỉ Quản trị viên)
+- **Banner chính**: khung trượt lớn đầu trang chủ (tự chuyển mỗi 5 giây). **Banner phụ**: 2 ô bên cạnh.
+- Có tiêu đề → web tự trình bày chữ bên trái + ảnh bên phải trên nền màu đã chọn.
+- Ảnh đã thiết kế sẵn chữ → **để trống tiêu đề**, ảnh sẽ phủ kín khung (tỉ lệ 2.2 : 1, VD 1320×600).
+
+## 9. Trang nội dung (chỉ Quản trị viên)
+Giới thiệu, Liên hệ, các chính sách… Trình soạn thảo có in đậm, tiêu đề, danh sách, link, chèn ảnh, hoặc sửa HTML.
+Viết `{hotline}` `{email}` `{address}` `{name}` `{ship_fee}` `{freeship_min}` – web tự điền theo Cài đặt.
+Tin nhắn từ form Liên hệ xem ở mục **Tin nhắn liên hệ**.
+
+## 10. Cài đặt cửa hàng (chỉ Quản trị viên)
+Tên shop, khẩu hiệu, **logo**, favicon, **màu chủ đạo** (đổi màu toàn web), hotline, email, địa chỉ, giờ làm việc,
+Zalo / Facebook / TikTok / YouTube / Instagram, **phí giao hàng & ngưỡng freeship**, dòng thông báo đầu trang, tiêu đề & mô tả SEO.
+
+## 11. Tài khoản & phân quyền (chỉ Quản trị viên)
+| Vai trò | Được làm |
+|---|---|
+| Quản trị viên | Tất cả |
+| Nhân viên | Đơn hàng, khách hàng, tin nhắn, sản phẩm, danh mục, mã giảm giá, thư viện ảnh |
+
+Mật khẩu tối thiểu 8 ký tự. Bỏ tick "Cho phép đăng nhập" để khoá tài khoản nghỉ việc.
+Đổi mật khẩu của mình: bấm tên ở góc dưới menu trái. Sai mật khẩu 8 lần → khoá 15 phút.

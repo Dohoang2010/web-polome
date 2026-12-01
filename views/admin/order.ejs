@@ -1,0 +1,53 @@
+<%- include('_head', { actions: '<button class="btn btn-light" onclick="window.print()">🖨 In hoá đơn</button>' }) %>
+<% const next = { pending: ['confirmed', 'Xác nhận đơn'], confirmed: ['shipping', 'Bắt đầu giao hàng'], shipping: ['done', 'Giao thành công'] }[o.status]; %>
+<div class="form-2col">
+  <div>
+    <div class="card print-area">
+      <div class="order-hd">
+        <div><small class="muted">Mã đơn</small><h2><%= o.code %></h2><small class="muted">Đặt lúc <%= o.created_at %> · Thanh toán: COD</small></div>
+        <span class="badge big st-<%= o.status %>"><%= STATUS[o.status] %></span>
+      </div>
+      <div class="print-only"><b><%= site.name %></b> · <%= site.hotline %> · <%= site.address %><hr></div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th></th><th>Sản phẩm</th><th class="r">Đơn giá</th><th class="r">SL</th><th class="r">Thành tiền</th></tr></thead>
+        <tbody><% items.forEach(it => { %><tr><td><img src="<%= it.image %>" class="thumb sm" alt=""></td><td><%= it.name %><% if (it.variant) { %><br><small class="muted"><%= it.variant %></small><% } %></td><td class="r"><%= money(it.price) %></td><td class="r"><%= it.qty %></td><td class="r"><%= money(it.price * it.qty) %></td></tr><% }) %></tbody>
+      </table></div>
+      <div class="totals">
+        <div><span>Tạm tính</span><b><%= money(o.subtotal) %></b></div>
+        <% if (o.discount) { %><div><span>Giảm giá <%= o.coupon ? '(' + o.coupon + ')' : '' %></span><b>−<%= money(o.discount) %></b></div><% } %>
+        <div><span>Phí giao hàng</span><b><%= o.shipping ? money(o.shipping) : 'Miễn phí' %></b></div>
+        <div class="grand"><span>Khách cần trả (COD)</span><b><%= money(o.total) %></b></div>
+      </div>
+      <div class="print-only"><p><b>Người nhận:</b> <%= o.name %> – <%= o.phone %><br><b>Địa chỉ:</b> <%= o.address %>, <%= o.province %><% if (o.note) { %><br><b>Ghi chú:</b> <%= o.note %><% } %></p></div>
+    </div>
+    <div class="card no-print">
+      <h3>Lịch sử xử lý</h3>
+      <ul class="logs"><% logs.forEach(l => { %><li><span class="badge st-<%= l.status %>"><%= STATUS[l.status] %></span> <small class="muted"><%= l.created_at %> · <%= l.by_user %></small><% if (l.note) { %><div><%= l.note %></div><% } %></li><% }) %></ul>
+    </div>
+  </div>
+  <div class="no-print">
+    <div class="card">
+      <h3>Xử lý đơn</h3>
+      <% if (next) { %><form method="post" action="/admin/orders/<%= o.id %>/status"><input type="hidden" name="status" value="<%= next[0] %>"><button class="btn btn-block btn-lg">✓ <%= next[1] %></button></form><% } %>
+      <form method="post" action="/admin/orders/<%= o.id %>/status" class="mt">
+        <label>Đổi trạng thái<select name="status"><% Object.keys(STATUS).forEach(k => { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= STATUS[k] %></option><% }) %></select></label>
+        <label>Ghi chú (khách xem được trên trang tra cứu)<input name="note" placeholder="VD: Đã gửi GHTK, mã vận đơn…"></label>
+        <button class="btn btn-light btn-block">Cập nhật</button>
+      </form>
+      <p class="hint">Huỷ đơn sẽ tự cộng lại tồn kho.</p>
+    </div>
+    <form method="post" action="/admin/orders/<%= o.id %>/info" class="card">
+      <h3>Thông tin giao hàng</h3>
+      <label>Người nhận<input name="name" value="<%= o.name %>"></label>
+      <label>Số điện thoại<input name="phone" value="<%= o.phone %>"></label>
+      <label>Địa chỉ<input name="address" value="<%= o.address %>"></label>
+      <label>Tỉnh / Thành<input name="province" value="<%= o.province %>"></label>
+      <% if (o.note) { %><p class="hint">Khách ghi chú: <b><%= o.note %></b></p><% } %>
+      <label>Ghi chú nội bộ<textarea name="admin_note" rows="2"><%= o.admin_note %></textarea></label>
+      <button class="btn btn-light btn-block">Lưu</button>
+      <div class="row-btns"><a href="tel:<%= o.phone %>" class="btn btn-sm btn-light">📞 Gọi</a><a href="https://zalo.me/<%= o.phone %>" target="_blank" class="btn btn-sm btn-light">Zalo</a><% if (o.customer_id) { %><a href="/admin/customers/<%= o.customer_id %>" class="btn btn-sm btn-light">Hồ sơ khách (<%= history.n %> đơn · <%= money(history.s) %>)</a><% } %></div>
+    </form>
+    <form method="post" action="/admin/orders/<%= o.id %>/delete"><button class="btn btn-block btn-danger" data-confirm="Xoá vĩnh viễn đơn <%= o.code %>?">Xoá đơn hàng</button></form>
+  </div>
+</div>
+<%- include('_foot') %>

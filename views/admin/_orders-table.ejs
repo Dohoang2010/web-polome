@@ -1,0 +1,15 @@
+<div class="tbl-wrap"><table class="tbl">
+  <thead><tr><th>Mã đơn</th><th>Khách hàng</th><th>Ngày đặt</th><th class="r">Tổng tiền</th><th>Trạng thái</th></tr></thead>
+  <tbody>
+  <% if (!items.length) { %><tr><td colspan="5" class="muted center">Chưa có đơn hàng</td></tr><% } %>
+  <% items.forEach(o => { %>
+    <tr class="row-link" onclick="location.href='/admin/orders/<%= o.id %>'">
+      <td><a href="/admin/orders/<%= o.id %>"><b><%= o.code %></b></a></td>
+      <td><%= o.name %><br><small class="muted"><%= o.phone %></small></td>
+      <td><%= o.created_at.slice(0, 16) %></td>
+      <td class="r"><b><%= money(o.total) %></b></td>
+      <td><span class="badge st-<%= o.status %>"><%= STATUS[o.status] %></span></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>

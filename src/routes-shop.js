@@ -1,0 +1,147 @@
+// Các trang cửa hàng (khách)
+const express = require('express');
+const { all, get, run, insert, update } = require('./db');
+const { int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, tooMany, addFail, clearFail } = require('./util');
+const shop = require('./shop');
+const PROVINCES = require('./provinces.json');
+
+const r = express.Router();
+const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => (k === 'ship_fee' || k === 'freeship_min') ? Number(s[k]).toLocaleString('vi-VN') + '₫' : (s[k] ?? m));
+r.use((req, res, next) => {
+  res.locals.cats = shop.categories();
+  res.locals.footerPages = all('SELECT slug, title FROM pages WHERE in_footer = 1 ORDER BY sort, id');
+  next();
+});
+
+// Trang chủ
+r.get('/', (req, res) => {
+  const cats = res.locals.cats;
+  const food = shop.listProducts({ per: 8 }).items; // sắp theo độ ưu tiên → miến & đồ ăn lên đầu
+  const hero = food[0];
+  res.render('home', {
+    hero,
+    banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
+    sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),
+    food,
+    sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
+    best: shop.listProducts({ sort: 'best', per: 10 }).items,
+    rows: cats.filter(c => c.n).slice(0, 4).map(c => ({ cat: c, items: shop.listProducts({ cat: c.slug, per: 5 }).items })),
+  });
+});
+
+// Danh sách / tìm kiếm / danh mục
+function list(req, res, cat) {
+  const q = String(req.query.q || '').slice(0, 100);
+  const opt = { q, cat: cat ? cat.slug : '', min: int(req.query.min), max: int(req.query.max), sort: req.query.sort || 'pop', page: Math.max(1, int(req.query.page, 1)), per: 20, sale: req.query.sale === '1' };
+  const data = shop.listProducts(opt);
+  const title = cat ? cat.name : q ? `Tìm kiếm: ${q}` : opt.sale ? 'Đang giảm giá' : 'Tất cả sản phẩm';
+  res.render('list', { title, cat, opt, data, desc: cat ? cat.description : '' });
+}
+r.get('/san-pham', (req, res) => list(req, res, null));
+r.get('/danh-muc/:slug', (req, res, next) => {
+  const cat = get('SELECT * FROM categories WHERE slug = ? AND active = 1', req.params.slug);
+  cat ? list(req, res, cat) : next();
+});
+
+// Chi tiết sản phẩm
+r.get('/san-pham/:slug', (req, res, next) => {
+  const p = shop.productBySlug(req.params.slug); if (!p) return next();
+  const related = all('SELECT * FROM products WHERE category_id = ? AND id != ? AND active = 1 ORDER BY priority DESC, sold DESC LIMIT 5', p.category_id, p.id).map(shop.prep);
+  res.render('product', { p, related, title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
+});
+
+r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true }));
+r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, provinces: PROVINCES }));
+
+// API giỏ hàng & đặt hàng
+r.post('/api/quote', (req, res) => res.json(shop.quote(req.body.items, req.body.coupon)));
+r.post('/api/orders', (req, res) => {
+  try {
+    const o = shop.createOrder(req.body, req.customer && req.customer.id);
+    res.json({ ok: true, code: o.code, url: `/don-hang/${o.code}?sdt=${cleanPhone(req.body.phone)}` });
+  } catch (e) { res.status(400).json({ error: e.message }); }
+});
+r.get('/api/search', (req, res) => {
+  const items = shop.listProducts({ q: String(req.query.q || '').slice(0, 60), per: 6 }).items;
+  res.json(items.map(p => ({ name: p.name, slug: p.slug, image: p.image, price: p.minPrice })));
+});
+
+// Xem / tra cứu đơn hàng: cần đúng mã + SĐT (hoặc là chủ tài khoản)
+function findOrder(code, phone, customer) {
+  const o = get('SELECT * FROM orders WHERE code = ?', String(code || '').trim().toUpperCase());
+  if (!o) return null;
+  if (cleanPhone(phone) === o.phone || (customer && customer.id === o.customer_id)) return o;
+  return null;
+}
+function orderView(o) {
+  return { o, items: all('SELECT * FROM order_items WHERE order_id = ?', o.id), logs: all('SELECT * FROM order_logs WHERE order_id = ? ORDER BY id', o.id) };
+}
+r.get('/don-hang/:code', (req, res, next) => {
+  const o = findOrder(req.params.code, req.query.sdt, req.customer); if (!o) return next();
+  res.render('order', { title: 'Đơn hàng ' + o.code, noindex: true, ...orderView(o), justPlaced: req.query.moi === '1' });
+});
+r.get('/tra-cuu-don', (req, res) => {
+  let o = null, err = '';
+  if (req.query.ma) { o = findOrder(req.query.ma, req.query.sdt, req.customer); if (!o) err = 'Không tìm thấy đơn hàng với mã và số điện thoại này.'; }
+  res.render('track', { title: 'Tra cứu đơn hàng', err, ...(o ? orderView(o) : {}) });
+});
+
+// Tài khoản khách
+r.get('/dang-nhap', (req, res) => res.render('auth', { title: 'Đăng nhập', mode: 'login', err: '', back: req.query.back || '/tai-khoan', noindex: true }));
+r.get('/dang-ky', (req, res) => res.render('auth', { title: 'Đăng ký', mode: 'register', err: '', back: req.query.back || '/tai-khoan', noindex: true }));
+const safeBack = b => (/^\/[^/\\]/.test(b || '') ? b : '/tai-khoan');
+r.post('/dang-nhap', (req, res) => {
+  const phone = cleanPhone(req.body.phone), back = safeBack(req.body.back);
+  if (tooMany(req.ip)) return res.render('auth', { title: 'Đăng nhập', mode: 'login', err: 'Bạn thử sai quá nhiều lần, vui lòng đợi 15 phút.', back, noindex: true });
+  const c = get('SELECT * FROM customers WHERE phone = ?', phone);
+  if (!c || !checkPassword(req.body.password, c.password)) { addFail(req.ip); return res.render('auth', { title: 'Đăng nhập', mode: 'login', err: 'Số điện thoại hoặc mật khẩu không đúng', back, noindex: true }); }
+  clearFail(req.ip); setSession(res, 'cus', c.id); res.redirect(back);
+});
+r.post('/dang-ky', (req, res) => {
+  const phone = cleanPhone(req.body.phone), name = String(req.body.name || '').trim().slice(0, 100), back = safeBack(req.body.back);
+  const fail = err => res.render('auth', { title: 'Đăng ký', mode: 'register', err, back, noindex: true });
+  if (!name) return fail('Vui lòng nhập họ tên');
+  if (!phoneOk(phone)) return fail('Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)');
+  if (String(req.body.password || '').length < 6) return fail('Mật khẩu tối thiểu 6 ký tự');
+  const c = get('SELECT * FROM customers WHERE phone = ?', phone);
+  if (c && c.password) return fail('Số điện thoại đã có tài khoản, vui lòng đăng nhập');
+  // Khách đã từng đặt hàng (chưa có mật khẩu) → nhận lại lịch sử đơn
+  const id = c ? (update('customers', c.id, { name, password: hashPassword(req.body.password) }), c.id) : insert('customers', { name, phone, email: String(req.body.email || '').slice(0, 100), password: hashPassword(req.body.password) });
+  setSession(res, 'cus', id); res.redirect(back);
+});
+r.get('/dang-xuat', (req, res) => { res.clearCookie('cus'); res.redirect('/'); });
+
+r.get('/tai-khoan', (req, res) => {
+  if (!req.customer) return res.redirect('/dang-nhap?back=/tai-khoan');
+  const orders = all('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC', req.customer.id);
+  res.render('account', { title: 'Tài khoản của tôi', orders, provinces: PROVINCES, saved: req.query.ok === '1', noindex: true });
+});
+r.post('/tai-khoan', (req, res) => {
+  if (!req.customer) return res.redirect('/dang-nhap');
+  const b = req.body, data = { name: String(b.name || '').slice(0, 100), email: String(b.email || '').slice(0, 100), address: String(b.address || '').slice(0, 300), province: String(b.province || '').slice(0, 100) };
+  if (b.password && String(b.password).length >= 6) data.password = hashPassword(b.password);
+  update('customers', req.customer.id, data);
+  res.redirect('/tai-khoan?ok=1');
+});
+
+// Trang nội dung + liên hệ
+r.get('/trang/:slug', (req, res, next) => {
+  const page = get('SELECT * FROM pages WHERE slug = ?', req.params.slug); if (!page) return next();
+  page.content = fill(page.content, res.locals.site);
+  res.render('page', { title: page.title, page, contactForm: page.slug === 'lien-he', sent: req.query.sent === '1' });
+});
+r.post('/lien-he', (req, res) => {
+  const b = req.body;
+  if (b.name && b.message && !b.website) insert('contacts', { name: String(b.name).slice(0, 100), phone: cleanPhone(b.phone).slice(0, 15), email: String(b.email || '').slice(0, 100), message: String(b.message).slice(0, 2000) });
+  res.redirect('/trang/lien-he?sent=1');
+});
+
+// SEO
+r.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /gio-hang\nDisallow: /thanh-toan\nDisallow: /tai-khoan\nSitemap: ${res.locals.baseUrl}/sitemap.xml\n`));
+r.get('/sitemap.xml', (req, res) => {
+  const b = res.locals.baseUrl;
+  const urls = ['/', '/san-pham', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug)];
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`);
+});
+
+module.exports = r;

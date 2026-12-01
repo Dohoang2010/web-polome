@@ -1,0 +1,148 @@
+// Kiểm thử toàn bộ luồng chính trên DB tạm (không đụng dữ liệu thật). Chạy: npm test
+const test = require('node:test');
+const assert = require('node:assert');
+const os = require('os');
+const path = require('path');
+const fs = require('fs');
+
+process.env.DB_FILE = path.join(os.tmpdir(), `polome-test-${Date.now()}.db`);
+process.env.ADMIN_USER = 'admin';
+process.env.ADMIN_PASS = 'test-pass-123';
+const app = require('../server');
+const { get } = require('../src/db');
+
+let base, server;
+const jar = {};
+async function req(method, url, { body, json, who = 'guest', form } = {}) {
+  const headers = { cookie: jar[who] || '' };
+  let payload;
+  if (json) { headers['content-type'] = 'application/json'; payload = JSON.stringify(json); }
+  else if (body) { headers['content-type'] = 'application/x-www-form-urlencoded'; payload = new URLSearchParams(body).toString(); }
+  else if (form) payload = form;
+  const r = await fetch(base + url, { method, headers, body: payload, redirect: 'manual' });
+  const sc = r.headers.getSetCookie();
+  if (sc.length) jar[who] = [jar[who], ...sc.map(c => c.split(';')[0])].filter(Boolean).join('; ');
+  return { status: r.status, location: r.headers.get('location'), text: await r.text() };
+}
+
+test.before(() => new Promise(ok => { server = app.listen(0, () => { base = 'http://localhost:' + server.address().port; ok(); }); }));
+test.after(() => { server.close(); });
+
+test('Trang cửa hàng mở được, miến đứng đầu', async () => {
+  for (const u of ['/', '/san-pham', '/danh-muc/mien', '/san-pham?q=mien ga&sort=price_asc', '/gio-hang', '/thanh-toan', '/tra-cuu-don', '/trang/gioi-thieu', '/sitemap.xml', '/robots.txt']) {
+    assert.strictEqual((await req('GET', u)).status, 200, u);
+  }
+  const list = await req('GET', '/san-pham');
+  assert.ok(list.text.indexOf('Miến gà sấy thăng hoa') < list.text.indexOf('Sữa'), 'miến phải đứng trước');
+  const nav = await req('GET', '/');
+  assert.ok(nav.text.indexOf('Miến &amp; món nước') < nav.text.indexOf('Sữa'), 'danh mục food phải đứng đầu');
+  assert.strictEqual((await req('GET', '/san-pham/khong-co')).status, 404);
+});
+
+test('Tìm kiếm không dấu', async () => {
+  const r = JSON.parse((await req('GET', '/api/search?q=bo xuyen tieu')).text);
+  assert.ok(r.length && /bò xuyên tiêu/i.test(r[0].name));
+});
+
+test('Giỏ hàng: tính tiền, mã giảm giá, freeship', async () => {
+  const p = get('SELECT * FROM products WHERE priority = 100');
+  const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, v: 0, q: 1 }], coupon: 'POLOME10' } })).text);
+  assert.strictEqual(q.subtotal, p.price);
+  assert.strictEqual(q.discount, Math.min(100000, Math.round(p.price * 0.1)));
+  const bad = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], coupon: 'SAIMA' } })).text);
+  assert.strictEqual(bad.discount, 0); assert.match(bad.couponMsg, /không tồn tại/);
+  const big = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 5 }] } })).text);
+  assert.strictEqual(big.shipping, 0, 'đơn lớn được freeship');
+});
+
+let orderCode;
+test('Đặt hàng COD: trừ kho, tạo khách, tra cứu đơn', async () => {
+  const p = get('SELECT * FROM products WHERE priority = 100');
+  const bad = await req('POST', '/api/orders', { json: { name: 'A', phone: '123', address: 'x', province: 'Hà Nội', items: [{ id: p.id, q: 1 }] } });
+  assert.strictEqual(bad.status, 400);
+  const r = JSON.parse((await req('POST', '/api/orders', { json: { name: 'Nguyễn Văn Test', phone: '0912345678', address: '1 Phố Huế', province: 'Hà Nội', items: [{ id: p.id, v: 0, q: 2 }], coupon: 'GIAM50K' } })).text);
+  assert.ok(r.ok); orderCode = r.code;
+  const o = get('SELECT * FROM orders WHERE code = ?', r.code);
+  assert.strictEqual(o.discount, 50000); assert.strictEqual(o.status, 'pending');
+  assert.strictEqual(get('SELECT stock FROM products WHERE id = ?', p.id).stock, p.stock - 2);
+  assert.ok(get("SELECT 1 FROM customers WHERE phone = '0912345678'"));
+  assert.strictEqual((await req('GET', `/don-hang/${r.code}?sdt=0912345678`)).status, 200);
+  assert.strictEqual((await req('GET', `/don-hang/${r.code}?sdt=0999999999`)).status, 404, 'sai SĐT không xem được đơn');
+  assert.match((await req('GET', `/tra-cuu-don?ma=${r.code}&sdt=0912345678`)).text, /Chờ xác nhận/);
+});
+
+test('Khách đăng ký bằng SĐT đã đặt hàng → thấy đơn cũ', async () => {
+  const r = await req('POST', '/dang-ky', { body: { name: 'Test', phone: '0912345678', password: 'matkhau1' }, who: 'cus' });
+  assert.strictEqual(r.status, 302);
+  assert.match((await req('GET', '/tai-khoan', { who: 'cus' })).text, new RegExp(orderCode));
+  assert.strictEqual((await req('POST', '/dang-nhap', { body: { phone: '0912345678', password: 'sai' }, who: 'x' })).status, 200);
+});
+
+test('Admin: đăng nhập, chặn khi chưa đăng nhập', async () => {
+  assert.strictEqual((await req('GET', '/admin')).location, '/admin/login');
+  assert.match((await req('POST', '/admin/login', { body: { username: 'admin', password: 'sai' } })).text, /Sai tài khoản/);
+  assert.strictEqual((await req('POST', '/admin/login', { body: { username: 'admin', password: 'test-pass-123' }, who: 'adm' })).status, 302);
+  assert.match((await req('GET', '/admin', { who: 'adm' })).text, /Doanh thu hôm nay/);
+});
+
+test('Admin: xử lý đơn, huỷ đơn hoàn kho', async () => {
+  const o = get('SELECT * FROM orders WHERE code = ?', orderCode), item = get('SELECT * FROM order_items WHERE order_id = ?', o.id);
+  const before = get('SELECT stock FROM products WHERE id = ?', item.product_id).stock;
+  await req('POST', `/admin/orders/${o.id}/status`, { body: { status: 'confirmed' }, who: 'adm' });
+  assert.strictEqual(get('SELECT status FROM orders WHERE id = ?', o.id).status, 'confirmed');
+  await req('POST', `/admin/orders/${o.id}/status`, { body: { status: 'cancelled', note: 'Khách huỷ' }, who: 'adm' });
+  assert.strictEqual(get('SELECT stock FROM products WHERE id = ?', item.product_id).stock, before + item.qty);
+  assert.strictEqual((await req('GET', `/admin/orders/${o.id}`, { who: 'adm' })).status, 200);
+});
+
+test('Admin: thêm / sửa / xoá sản phẩm có upload ảnh và phân loại', async () => {
+  const fd = new FormData();
+  fd.append('name', 'Miến lươn Test'); fd.append('category_id', '1'); fd.append('price', '99000'); fd.append('stock', '10'); fd.append('active', 'on'); fd.append('priority', '200');
+  fd.append('v_label', 'Hộp 1'); fd.append('v_price', '99000'); fd.append('v_old', '120000');
+  fd.append('v_label', 'Hộp 3'); fd.append('v_price', '279000'); fd.append('v_old', '0');
+  const png = Buffer.from('89504E470D0A1A0A0000000D4948445200000001000000010806000000', 'hex');
+  fd.append('files', new Blob([png], { type: 'image/png' }), 'a.png');
+  const r = await req('POST', '/admin/products/save', { form: fd, who: 'adm' });
+  assert.strictEqual(r.status, 302);
+  const p = get("SELECT * FROM products WHERE name = 'Miến lươn Test'");
+  assert.ok(p); assert.strictEqual(JSON.parse(p.variants).length, 2); assert.strictEqual(JSON.parse(p.images).length, 1);
+  const img = JSON.parse(p.images)[0];
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', img)));
+  const home = await req('GET', '/');
+  assert.match(home.text, /Miến lươn Test/, 'ưu tiên 200 → lên trang chủ');
+  await req('POST', `/admin/products/${p.id}/quick`, { body: { price: '88000', stock: '7' }, who: 'adm' });
+  assert.strictEqual(get('SELECT stock FROM products WHERE id = ?', p.id).stock, 7);
+  await req('POST', `/admin/products/${p.id}/delete`, { who: 'adm' });
+  assert.ok(!get('SELECT 1 FROM products WHERE id = ?', p.id));
+  const m = get('SELECT id FROM media WHERE url = ?', img);
+  await req('POST', `/admin/media/${m.id}/delete`, { who: 'adm' });
+});
+
+test('Admin: danh mục, banner, trang, mã giảm giá, cài đặt', async () => {
+  await req('POST', '/admin/categories/save', { body: { name: 'Bánh kẹo', sort: '9', active: 'on' }, who: 'adm' });
+  assert.ok(get("SELECT 1 FROM categories WHERE slug = 'banh-keo'"));
+  await req('POST', '/admin/banners/save', { body: { title: 'Banner test', position: 'hero', active: 'on', image: '/img/no-image.svg' }, who: 'adm' });
+  assert.ok(get("SELECT 1 FROM banners WHERE title = 'Banner test'"));
+  await req('POST', '/admin/pages/save', { body: { title: 'Câu hỏi thường gặp', content: '<p>Hỏi đáp</p>', in_footer: 'on' }, who: 'adm' });
+  assert.strictEqual((await req('GET', '/trang/cau-hoi-thuong-gap')).status, 200);
+  await req('POST', '/admin/coupons/save', { body: { code: 'sale20', type: 'percent', value: '20', active: 'on' }, who: 'adm' });
+  assert.ok(get("SELECT 1 FROM coupons WHERE code = 'SALE20'"));
+  const fd = new FormData(); fd.append('name', 'Polome Test'); fd.append('hotline', '0988 888 888'); fd.append('ship_fee', '25000'); fd.append('freeship_min', '300000');
+  await req('POST', '/admin/settings', { form: fd, who: 'adm' });
+  assert.match((await req('GET', '/')).text, /Polome Test/);
+  assert.match((await req('GET', '/')).text, /0988 888 888/);
+});
+
+test('Phân quyền: nhân viên không vào được Cài đặt / Tài khoản', async () => {
+  await req('POST', '/admin/users/save', { body: { username: 'nhanvien', name: 'NV', role: 'staff', password: 'nhanvien123', active: 'on' }, who: 'adm' });
+  await req('POST', '/admin/login', { body: { username: 'nhanvien', password: 'nhanvien123' }, who: 'staff' });
+  assert.strictEqual((await req('GET', '/admin/orders', { who: 'staff' })).status, 200);
+  assert.strictEqual((await req('GET', '/admin/settings', { who: 'staff' })).status, 403);
+  assert.strictEqual((await req('GET', '/admin/users', { who: 'staff' })).status, 403);
+  assert.strictEqual((await req('POST', '/admin/users/save', { body: { username: 'hack', role: 'admin', password: '12345678' }, who: 'staff' })).status, 403);
+});
+
+test('Chặn form gửi từ trang web khác', async () => {
+  const r = await fetch(base + '/admin/login', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' }, body: 'username=admin&password=x' });
+  assert.strictEqual(r.status, 403);
+});

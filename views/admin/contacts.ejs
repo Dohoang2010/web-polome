@@ -1,0 +1,12 @@
+<%- include('_head') %>
+<div class="card">
+  <% if (!items.length) { %><p class="muted">Chưa có tin nhắn nào từ trang Liên hệ.</p><% } %>
+  <div class="tbl-wrap"><table class="tbl">
+    <% items.forEach(c => { %><tr class="<%= c.done ? 'dim' : '' %>">
+      <td class="nowrap"><b><%= c.name %></b><br><small class="muted"><%= c.phone %> <%= c.email %></small><br><small class="muted"><%= c.created_at %></small></td>
+      <td><%= c.message %></td>
+      <td class="nowrap"><form method="post" action="/admin/contacts/<%= c.id %>/done" class="inline"><button class="btn btn-sm btn-light"><%= c.done ? '↺ Chưa xử lý' : '✓ Đã xử lý' %></button></form><form method="post" action="/admin/contacts/<%= c.id %>/delete" class="inline"><button class="btn btn-sm btn-light" data-confirm="Xoá tin nhắn?">Xoá</button></form></td>
+    </tr><% }) %>
+  </table></div>
+</div>
+<%- include('_foot') %>

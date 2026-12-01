@@ -1,0 +1,33 @@
+</main>
+<section class="trust"><div class="wrap trust-in">
+  <div><b>🚚 Giao toàn quốc</b><span>Freeship đơn từ <%= money(site.freeship_min) %></span></div>
+  <div><b>💵 Thanh toán khi nhận</b><span>Kiểm tra hàng rồi trả tiền</span></div>
+  <div><b>✅ Chính hãng</b><span>Nguồn gốc rõ ràng, hạn dùng xa</span></div>
+  <div><b>🔄 Đổi trả 7 ngày</b><span>Lỗi là đổi, không phiền hà</span></div>
+</div></section>
+<footer class="ftr"><div class="wrap ftr-in">
+  <div>
+    <div class="logo light"><span class="logo-mark">🍜</span><span><b><%= site.name %></b><small><%= site.slogan %></small></span></div>
+    <p>📍 <%= site.address %><br>☎️ <a href="tel:<%= site.hotline.replace(/\s/g,'') %>"><%= site.hotline %></a> · <%= site.hours %><br>✉️ <%= site.email %></p>
+    <div class="social">
+      <% [['facebook','Facebook'],['tiktok','TikTok'],['youtube','YouTube'],['instagram','Instagram']].forEach(([k,l]) => { if (site[k]) { %><a href="<%= site[k] %>" target="_blank" rel="noopener"><%= l %></a><% } }) %>
+      <% if (site.zalo) { %><a href="https://zalo.me/<%= site.zalo.replace(/\D/g,'') %>" target="_blank" rel="noopener">Zalo</a><% } %>
+    </div>
+  </div>
+  <div><h4>Danh mục</h4><% cats.slice(0,6).forEach(c => { %><a href="/danh-muc/<%= c.slug %>"><%= c.name %></a><% }) %></div>
+  <div><h4>Hỗ trợ</h4><% footerPages.forEach(p => { %><a href="/trang/<%= p.slug %>"><%= p.title %></a><% }) %><a href="/tra-cuu-don">Tra cứu đơn hàng</a></div>
+</div>
+<div class="wrap copy">© <%= new Date().getFullYear() %> <%= site.name %>. Thanh toán khi nhận hàng (COD).</div>
+</footer>
+<nav class="bnav">
+  <a href="/" class="<%= path === '/' ? 'on' : '' %>">🏠<span>Trang chủ</span></a>
+  <a href="/san-pham">🛍️<span>Sản phẩm</span></a>
+  <a href="/gio-hang">🛒<span>Giỏ <i class="cart-count">0</i></span></a>
+  <a href="tel:<%= site.hotline.replace(/\s/g,'') %>">📞<span>Gọi</span></a>
+  <a href="<%= customer ? '/tai-khoan' : '/dang-nhap' %>">👤<span>Tài khoản</span></a>
+</nav>
+<% if (site.zalo) { %><a class="float-zalo" href="https://zalo.me/<%= site.zalo.replace(/\D/g,'') %>" target="_blank" rel="noopener" aria-label="Chat Zalo">Zalo</a><% } %>
+<div class="toast" hidden></div>
+<script src="/js/app.js?v=2" defer></script>
+</body>
+</html>

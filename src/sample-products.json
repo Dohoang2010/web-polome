@@ -1,0 +1,810 @@
+[
+ {
+  "name": "Miến Gà Sấy Thăng Hoa – Masterchef Phạm Tuấn Hải (CF Chef To Factory), Nước Dùng Ninh 8 Giờ, Gà – Măng – Nấm Thật",
+  "short": "Miến gà sấy thăng hoa – Masterchef Phạm Tuấn Hải",
+  "cat": "mien",
+  "price": 435000,
+  "old_price": 544000,
+  "stock": 50,
+  "sold": 6,
+  "rating": 5,
+  "images": [
+   "/img/sample/mien-ga-cf-bia.jpg",
+   "/img/sample/mien-ga-cf-2.jpg",
+   "/img/sample/mien-ga-cf-3.jpg",
+   "/img/sample/mien-ga-cf-4.jpg"
+  ],
+  "description": "Miến gà sấy thăng hoa – Masterchef Phạm Tuấn Hải. Sợi miến khoai tây & đậu xanh: sợi mềm dai, dễ chín, để lâu trong nước dùng vẫn giữ được độ ngon, không nhanh nở nhũn. Nước dùng ninh 8 giờ: nấu từ xương gà, cổ cánh gà, xương heo kết hợp rau củ và gia vị, tạo vị ngọt đậm đà, thơm ngon. Gà – măng – nấm thật: không chỉ có sợi miến và gia vị, mỗi tô có đầy đủ thịt gà, măng, nấm hương, hành lá, ngò và gia vị. Sấy thăng hoa 48 giờ: ứng dụng công nghệ sấy thăng hoa giúp giữ tốt cấu trúc, màu sắc và hương vị của nguyên liệu. Khi pha với nước nóng, các thành phần hoàn nguyên để thưởng thức.",
+  "highlights": "Sợi miến khoai tây & đậu xanh – mềm dai, dễ chín, không nhanh nở nhũn\nNước dùng ninh 8 giờ từ xương gà, cổ cánh gà, xương heo, rau củ và gia vị\nGà – măng – nấm thật: thịt gà, măng, nấm hương, hành lá, ngò và gia vị\nSấy thăng hoa 48 giờ – giữ cấu trúc, màu sắc và hương vị nguyên liệu",
+  "usage": "Pha với nước nóng, các thành phần hoàn nguyên để thưởng thức. Làm theo hướng dẫn in trên bao bì.",
+  "unit": "1 hộp",
+  "origin": "Việt Nam",
+  "variants": [
+   {
+    "label": "1 thùng miến",
+    "price": 435000,
+    "old_price": 0
+   },
+   {
+    "label": "2 thùng miến",
+    "price": 780000,
+    "old_price": 0
+   }
+  ],
+  "priority": 100,
+  "featured": 1
+ },
+ {
+  "name": "Bò Xuyên Tiêu Chef Hải – Bò Sấy Dẻo Vị Xuyên Tiêu Công Thức Masterchef Phạm Tuấn Hải – Gói 200g",
+  "short": "Bò xuyên tiêu Chef Hải 200g",
+  "cat": "dac-san",
+  "price": 339000,
+  "old_price": 424000,
+  "stock": 50,
+  "sold": 78,
+  "rating": 5,
+  "images": [
+   "/img/sample/bo-xuyen-tieu.jpg",
+   "/img/sample/bo-xuyen-tieu-2.jpg",
+   "/img/sample/bo-xuyen-tieu-3.jpg",
+   "/img/sample/bo-xuyen-tieu-4.jpg"
+  ],
+  "description": "Bò xuyên tiêu làm theo công thức của Masterchef Phạm Tuấn Hải: thịt bò mông tươi được chọn kỹ, tẩm ướp đậm đà rồi sấy dẻo nên miếng thịt vẫn mềm, dai, không khô cứng. Vị xuyên tiêu thơm nồng, tê nhẹ rất cuốn – xé ra nhâm nhi, ăn kèm cơm nóng, xôi, bánh mì hay làm món mặn trong bữa cơm gia đình đều hợp. Sản phẩm đạt tiêu chuẩn an toàn thực phẩm ISO 22000.",
+  "highlights": "Thịt bò mông tươi, công thức Masterchef Phạm Tuấn Hải\nSấy dẻo: thịt mềm, dai, không khô cứng\nVị xuyên tiêu thơm nồng, tê nhẹ đặc trưng\nĐạt tiêu chuẩn an toàn thực phẩm ISO 22000",
+  "usage": "Ăn liền, hoặc hâm nóng vài phút cho thơm hơn. Ăn kèm cơm nóng, xôi, bánh mì hoặc nhâm nhi. Bảo quản nơi khô ráo, thoáng mát; đã mở thì buộc kín và dùng sớm.",
+  "unit": "Gói 200g",
+  "origin": "Việt Nam",
+  "variants": [
+   {
+    "label": "1 gói 200g",
+    "price": 339000,
+    "old_price": 0
+   },
+   {
+    "label": "2 gói",
+    "price": 678000,
+    "old_price": 0
+   }
+  ],
+  "priority": 90,
+  "featured": 1
+ },
+ {
+  "name": "Cơm Cháy Chà Bông Cơm Vàng Nội Ơi Vua Đỉnh Vị – Cơm Cháy Nướng Phủ Chà Bông, Sốt Mắm Hành – Túi 300g",
+  "short": "Cơm cháy chà bông Nội Ơi 300g",
+  "cat": "dac-san",
+  "price": 445000,
+  "old_price": 556000,
+  "stock": 50,
+  "sold": 101,
+  "rating": 5,
+  "images": [
+   "/img/sample/com-vang-noi-oi.jpg",
+   "/img/sample/com-vang-noi-oi-2.jpg",
+   "/img/sample/com-vang-noi-oi-3.jpg",
+   "/img/sample/com-vang-noi-oi-4.jpg"
+  ],
+  "description": "Cơm Vàng Nội Ơi mang vị cơm cháy truyền thống: lớp cơm mỏng ép rồi nướng vàng giòn, phủ đều chà bông (ruốc) mặn ngọt vừa phải, rưới sốt mắm, ớt, hành thơm lừng. Món ăn vặt đậm vị quê nhà, hợp để cả nhà quây quần thưởng thức hay làm quà biếu. Thành phần: gạo, ruốc, dầu thực vật, đường, mạch nha, mắm, ớt, tỏi, muối, chiết xuất nấm men.",
+  "highlights": "Cơm cháy nướng mỏng, vàng giòn\nPhủ chà bông đều mặt, vị mặn ngọt hài hoà\nSốt mắm, ớt, hành thơm đậm đà\nHộp đẹp, hợp làm quà biếu",
+  "usage": "Ăn liền, ngon nhất ngay sau khi mở túi. Đã mở thì buộc kín hoặc cho vào hộp kín để giữ giòn. Bảo quản nơi khô ráo, thoáng mát, tránh ánh nắng; không dùng nếu bao bì rách hoặc sản phẩm có dấu hiệu lạ.",
+  "unit": "Túi 300g",
+  "origin": "Việt Nam",
+  "variants": [
+   {
+    "label": "1 túi 300g",
+    "price": 445000,
+    "old_price": 0
+   },
+   {
+    "label": "2 túi",
+    "price": 890000,
+    "old_price": 0
+   }
+  ],
+  "priority": 85,
+  "featured": 1
+ },
+ {
+  "name": "Cơm Cháy Nướng Cháy Cạnh Vị Phô Mai Vua Đỉnh Vị – Nướng Không Chiên, Giòn Không Ngấy – Túi Zip 200g",
+  "short": "Cơm cháy nướng vị phô mai & BBQ 200g",
+  "cat": "dac-san",
+  "price": 115000,
+  "old_price": 144000,
+  "stock": 50,
+  "sold": 181,
+  "rating": 5,
+  "images": [
+   "/img/sample/com-chay-phomai.jpg",
+   "/img/sample/com-chay-phomai-2.jpg",
+   "/img/sample/com-chay-phomai-3.jpg",
+   "/img/sample/com-chay-phomai-4.jpg"
+  ],
+  "description": "Cơm cháy Vua Đỉnh Vị được nướng thay vì chiên nên miếng cơm vàng giòn, cạnh cháy thơm mà không cứng, không ngấy dầu. Lớp phô mai phủ đều, vị béo, mặn ngọt hài hoà – bé thích, người lớn cũng mê. Túi zip dày giúp cơm giữ độ giòn sau khi mở. Món ăn vặt tiện mang đi học, đi làm, dã ngoại hay xem phim cùng cả nhà. Thành phần: gạo, dầu thực vật, đường, muối, ớt, chiết xuất nấm men, bột phô mai.",
+  "highlights": "Nướng không chiên: vàng giòn, không cứng, không ngấy\nPhủ phô mai béo, vị mặn ngọt hài hoà\nTúi zip giữ cơm giòn sau khi mở\nĂn vặt tiện lợi cho cả nhà",
+  "usage": "Ăn liền. Sau khi mở, kéo kín khoá zip để cơm giữ độ giòn. Bảo quản nơi khô ráo, tránh ánh nắng.",
+  "unit": "Túi zip 200g",
+  "origin": "Việt Nam",
+  "variants": [
+   {
+    "label": "1 túi 200g (vị phô mai)",
+    "price": 115000,
+    "old_price": 0
+   },
+   {
+    "label": "2 túi (vị phô mai)",
+    "price": 230000,
+    "old_price": 0
+   },
+   {
+    "label": "3 túi (vị phô mai)",
+    "price": 345000,
+    "old_price": 0
+   },
+   {
+    "label": "1 túi 200 gr (vị BBQ)",
+    "price": 125000,
+    "old_price": 0
+   },
+   {
+    "label": "2 túi (vị BBQ)",
+    "price": 250000,
+    "old_price": 0
+   },
+   {
+    "label": "3 túi  (vị BBQ)",
+    "price": 375000,
+    "old_price": 0
+   }
+  ],
+  "priority": 80,
+  "featured": 1
+ },
+ {
+  "name": "Lợn Đen Khói Mơ Tây Bắc Vua Đỉnh Vị – Thịt Lợn Đen Gác Bếp Ướp Mắc Khén, Hạt Dổi – Gói 200g",
+  "short": "Lợn đen khói mơ Tây Bắc 200g",
+  "cat": "dac-san",
+  "price": 265000,
+  "old_price": 331000,
+  "stock": 50,
+  "sold": 171,
+  "rating": 5,
+  "images": [
+   "/img/sample/lon-den-khoi-mo.jpg",
+   "/img/sample/lon-den-khoi-mo-2.jpg",
+   "/img/sample/lon-den-khoi-mo-3.jpg",
+   "/img/sample/lon-den-khoi-mo-4.jpg"
+  ],
+  "description": "Đặc sản lợn đen Tây Bắc làm từ thịt lợn đen tươi (99%), ướp kỹ với mắc khén, hạt dổi, thảo quả, tỏi, ớt, tiêu rồi hun khói, cho miếng thịt thơm mùi khói, đậm đà, càng nhai càng ngọt. Không chất bảo quản. Món nhâm nhi ở nhà hay đãi bạn bè đều ngon.",
+  "highlights": "99% thịt lợn đen tươi, không chất bảo quản\nƯớp mắc khén, hạt dổi, thảo quả – đúng vị Tây Bắc\nHun khói thơm, đậm đà\nĂn liền hoặc hấp nóng đều ngon",
+  "usage": "Xé sợi ăn liền, hoặc hấp 3–5 phút cho thơm mềm; chấm chẩm chéo hoặc tương ớt. Bảo quản: chưa mở để nhiệt độ thường 5–7 ngày, ngăn mát tới 2 tháng; đã mở gói kín và để ngăn đá (tới 6 tháng). Không dùng nếu có dấu hiệu mốc hoặc bao bì rách.",
+  "unit": "Gói 200g",
+  "origin": "Việt Nam",
+  "variants": [
+   {
+    "label": "1 gói 200g",
+    "price": 265000,
+    "old_price": 0
+   },
+   {
+    "label": "2 gói",
+    "price": 530000,
+    "old_price": 0
+   }
+  ],
+  "priority": 75,
+  "featured": 1
+ },
+ {
+  "name": "Muối Xuyên Tiêu Chef Hải – Muối Chấm Mắc Khén, Tiêu Xanh Cay Tê Thơm Nồng – Hũ 100g",
+  "short": "Muối xuyên tiêu Chef Hải 100g",
+  "cat": "dac-san",
+  "price": 48000,
+  "old_price": 60000,
+  "stock": 50,
+  "sold": 0,
+  "rating": 5,
+  "images": [
+   "/img/sample/muoi-xuyen-tieu.jpg",
+   "/img/sample/muoi-xuyen-tieu-2.jpg",
+   "/img/sample/muoi-xuyen-tieu-3.jpg",
+   "/img/sample/muoi-xuyen-tieu-4.jpg"
+  ],
+  "description": "Muối chấm và rắc xuyên tiêu của Chef Hải: vị cay nồng, tê nhẹ, mặn vừa và thơm mùi tiêu rang, chấm đâu cũng \"bắt vị\" mà không gắt. Hoà quyện nhiều loại tiêu và thảo mộc: muối, mắc khén, tiêu xanh, ớt bột sấy. Chấm hoa quả chua (xoài, cóc, ổi), thịt luộc, đồ nướng, hải sản hay rắc vào món xào đều ngon.",
+  "highlights": "Cay nồng, tê nhẹ, thơm mùi tiêu rang\nKết hợp mắc khén, tiêu xanh, ớt sấy\nChấm hoa quả chua, thịt luộc, hải sản, đồ nướng\nRắc món xào, chiên thêm đậm vị",
+  "usage": "Mở nắp, lấy lượng vừa dùng rồi đậy kín. Bảo quản nơi khô ráo, thoáng mát. Không dùng khi quá hạn hoặc sản phẩm có mùi lạ, chảy nước, đổi màu.",
+  "unit": "Hũ 100g",
+  "origin": "Việt Nam",
+  "variants": [
+   {
+    "label": "1 hũ 100g",
+    "price": 48000,
+    "old_price": 0
+   },
+   {
+    "label": "3 hũ",
+    "price": 144000,
+    "old_price": 0
+   }
+  ],
+  "priority": 70,
+  "featured": 1
+ },
+ {
+  "name": "Ngũ Cốc Bắp Thiên Ma Kitea Hàn Quốc Hộp 900g 50 Gói – Trà Ngũ Cốc Cornflakes Thiên Ma Pha Nóng Hoặc Lạnh",
+  "short": "Ngũ cốc bắp thiên ma Kitea 900g (50 gói)",
+  "cat": "ngu-coc",
+  "price": 449000,
+  "old_price": 561000,
+  "stock": 50,
+  "sold": 177,
+  "rating": 5,
+  "images": [
+   "/img/sample/ngu-coc-bap-thien-ma-kitea-h.jpg",
+   "/img/sample/ngu-coc-bap-thien-ma-kitea-tt.jpg",
+   "/img/sample/ngu-coc-bap-thien-ma-kitea-dd.jpg",
+   "/img/sample/ngu-coc-bap-thien-ma-kitea-hd.jpg"
+  ],
+  "description": "Ngũ cốc Bắp Thiên Ma Kitea là sự kết hợp giữa bột thiên ma, bột bắp và các loại hạt giàu dinh dưỡng. Sản phẩm có hương vị thơm béo, ngọt dịu, kèm topping gạo lứt sấy giòn, phù hợp dùng vào bữa sáng, bữa phụ hoặc những lúc cần bổ sung năng lượng nhanh chóng. Thương hiệu Kitea, xuất xứ Hàn Quốc, nhà sản xuất Korea Ginseng Product Co., Ltd. Hộp 900g gồm 50 gói, mỗi gói khoảng 18g. Hạn sử dụng: xem trên bao bì sản phẩm.",
+  "highlights": "Kết hợp bột thiên ma, bột bắp và nhiều loại hạt dinh dưỡng\nCó thêm topping gạo lứt sấy giòn, tạo cảm giác thơm ngon khi thưởng thức\nHương vị thơm dịu, dễ uống, phù hợp với nhiều độ tuổi\nGói nhỏ 18g tiện lợi, dễ mang theo khi đi học, đi làm hoặc đi du lịch\nPha nóng hoặc pha lạnh tùy theo sở thích – hợp bữa sáng, bữa phụ",
+  "usage": "Pha nóng: cho 01 gói ngũ cốc vào cốc, thêm khoảng 80–100ml nước nóng, khuấy đều và thưởng thức. Pha lạnh: cho 01 gói ngũ cốc vào khoảng 40ml nước, khuấy đều cho bột hòa tan, thêm đá lạnh và thưởng thức. Có thể điều chỉnh lượng nước tùy theo khẩu vị đậm hoặc nhạt.",
+  "unit": "Hộp 900g (50 gói x 18g)",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "Hộp 900g (50 gói)",
+    "price": 449000,
+    "old_price": 0
+   },
+   {
+    "label": "2 Hộp",
+    "price": 898000,
+    "old_price": 0
+   }
+  ],
+  "priority": 60,
+  "featured": 1
+ },
+ {
+  "name": "Ngũ Cốc Tuổi Thọ Healthy Fuwa-Saku Granola Nhật Bản 200g",
+  "short": "Granola Fuwa-Saku Nhật Bản 200g",
+  "cat": "ngu-coc",
+  "price": 289000,
+  "old_price": 361000,
+  "stock": 50,
+  "sold": 158,
+  "rating": 5,
+  "images": [
+   "/img/sample/43532388498-h.jpg",
+   "/img/sample/43532388498-2.jpg",
+   "/img/sample/43532388498-3.jpg",
+   "/img/sample/43532388498-4.jpg"
+  ],
+  "description": "Ngũ cốc granola Healthy Fuwa-Saku (Sakuma Seika, Nhật Bản) kết hợp 15 loại ngũ cốc, hạt và trái cây tự nhiên; giàu chất xơ, vitamin, khoáng chất. 50g cung cấp 207 kcal, 3,3g protein – bữa sáng nhanh gọn cho cả nhà.",
+  "highlights": "15 loại ngũ cốc, hạt & trái cây\nGiòn xốp, ít muối\nBữa sáng 5 phút cho cả gia đình",
+  "usage": "50g granola + 200ml sữa tươi hoặc sữa chua. Đậy kín sau khi mở.",
+  "unit": "Gói 200g",
+  "origin": "Nhật Bản",
+  "variants": [
+   {
+    "label": "1 gói 200g",
+    "price": 289000,
+    "old_price": 0
+   },
+   {
+    "label": "2 gói",
+    "price": 578000,
+    "old_price": 0
+   }
+  ],
+  "priority": 55,
+  "featured": 1
+ },
+ {
+  "name": "TẢO ĐÔ HOÀNG GIA Hotan Tân Cương bigsize hàng loại 1 cao cấp, hỗ trợ bồi bổ sức khoẻ và giấc ngủ",
+  "short": "Táo đỏ Hoàng Gia Hotan Tân Cương gói 1kg",
+  "cat": "ngu-coc",
+  "price": 299000,
+  "old_price": 374000,
+  "stock": 50,
+  "sold": 60,
+  "rating": 4.9,
+  "images": [
+   "/img/sample/28467224687.jpg",
+   "/img/sample/28467224687-2.jpg",
+   "/img/sample/28467224687-3.jpg",
+   "/img/sample/28467224687-4.jpg"
+  ],
+  "description": "Táo đỏ Hotan (Hoà Điền, Tân Cương) loại 1 size lớn, quả to dày thịt, ngọt tự nhiên, sấy khô không đường, không chất bảo quản. Dùng ăn liền, pha trà, nấu chè, hầm canh, chưng yến cho cả nhà.",
+  "highlights": "100% táo đỏ Hotan Tân Cương loại 1, size big\nKhông đường, không chất bảo quản\nGói 1kg – mua 2 gói tiết kiệm hơn",
+  "usage": "Ăn trực tiếp 3–5 quả/ngày, hoặc pha trà, nấu chè, hầm canh. Bảo quản nơi khô ráo, đậy kín sau khi mở.",
+  "unit": "Gói 1kg",
+  "origin": "Trung Quốc",
+  "variants": [
+   {
+    "label": "1 gói",
+    "price": 299000,
+    "old_price": 0
+   },
+   {
+    "label": "2 gói",
+    "price": 598000,
+    "old_price": 0
+   }
+  ],
+  "priority": 50,
+  "featured": 1
+ },
+ {
+  "name": "Sữa Tươi Tiệt Trùng Norco Nội Địa Úc Bổ Sung Sức Khỏe Cho Cơ Thể - Hương Vị Nguyên Chất, Dinh Dưỡng",
+  "short": "Sữa tươi tiệt trùng Norco nguyên kem nội địa Úc 1L",
+  "cat": "sua",
+  "price": 720000,
+  "old_price": 900000,
+  "stock": 50,
+  "sold": 76,
+  "rating": 5,
+  "images": [
+   "/img/sample/26523206270.jpg",
+   "/img/sample/26523206270-2.jpg",
+   "/img/sample/26523206270-3.jpg",
+   "/img/sample/26523206270-4.jpg"
+  ],
+  "description": "Sữa tươi tiệt trùng Norco – thương hiệu sữa hơn 128 năm của Úc, sản xuất từ đàn bò ăn cỏ nội địa Úc; sữa nguyên kem giàu canxi và đạm tự nhiên, vị béo thanh, không đường. Phù hợp bé từ 1 tuổi và cả gia đình.",
+  "highlights": "Thương hiệu Norco 128 năm, hàng nội địa Úc\nSữa bò ăn cỏ, không đường, không chất bảo quản\nGiàu canxi & đạm, hỗ trợ bé phát triển chiều cao",
+  "usage": "Bé trên 1 tuổi uống 1–2 ly (200–400ml)/ngày. Sau khi mở nắp bảo quản lạnh và dùng trong 3 ngày.",
+  "unit": "Thùng",
+  "origin": "Úc",
+  "variants": [
+   {
+    "label": "1 thùng",
+    "price": 720000,
+    "old_price": 0
+   },
+   {
+    "label": "2 thùng",
+    "price": 1440000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Sữa Dê Lotte Kid A+ Bổ Sung Canxi Hỗ Trợ Phát Triển Chiều Cao, Tăng Đề Kháng Cho Trẻ 760g",
+  "short": "Sữa dê Lotte Kid A+ 760g",
+  "cat": "sua",
+  "price": 850000,
+  "old_price": 1063000,
+  "stock": 50,
+  "sold": 33,
+  "rating": 5,
+  "images": [
+   "/img/sample/13899935993.jpg",
+   "/img/sample/13899935993-2.jpg",
+   "/img/sample/13899935993-3.jpg",
+   "/img/sample/13899935993-4.jpg"
+  ],
+  "description": "Sữa dê Lotte Kid A+ (Hàn Quốc) lon 760g cho bé từ 1 tuổi. Theo nhà sản xuất: bổ sung canxi, vitamin D, Alpha-lactalbumin (1.050mg/100g) hỗ trợ miễn dịch và hệ lợi khuẩn thực vật (100 triệu CFU/lon) hỗ trợ tiêu hoá tốt; đạm sữa dê dễ hấp thu, phù hợp bé chậm tăng cân.",
+  "highlights": "Sữa dê dễ hấp thu, hỗ trợ tăng cân & chiều cao\nAlpha-lactalbumin + lợi khuẩn hỗ trợ miễn dịch, tiêu hoá\nĐạt tiêu chuẩn xuất khẩu nhiều thị trường",
+  "usage": "Pha 7–8 muỗng gạt (muỗng trong hộp) với 180ml nước ấm 40–50°C được 1 ly 240ml. 2 ly/ngày. Dùng trong 3 tuần sau khi mở.",
+  "unit": "Lon 760g",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "1 hộp",
+    "price": 850000,
+    "old_price": 0
+   },
+   {
+    "label": "2 hộp",
+    "price": 1700000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Lotte Háu Ăn – Nước Uống Lợi Khuẩn Bareun Mokjang Lactic Hàn Quốc, Thùng 24 Hộp 125ml",
+  "short": "Lotte Háu Ăn – nước uống lợi khuẩn Bareun Mokjang (thùng 24 hộp)",
+  "cat": "sua",
+  "price": 775000,
+  "old_price": 969000,
+  "stock": 100,
+  "sold": 199,
+  "rating": 5,
+  "images": [
+   "/img/sample/lotte-hau-an.jpg",
+   "/img/sample/lotte-hau-an-2.jpg",
+   "/img/sample/lotte-hau-an-3.jpg"
+  ],
+  "description": "Lotte Háu Ăn (Bareun Mokjang Lactic) là nước uống lợi khuẩn của Pasteur – Tập đoàn Lotte Hàn Quốc, hộp 125ml, thùng 24 hộp, dùng cho bé từ 1 tuổi. Theo nhà sản xuất: sản phẩm chứa 4,5% dịch nuôi cấy lợi khuẩn lên men từ sữa nguyên liệu Bareun Mokjang; Isomalto-oligosaccharide – chất xơ hoà tan, là nguồn thức ăn cho lợi khuẩn đường ruột; bổ sung 7 loại vitamin A, B2, B6, C, E, Niacin và axit folic. Vị sữa chua ngọt dịu, hộp nhỏ gọn tiện mang đi học, đi chơi. Bảo quản ở nhiệt độ phòng, hạn dùng 12 tháng kể từ ngày sản xuất (in trên bao bì). Phân loại: lô date 12/2026 mua 1 tặng 1 (nhận 2 thùng) giá 635.000đ; lô date 03/2027 giá 775.000đ/thùng. Sản phẩm không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.",
+  "highlights": "4,5% dịch nuôi cấy lợi khuẩn lên men từ sữa – theo nhà sản xuất\nIsomalto-oligosaccharide (chất xơ hoà tan) – thức ăn cho lợi khuẩn đường ruột\nBổ sung 7 loại vitamin A, B2, B6, C, E, Niacin, axit folic\nDùng cho bé từ 1 tuổi · hộp 125ml, thùng 24 hộp\nDate 03/2027 · 775.000đ/thùng 24 hộp",
+  "usage": "Lắc nhẹ trước khi uống. Bé từ 1 tuổi dùng 1 – 2 hộp mỗi ngày, ngon hơn khi uống lạnh. Bảo quản nơi khô mát, tránh ánh nắng; hộp đã mở nên dùng hết trong ngày. Dùng theo hướng dẫn của nhà sản xuất.",
+  "unit": "Thùng 24 hộp × 125ml",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "Date 03/2027 · Thùng 24 hộp",
+    "price": 775000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Nước Ép Lotte Hoa Quả Và Rau Củ Organic Hỗ Trợ Bé Phát Triển Chiều Cao, Ăn Ngon Miệng, Tăng Cường Sức Khỏe",
+  "short": "Nước Ép Lotte Hoa Quả Và Rau Củ Organic Hỗ Trợ Bé Phát Triển Chiều Cao, Ăn Ngon Miệng, Tăng Cường Sức Khỏe",
+  "cat": "do-uong",
+  "price": 448000,
+  "old_price": 560000,
+  "stock": 50,
+  "sold": 3000,
+  "rating": 4.93,
+  "images": [
+   "/img/sample/22686115682.jpg",
+   "/img/sample/22686115682-3.jpg",
+   "/img/sample/22686115682-4.jpg",
+   "/img/sample/22686115682-5.jpg"
+  ],
+  "description": "Gồm 3 dòng: Lotte xanh – Táo & Củ dền (bổ sung canxi, hỗ trợ phát triển chiều cao); Lotte hồng – Nho & Mận (bổ sung lợi khuẩn, giúp con ăn ngon miệng); Lotte cam – Lê & Hoa chuông (giúp con tăng cường sức đề kháng), theo nhà sản xuất. Nước ép hoa quả và rau củ hữu cơ Lotte (Hàn Quốc) dạng gói tiện lợi, vị cam “Khoẻ Mạnh” hoặc mix vị. Theo nhà sản xuất, sản phẩm bổ sung vitamin từ rau quả organic, hỗ trợ bé ăn ngon miệng, phát triển chiều cao và tăng cường sức khoẻ.",
+  "highlights": "Nguyên liệu hoa quả & rau củ hữu cơ (Organic)\nGói nhỏ có ống hút – tiện mang đi học, đi chơi\nChọn vị cam “Khoẻ Mạnh” hoặc thùng mix vị",
+  "usage": "Bé uống 1–2 gói/ngày, ngon hơn khi để mát. Dùng theo hướng dẫn trên bao bì.",
+  "unit": "Gói 80ml",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "Xanh – Táo & Củ dền · 10 gói",
+    "price": 448000,
+    "old_price": 0
+   },
+   {
+    "label": "Hồng – Nho & Mận · 10 gói",
+    "price": 448000,
+    "old_price": 0
+   },
+   {
+    "label": "Cam – Lê & Hoa chuông · 10 gói",
+    "price": 448000,
+    "old_price": 0
+   },
+   {
+    "label": "Xanh – Táo & Củ dền · Thùng 30 gói",
+    "price": 1317000,
+    "old_price": 0
+   },
+   {
+    "label": "Hồng – Nho & Mận · Thùng 30 gói",
+    "price": 1317000,
+    "old_price": 0
+   },
+   {
+    "label": "Cam – Lê & Hoa chuông · Thùng 30 gói",
+    "price": 1317000,
+    "old_price": 0
+   },
+   {
+    "label": "Mix vị · Thùng 30 gói",
+    "price": 1317000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Nước Ép Hữu Cơ LOTTE Lê Và Hoa Chuông (Lotte cam) – Giúp Con Tăng Cường Sức Đề Kháng",
+  "short": "Nước ép hữu cơ Lotte Lê & Hoa chuông (cam)",
+  "cat": "do-uong",
+  "price": 448000,
+  "old_price": 560000,
+  "stock": 50,
+  "sold": 184,
+  "rating": 5,
+  "images": [
+   "/img/sample/23660586997.jpg",
+   "/img/sample/23660586997-7.jpg",
+   "/img/sample/23660586997-8.jpg",
+   "/img/sample/23660586997-2.jpg"
+  ],
+  "description": "Lotte cam (dòng Đề Kháng) – Nước ép hữu cơ LOTTE Lê và Hoa chuông (rễ cát cánh): giúp con tăng cường sức đề kháng (theo nhà sản xuất). Nước ép lê và rễ cát cánh (doraji) hữu cơ dòng Khoẻ Mạnh (무적튼튼) của Lotte, do Viện Pasteur Hàn Quốc nghiên cứu và sản xuất, gói 80ml có ống hút, dùng cho bé từ 12 tháng tuổi. Theo nhà sản xuất: lê & rễ cát cánh hữu cơ, hồng sâm organic cô đặc và lợi khuẩn EPS Lactobacillus (được cấp bằng sáng chế); không chất bảo quản, phụ gia; chứng nhận Organic và HACCP Hàn Quốc. Bổ sung vitamin C, kali, magie, axit amin, saponin, kẽm, canxi hỗ trợ đề kháng và hấp thu dưỡng chất.",
+  "highlights": "Dùng cho bé từ 12 tháng tuổi\nLê & rễ cát cánh hữu cơ + hồng sâm cô đặc + lợi khuẩn EPS\nChứng nhận Organic, HACCP – không chất bảo quản, phụ gia\nHộp 10 gói · thùng 30 gói (3 hộp), gói nhỏ có ống hút tiện mang đi",
+  "usage": "Bé từ 12 tháng: 1 gói (80ml)/ngày sau bữa ăn, lắc nhẹ trước khi uống, ngon hơn khi để mát. Đã mở gói nên dùng ngay. Theo hướng dẫn trên bao bì.",
+  "unit": "Gói 80ml",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "Hộp 10 gói",
+    "price": 448000,
+    "old_price": 0
+   },
+   {
+    "label": "Thùng 30 gói (3 hộp)",
+    "price": 1317000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Vitamin D3K2 – Hỗ Trợ Phát Triển Xương Răng, Hỗ Trợ Tăng Đề Kháng, Tim Mạch – Lọ 30ml",
+  "short": "Vitamin D3K2 Pure Vitality 30ml",
+  "cat": "vitamin",
+  "price": 390000,
+  "old_price": 488000,
+  "stock": 50,
+  "sold": 356,
+  "rating": 5,
+  "images": [
+   "/img/sample/42878618667-h.jpg",
+   "/img/sample/42878618667-2.jpg",
+   "/img/sample/42878618667-3.jpg",
+   "/img/sample/42878618667-4.jpg"
+  ],
+  "description": "Vitamin D3 + K2 Pure Vitality (New Zealand) dạng nhỏ giọt 30ml, hương táo NZ. Theo nhà sản xuất, D3 hỗ trợ hấp thu canxi, K2 hỗ trợ đưa canxi vào xương, hỗ trợ phát triển xương răng và đề kháng cho bé. Có chứng nhận HACCP, GMP. Mua 2 lọ tiết kiệm hơn.",
+  "highlights": "Sản xuất tại New Zealand, chứng nhận HACCP & GMP\nD3 hỗ trợ hấp thu canxi, K2 dẫn canxi vào xương\nDạng giọt vị táo, dễ dùng cho bé từ sơ sinh",
+  "usage": "Nhỏ trực tiếp vào miệng bé hoặc pha vào sữa, dùng vào buổi sáng sau ăn. Liều dùng theo hướng dẫn trên bao bì hoặc chuyên gia dinh dưỡng tư vấn.",
+  "unit": "Lọ 30ml",
+  "origin": "New Zealand",
+  "variants": [
+   {
+    "label": "1 lọ",
+    "price": 390000,
+    "old_price": 0
+   },
+   {
+    "label": "2 lọ",
+    "price": 780000,
+    "old_price": 0
+   },
+   {
+    "label": "1 lọ D3K2 + 1 hộp váng sữa canxi",
+    "price": 2870000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Kẽm ZinC Pure Vitality New Zealand – Bổ Sung Kẽm Hỗ Trợ Tăng Đề Kháng & Phát Triển Toàn Diện – Lọ Nhỏ Giọt 30ml Không Hương",
+  "short": "Kẽm ZinC Pure Vitality 30ml",
+  "cat": "vitamin",
+  "price": 290000,
+  "old_price": 363000,
+  "stock": 50,
+  "sold": 138,
+  "rating": 5,
+  "images": [
+   "/img/sample/zinc-purevitality-h.jpg",
+   "/img/sample/zinc-purevitality-2.jpg",
+   "/img/sample/zinc-purevitality-3.jpg",
+   "/img/sample/zinc-purevitality-4.jpg"
+  ],
+  "description": "ZinC – Bổ sung kẽm hỗ trợ đề kháng & phát triển toàn diện. Thành phần chính: Zinc (as Zinc Sulphate) – 6.75 mg. Công dụng nổi bật: tăng cường hệ miễn dịch, giúp cơ thể khỏe mạnh hơn; hỗ trợ xương chắc khỏe, giảm nguy cơ loãng xương; tốt cho tóc – da – móng, hỗ trợ chức năng sinh sản; tăng khả năng tập trung & hiệu suất học tập. Đối tượng sử dụng: trẻ em biếng ăn, chậm lớn, cần tăng đề kháng; phụ nữ mang thai & cho con bú; người hấp thu kém hoặc hay ốm vặt. Quy cách: lọ nhỏ giọt 30ml – không hương. Xuất xứ: New Zealand. HSD: 2 năm từ NSX.",
+  "highlights": "Thành phần chính: Zinc (as Zinc Sulphate) – 6.75 mg\nTăng cường hệ miễn dịch, giúp cơ thể khỏe mạnh hơn\nHỗ trợ xương chắc khỏe, giảm nguy cơ loãng xương\nTốt cho tóc – da – móng, hỗ trợ chức năng sinh sản\nTăng khả năng tập trung & hiệu suất học tập\nLọ nhỏ giọt 30ml – không hương, xuất xứ New Zealand, HSD 2 năm từ NSX",
+  "usage": "Trẻ 4–13 tuổi: 0.5ml/lần/ngày. Từ 14 tuổi & người lớn: 0.5ml × 2 lần/ngày. Uống cùng bữa ăn hoặc theo hướng dẫn y tế.",
+  "unit": "Lọ nhỏ giọt 30ml",
+  "origin": "New Zealand",
+  "variants": [
+   {
+    "label": "1 lọ",
+    "price": 290000,
+    "old_price": 0
+   },
+   {
+    "label": "2 lọ",
+    "price": 580000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Rong Biển Vụn Ăn Liền Sung Gyung - Lựa Chọn Hoàn Hảo Cho Bữa Ăn Nhanh Gọn và Bổ Dưỡng",
+  "short": "Rong biển vụn Sung Gyung",
+  "cat": "rong-bien",
+  "price": 520000,
+  "old_price": 650000,
+  "stock": 50,
+  "sold": 423,
+  "rating": 4.94,
+  "images": [
+   "/img/sample/41002695070.jpg",
+   "/img/sample/41002695070-2.jpg",
+   "/img/sample/41002695070-3.jpg",
+   "/img/sample/41002695070-4.jpg"
+  ],
+  "description": "Rong biển vụn ăn liền Sung Gyung – rắc cơm, cháo hoặc trộn cơm nắm cho bé. Rong biển Hàn Quốc sấy giòn, vị nhạt, giúp bữa ăn của con nhanh gọn mà vẫn bổ dưỡng.",
+  "highlights": "Rong biển Hàn Quốc sấy giòn, thơm, vị nhạt phù hợp trẻ nhỏ\nRắc cơm, cháo, cơm nắm, kimbap – hỗ trợ bé ăn ngon miệng hơn\nTiện lợi cho bữa sáng và hộp cơm đi học",
+  "usage": "Rắc trực tiếp lên cơm, cháo hoặc trộn cơm nắm cho bé. Đậy kín sau khi mở, bảo quản nơi khô ráo, tránh ẩm.",
+  "unit": "Gói 500g",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "1 gói (500g)",
+    "price": 520000,
+    "old_price": 0
+   },
+   {
+    "label": "2 gói",
+    "price": 1040000,
+    "old_price": 0
+   },
+   {
+    "label": "3 gói",
+    "price": 1560000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Rong biển Tăng cao Busan trộn cơm Hàn Quốc, bổ sung chất xơ, vitamin, hỗ trợ bé cao lớn",
+  "short": "Rong biển tăng cao Busan trộn cơm",
+  "cat": "rong-bien",
+  "price": 589000,
+  "old_price": 736000,
+  "stock": 50,
+  "sold": 12,
+  "rating": 5,
+  "images": [
+   "/img/sample/45462512687.jpg",
+   "/img/sample/45462512687-2.jpg",
+   "/img/sample/45462512687-3.jpg",
+   "/img/sample/45462512687-4.jpg"
+  ],
+  "description": "Rong biển Busan trộn cơm Hàn Quốc, bổ sung chất xơ và vitamin tự nhiên từ rong biển. Vị mặn nhẹ, giòn, trộn cơm là bé ăn hết bát.",
+  "highlights": "Rong biển Busan – vùng rong biển nổi tiếng Hàn Quốc\nBổ sung chất xơ, vitamin tự nhiên\nTrộn cơm, làm cơm nắm, kimbap cho bé",
+  "usage": "Trộn 1 gói nhỏ với cơm nóng hoặc rắc lên cháo. Bảo quản nơi khô ráo, dùng hết sau khi mở gói.",
+  "unit": "Gói 40g",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "1 gói",
+    "price": 589000,
+    "old_price": 0
+   },
+   {
+    "label": "2 gói",
+    "price": 1178000,
+    "old_price": 0
+   },
+   {
+    "label": "3 gói",
+    "price": 1767000,
+    "old_price": 0
+   },
+   {
+    "label": "4 gói",
+    "price": 2356000,
+    "old_price": 0
+   },
+   {
+    "label": "5 gói",
+    "price": 2945000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Gạc Hươu Non Sumo Chiết Xuất Nhung Hươu Hỗ Trợ Tăng Cân, Ăn Ngon",
+  "short": "Gạc hươu non tăng cân Sumo",
+  "cat": "vitamin",
+  "price": 390000,
+  "old_price": 488000,
+  "stock": 50,
+  "sold": 161,
+  "rating": 5,
+  "images": [
+   "/img/sample/26156646705.jpg",
+   "/img/sample/26156646705-2.jpg",
+   "/img/sample/26156646705-3.jpg",
+   "/img/sample/26156646705-4.jpg"
+  ],
+  "description": "Gạc hươu non Sumo chiết xuất nhung hươu Hàn Quốc dạng gói uống. Theo nhà sản xuất, sản phẩm hỗ trợ bé tăng cân, ăn ngon miệng và bổ sung canxi cho bé chậm lớn.",
+  "highlights": "Chiết xuất nhung hươu non Hàn Quốc\nHỗ trợ tăng cân, ăn ngon cho bé chậm lớn\nCó bản gạc canxi (thùng)",
+  "usage": "Bé uống 1 gói/ngày sau ăn. Liều dùng theo hướng dẫn trên bao bì hoặc chuyên gia dinh dưỡng tư vấn.",
+  "unit": "Gói",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "10 gói",
+    "price": 390000,
+    "old_price": 0
+   },
+   {
+    "label": "20 gói",
+    "price": 780000,
+    "old_price": 0
+   },
+   {
+    "label": "30 gói",
+    "price": 1150000,
+    "old_price": 0
+   },
+   {
+    "label": "Thùng 40 gói",
+    "price": 1490000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ },
+ {
+  "name": "Hồng Sâm ChuChu Hàn Quốc Hỗ Trợ Tăng Sức Đề Kháng, Ăn Ngon Và Phục Hồi Sức Khoẻ Sau Ốm",
+  "short": "Hồng sâm ChuChu hỗ trợ ăn ngon & phục hồi sau ốm",
+  "cat": "vitamin",
+  "price": 290000,
+  "old_price": 363000,
+  "stock": 50,
+  "sold": 699,
+  "rating": 4.92,
+  "images": [
+   "/img/sample/22644617070.jpg",
+   "/img/sample/22644617070-4.jpg",
+   "/img/sample/22644617070-5.jpg"
+  ],
+  "description": "Hồng sâm ChuChu Hàn Quốc dành cho trẻ hay ốm vặt, biếng ăn. Theo nhà sản xuất, sản phẩm hỗ trợ tăng sức đề kháng, ăn ngon và phục hồi sức khoẻ sau ốm cho trẻ. Có gói 10, nửa thùng và nguyên thùng.",
+  "highlights": "Cho bé hay ốm vặt, mới ốm dậy, biếng ăn\nVị táo lê, việt quất – nho hoặc mix\nNửa thùng / 1 thùng giá tốt hơn",
+  "usage": "Bé uống 1 gói/ngày sau bữa ăn. Liều dùng theo hướng dẫn trên bao bì.",
+  "unit": "Gói 20ml",
+  "origin": "Hàn Quốc",
+  "variants": [
+   {
+    "label": "Việt quất – nho · 10 gói",
+    "price": 290000,
+    "old_price": 0
+   },
+   {
+    "label": "Táo lê · 10 gói",
+    "price": 290000,
+    "old_price": 0
+   },
+   {
+    "label": "Mix vị · 10 gói",
+    "price": 290000,
+    "old_price": 0
+   },
+   {
+    "label": "Mix vị · 20 gói (nửa thùng)",
+    "price": 580000,
+    "old_price": 0
+   },
+   {
+    "label": "Táo lê · 20 gói (nửa thùng)",
+    "price": 580000,
+    "old_price": 0
+   },
+   {
+    "label": "Việt quất – nho · 20 gói (nửa thùng)",
+    "price": 580000,
+    "old_price": 0
+   },
+   {
+    "label": "Mix vị · 40 gói (1 thùng)",
+    "price": 1160000,
+    "old_price": 0
+   },
+   {
+    "label": "Việt quất – nho · 40 gói (1 thùng)",
+    "price": 1160000,
+    "old_price": 0
+   },
+   {
+    "label": "Táo lê · 40 gói (1 thùng)",
+    "price": 1160000,
+    "old_price": 0
+   }
+  ],
+  "priority": 0,
+  "featured": 0
+ }
+]

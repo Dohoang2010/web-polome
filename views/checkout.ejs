@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap narrow-wide">
+  <h1 class="page-h">Thanh toán</h1>
+  <form id="checkout" class="cart-layout" novalidate>
+    <div class="box">
+      <h2>Thông tin nhận hàng</h2>
+      <% if (!customer) { %><p class="muted">Đã có tài khoản? <a href="/dang-nhap?back=/thanh-toan">Đăng nhập</a> để điền nhanh. Không bắt buộc.</p><% } %>
+      <div class="form-grid">
+        <label>Họ và tên *<input name="name" required value="<%= customer ? customer.name : '' %>" autocomplete="name"></label>
+        <label>Số điện thoại *<input name="phone" required inputmode="tel" value="<%= customer ? customer.phone : '' %>" autocomplete="tel"></label>
+        <label class="full">Email (không bắt buộc)<input name="email" type="email" value="<%= customer ? customer.email : '' %>" autocomplete="email"></label>
+        <label>Tỉnh / Thành phố *<select name="province" required><option value="">– Chọn –</option><% provinces.forEach(p => { %><option <%= customer && customer.province === p ? 'selected' : '' %>><%= p %></option><% }) %></select></label>
+        <label>Địa chỉ cụ thể *<input name="address" required placeholder="Số nhà, đường, phường/xã" value="<%= customer ? customer.address : '' %>" autocomplete="street-address"></label>
+        <label class="full">Ghi chú<textarea name="note" rows="2" placeholder="Thời gian nhận, lưu ý cho shipper…"></textarea></label>
+      </div>
+      <h2>Thanh toán</h2>
+      <label class="pay-opt on"><input type="radio" name="payment" value="cod" checked> 💵 <b>Thanh toán khi nhận hàng (COD)</b><small>Kiểm tra hàng rồi trả tiền cho shipper</small></label>
+    </div>
+    <aside class="summary">
+      <h2>Đơn hàng</h2>
+      <div class="mini-lines"></div>
+      <div class="coupon"><input id="cpInput" placeholder="Mã giảm giá"><button type="button" class="btn btn-sm" id="cpBtn">Áp dụng</button></div>
+      <p class="cp-msg muted"></p>
+      <div class="sum-rows"></div>
+      <p class="form-err" hidden></p>
+      <button class="btn btn-lg btn-block" id="placeBtn">Đặt hàng</button>
+      <p class="muted small">Bấm “Đặt hàng” là bạn đồng ý với <a href="/trang/chinh-sach-doi-tra">chính sách đổi trả</a> của cửa hàng.</p>
+    </aside>
+  </form>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,34 @@
+<%- include('_head', { actions: '<a class="btn" href="/admin/products/new">+ Thêm sản phẩm</a>' }) %>
+<form class="toolbar card">
+  <input name="q" value="<%= q %>" placeholder="Tìm theo tên, mã SKU…">
+  <select name="cat"><option value="">Tất cả danh mục</option><% cats.forEach(c => { %><option value="<%= c.id %>" <%= cat === c.id ? 'selected' : '' %>><%= c.name %></option><% }) %></select>
+  <select name="st"><option value="">Mọi trạng thái</option><option value="on" <%= st === 'on' ? 'selected' : '' %>>Đang bán</option><option value="off" <%= st === 'off' ? 'selected' : '' %>>Đang ẩn</option><option value="low" <%= st === 'low' ? 'selected' : '' %>>Sắp hết (≤5)</option></select>
+  <button class="btn btn-light">Lọc</button>
+</form>
+<div class="card">
+  <p class="muted">Có <%= items.length %> sản phẩm. Sửa nhanh giá & tồn kho ngay trên bảng rồi bấm 💾. Sản phẩm có <b>độ ưu tiên</b> cao hiện lên đầu trang chủ.</p>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th></th><th>Sản phẩm</th><th>Danh mục</th><th class="r">Ưu tiên</th><th>Giá bán / Tồn kho</th><th class="r">Đã bán</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>
+    <% items.forEach(p => { %>
+      <tr class="<%= p.active ? '' : 'dim' %>">
+        <td><img src="<%= p.image %>" class="thumb" alt=""></td>
+        <td><a href="/admin/products/<%= p.id %>"><b><%= p.short_desc || p.name %></b></a><br><small class="muted"><%= p.sku || '' %><%= p.variants.length ? ' · ' + p.variants.length + ' phân loại' : '' %><%= p.featured ? ' · ⭐ Nổi bật' : '' %></small></td>
+        <td><%= p.cat_name || '—' %></td>
+        <td class="r"><%= p.priority %></td>
+        <td>
+          <form method="post" action="/admin/products/<%= p.id %>/quick" class="quick">
+            <input name="price" value="<%= p.price %>" type="number" title="Giá bán" <%= p.variants.length ? 'readonly title=\'Có phân loại – sửa trong trang chi tiết\'' : '' %>>
+            <input name="stock" value="<%= p.stock %>" type="number" title="Tồn kho" class="<%= p.stock <= 5 ? 'warn' : '' %>">
+            <button title="Lưu">💾</button>
+          </form>
+        </td>
+        <td class="r"><%= p.sold %></td>
+        <td><form method="post" action="/admin/products/<%= p.id %>/toggle"><button class="switch <%= p.active ? 'on' : '' %>" title="Bật / tắt hiển thị"><i></i></button></form></td>
+        <td class="nowrap"><a href="/admin/products/<%= p.id %>" class="btn btn-sm btn-light">Sửa</a> <a href="/san-pham/<%= p.slug %>" target="_blank" class="btn btn-sm btn-light" title="Xem trên web">↗</a></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+</div>
+<%- include('_foot') %>

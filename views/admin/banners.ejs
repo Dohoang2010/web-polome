@@ -1,0 +1,38 @@
+<%- include('_head') %>
+<% const e = edit || { active: 1, position: 'hero', color: '#FFE3C2', sort: 1 }; %>
+<div class="form-2col">
+  <div class="card">
+    <p class="muted"><b>Banner chính</b>: khung trượt lớn đầu trang chủ. <b>Banner phụ</b>: 2 ô bên cạnh. Ảnh có chữ sẵn thì để trống tiêu đề → ảnh phủ kín khung (tỉ lệ khuyến nghị 2.2:1).</p>
+    <div class="banner-list">
+      <% items.forEach(b => { %>
+      <div class="banner-item <%= b.active ? '' : 'dim' %>" style="--bg:<%= b.color || '#eee' %>">
+        <img src="<%= b.image %>" alt="">
+        <div><span class="badge"><%= b.position === 'hero' ? 'Banner chính' : 'Banner phụ' %> · #<%= b.sort %></span><b><%= b.title || '(ảnh không chữ)' %></b><small><%= b.subtitle %></small><small class="muted">→ <%= b.link %></small></div>
+        <div class="nowrap"><a class="btn btn-sm btn-light" href="?edit=<%= b.id %>">Sửa</a><form method="post" action="/admin/banners/<%= b.id %>/delete" class="inline"><button class="btn btn-sm btn-light" data-confirm="Xoá banner này?">Xoá</button></form></div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+  <form method="post" action="/admin/banners/save" enctype="multipart/form-data" class="card sticky">
+    <h3><%= edit ? 'Sửa banner' : 'Thêm banner' %></h3>
+    <input type="hidden" name="id" value="<%= e.id || '' %>">
+    <div class="row2">
+      <label>Vị trí<select name="position"><option value="hero" <%= e.position === 'hero' ? 'selected' : '' %>>Banner chính</option><option value="side" <%= e.position === 'side' ? 'selected' : '' %>>Banner phụ</option></select></label>
+      <label>Thứ tự<input name="sort" type="number" value="<%= e.sort || 0 %>"></label>
+    </div>
+    <label>Tiêu đề<input name="title" value="<%= e.title || '' %>"></label>
+    <label>Mô tả<input name="subtitle" value="<%= e.subtitle || '' %>"></label>
+    <div class="row2">
+      <label>Chữ trên nút<input name="button" value="<%= e.button || '' %>" placeholder="Mua ngay"></label>
+      <label>Màu nền<input name="color" type="color" value="<%= e.color || '#FFE3C2' %>"></label>
+    </div>
+    <label>Liên kết khi bấm<input name="link" value="<%= e.link || '' %>" placeholder="/san-pham/... hoặc /danh-muc/..."></label>
+    <label>Ảnh<input type="file" name="file" accept="image/*"></label>
+    <div class="row-btns"><% if (e.image) { %><img src="<%= e.image %>" class="thumb" alt="" id="bnPrev"><% } %><button type="button" class="btn btn-sm btn-light" data-pick-one="bnImage">🖼 Chọn từ thư viện</button></div>
+    <input type="hidden" name="image" id="bnImage" value="<%= e.image || '' %>">
+    <label class="check"><input type="checkbox" name="active" <%= e.active ? 'checked' : '' %>> Hiển thị</label>
+    <button class="btn btn-block">💾 Lưu banner</button>
+    <% if (edit) { %><a href="/admin/banners" class="btn btn-block btn-light mt">Huỷ / thêm mới</a><% } %>
+  </form>
+</div>
+<%- include('_foot') %>

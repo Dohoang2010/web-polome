@@ -1,0 +1,30 @@
+<%- include('_head') %>
+<% const st = k => (byStatus.find(x => x.status === k) || { n: 0 }).n; const max = Math.max(1, ...chart.map(c => c.s)); %>
+<div class="kpis">
+  <div class="kpi"><span>Doanh thu hôm nay</span><b><%= money(today.s) %></b><small><%= today.n %> đơn</small></div>
+  <div class="kpi"><span>Doanh thu tháng này</span><b><%= money(month.s) %></b><small><%= month.n %> đơn</small></div>
+  <div class="kpi"><span>Tổng doanh thu</span><b><%= money(all.s) %></b><small><%= all.n %> đơn (không tính đơn huỷ)</small></div>
+  <div class="kpi"><span>Khách hàng</span><b><%= customers %></b><small>+<%= newCustomers %> trong tháng</small></div>
+</div>
+<div class="status-row">
+  <% Object.keys(STATUS).forEach(k => { %><a href="/admin/orders?st=<%= k %>" class="st-box st-<%= k %>"><b><%= st(k) %></b><span><%= STATUS[k] %></span></a><% }) %>
+</div>
+<div class="grid-2">
+  <div class="card">
+    <h3>Doanh thu 30 ngày</h3>
+    <div class="chart">
+      <% chart.forEach(c => { %><div class="bar" style="--h:<%= Math.round(c.s / max * 100) %>%" title="<%= c.d %>: <%= money(c.s) %> (<%= c.n %> đơn)"><i></i><small><%= c.d.slice(8) %></small></div><% }) %>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Sản phẩm bán chạy</h3>
+    <% if (!top.length) { %><p class="muted">Chưa có dữ liệu.</p><% } %>
+    <table class="tbl"><% top.forEach(t => { %><tr><td><%= t.name %></td><td class="r"><b><%= t.q %></b> sp</td><td class="r"><%= money(t.s) %></td></tr><% }) %></table>
+    <% if (lowStock.length) { %><h3 class="mt">⚠️ Sắp hết hàng</h3><table class="tbl"><% lowStock.forEach(p => { %><tr><td><a href="/admin/products/<%= p.id %>"><%= p.name %></a></td><td class="r"><b class="<%= p.stock <= 0 ? 'red' : '' %>"><%= p.stock %></b></td></tr><% }) %></table><% } %>
+  </div>
+</div>
+<div class="card">
+  <h3>Đơn hàng mới nhất <a href="/admin/orders" class="link">Xem tất cả →</a></h3>
+  <%- include('_orders-table', { items: recent }) %>
+</div>
+<%- include('_foot') %>

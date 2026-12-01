@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap">
+  <div class="list-hd"><h1>Xin chào, <%= customer.name || customer.phone %></h1><a href="/dang-xuat" class="btn btn-ghost btn-sm">Đăng xuất</a></div>
+  <div class="cart-layout">
+    <div class="box">
+      <h2>Đơn hàng của tôi (<%= orders.length %>)</h2>
+      <% if (!orders.length) { %><p class="muted">Bạn chưa có đơn hàng nào. <a href="/san-pham">Mua sắm ngay</a></p><% } %>
+      <table class="table">
+        <% orders.forEach(o => { %><tr><td><a href="/don-hang/<%= o.code %>"><b><%= o.code %></b></a><br><small class="muted"><%= o.created_at.slice(0, 16) %></small></td><td class="r"><%= money(o.total) %></td><td><span class="badge st-<%= o.status %>"><%= STATUS[o.status] %></span></td></tr><% }) %>
+      </table>
+    </div>
+    <form method="post" class="box">
+      <h2>Thông tin giao hàng</h2>
+      <% if (saved) { %><p class="ok-msg">Đã lưu thông tin.</p><% } %>
+      <label>Họ và tên<input name="name" value="<%= customer.name %>"></label>
+      <label>Số điện thoại<input value="<%= customer.phone %>" disabled></label>
+      <label>Email<input name="email" type="email" value="<%= customer.email %>"></label>
+      <label>Tỉnh / Thành phố<select name="province"><option value="">– Chọn –</option><% provinces.forEach(p => { %><option <%= customer.province === p ? 'selected' : '' %>><%= p %></option><% }) %></select></label>
+      <label>Địa chỉ<input name="address" value="<%= customer.address %>"></label>
+      <label>Mật khẩu mới (bỏ trống nếu không đổi)<input name="password" type="password" minlength="6" autocomplete="new-password"></label>
+      <button class="btn btn-block">Lưu thông tin</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

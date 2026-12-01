@@ -1,0 +1,23 @@
+<%- include('_head') %>
+<% const spent = orders.filter(o => o.status !== 'cancelled').reduce((t, o) => t + o.total, 0); %>
+<div class="kpis">
+  <div class="kpi"><span>Số đơn</span><b><%= orders.length %></b></div>
+  <div class="kpi"><span>Tổng chi tiêu</span><b><%= money(spent) %></b></div>
+  <div class="kpi"><span>Khách từ</span><b><%= c.created_at.slice(0, 10) %></b></div>
+</div>
+<div class="form-2col">
+  <div class="card"><h3>Lịch sử mua hàng</h3><%- include('_orders-table', { items: orders }) %></div>
+  <form method="post" class="card sticky">
+    <h3>Thông tin khách</h3>
+    <label>Họ tên<input name="name" value="<%= c.name %>"></label>
+    <label>Số điện thoại<input value="<%= c.phone %>" disabled></label>
+    <label>Email<input name="email" value="<%= c.email %>"></label>
+    <label>Địa chỉ<input name="address" value="<%= c.address %>"></label>
+    <label>Tỉnh / Thành<select name="province"><option value="">—</option><% provinces.forEach(p => { %><option <%= c.province === p ? 'selected' : '' %>><%= p %></option><% }) %></select></label>
+    <label>Ghi chú nội bộ<textarea name="note" rows="3"><%= c.note %></textarea></label>
+    <button class="btn btn-block">💾 Lưu</button>
+    <div class="row-btns"><a href="tel:<%= c.phone %>" class="btn btn-sm btn-light">📞 Gọi</a><a href="https://zalo.me/<%= c.phone %>" target="_blank" class="btn btn-sm btn-light">Zalo</a></div>
+    <button class="btn btn-block btn-danger mt" formaction="/admin/customers/<%= c.id %>/delete" data-confirm="Xoá khách hàng này? Các đơn hàng vẫn được giữ lại.">Xoá khách hàng</button>
+  </form>
+</div>
+<%- include('_foot') %>

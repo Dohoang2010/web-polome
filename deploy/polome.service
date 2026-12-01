@@ -1,0 +1,17 @@
+[Unit]
+Description=Polome web
+After=network.target
+
+[Service]
+User=polome
+WorkingDirectory=/opt/polome
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/opt/polome/data /opt/polome/public/uploads
+
+[Install]
+WantedBy=multi-user.target

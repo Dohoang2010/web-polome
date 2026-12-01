@@ -1,0 +1,162 @@
+// Polome – JS cửa hàng: giỏ hàng (lưu trên máy khách), slider, tìm kiếm gợi ý, trang sản phẩm, giỏ, thanh toán
+(function () {
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const money = n => (Number(n) || 0).toLocaleString('vi-VN') + '₫';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const post = (url, data) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json());
+
+  // ===== Giỏ hàng: [{id, v (phân loại), q}] =====
+  const Cart = {
+    get: () => { try { return JSON.parse(localStorage.getItem('cart') || '[]'); } catch { return []; } },
+    set(items) { localStorage.setItem('cart', JSON.stringify(items)); Cart.badge(); },
+    add(id, v = 0, q = 1) {
+      const items = Cart.get(), f = items.find(x => x.id == id && x.v == v);
+      f ? (f.q += q) : items.push({ id: Number(id), v: Number(v), q });
+      Cart.set(items);
+    },
+    badge() { const n = Cart.get().reduce((t, x) => t + x.q, 0); $$('.cart-count').forEach(e => { e.textContent = n; e.style.display = n ? '' : 'none'; }); },
+    coupon: { get: () => localStorage.getItem('coupon') || '', set: c => localStorage.setItem('coupon', c || '') },
+  };
+  window.Cart = Cart;
+  Cart.badge();
+
+  let toastT;
+  function toast(msg) { const t = $('.toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2200); }
+
+  // Nút "Thêm vào giỏ" trên thẻ sản phẩm
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.add-cart'); if (!b) return;
+    e.preventDefault(); Cart.add(b.dataset.id, 0, 1);
+    if (b.dataset.go) location.href = '/gio-hang'; else toast('✓ Đã thêm vào giỏ hàng');
+  });
+
+  // ===== Slider banner =====
+  $$('[data-slider]').forEach(sl => {
+    const slides = $$('.slide', sl), dots = $$('.dots button', sl); if (slides.length < 2) return;
+    let i = 0, t;
+    const go = n => { slides[i].classList.remove('on'); dots[i] && dots[i].classList.remove('on'); i = (n + slides.length) % slides.length; slides[i].classList.add('on'); dots[i] && dots[i].classList.add('on'); };
+    const auto = () => { clearInterval(t); t = setInterval(() => go(i + 1), 5000); };
+    dots.forEach((d, n) => d.addEventListener('click', () => { go(n); auto(); }));
+    let x0 = null;
+    sl.addEventListener('touchstart', e => (x0 = e.touches[0].clientX), { passive: true });
+    sl.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); auto(); } x0 = null; });
+    auto();
+  });
+
+  // ===== Đếm ngược flash sale (đến hết ngày) =====
+  $$('[data-countdown]').forEach(el => {
+    const b = $$('b', el);
+    const tick = () => { const now = new Date(), end = new Date(now); end.setHours(23, 59, 59, 999); let s = Math.floor((end - now) / 1000); [3600, 60, 1].forEach((u, k) => { b[k].textContent = String(Math.floor(s / u)).padStart(2, '0'); s %= u; }); };
+    tick(); setInterval(tick, 1000);
+  });
+
+  // ===== Gợi ý tìm kiếm =====
+  const sf = $('.search');
+  if (sf) {
+    const inp = $('input', sf), box = $('.suggest', sf); let t;
+    inp.addEventListener('input', () => {
+      clearTimeout(t); const q = inp.value.trim();
+      if (q.length < 2) return (box.hidden = true);
+      t = setTimeout(() => fetch('/api/search?q=' + encodeURIComponent(q)).then(r => r.json()).then(list => {
+        box.innerHTML = list.length ? list.map(p => `<a href="/san-pham/${esc(p.slug)}"><img src="${esc(p.image)}" alt=""><span>${esc(p.name)}</span><b>${money(p.price)}</b></a>`).join('') : '<a>Không tìm thấy sản phẩm</a>';
+        box.hidden = false;
+      }), 250);
+    });
+    document.addEventListener('click', e => { if (!sf.contains(e.target)) box.hidden = true; });
+  }
+
+  // ===== Trang chi tiết sản phẩm =====
+  const gMain = $('#gMain');
+  $$('.g-thumbs button').forEach(b => b.addEventListener('click', () => { gMain.src = b.dataset.src; $$('.g-thumbs button').forEach(x => x.classList.toggle('on', x === b)); }));
+  let vi = 0;
+  $$('.variants button').forEach(b => b.addEventListener('click', () => {
+    vi = Number(b.dataset.i); $$('.variants button').forEach(x => x.classList.toggle('on', x === b));
+    const p = Number(b.dataset.price), o = Number(b.dataset.old);
+    $('#pPrice').textContent = money(p); $('#pOld').textContent = o > p ? money(o) : ''; const s = $('#sPrice'); if (s) s.textContent = money(p);
+  }));
+  const qtyIn = $('#pQty');
+  $$('.qty button[data-d]').forEach(b => b.addEventListener('click', () => { qtyIn.value = Math.max(1, Math.min(Number(qtyIn.max) || 99, (Number(qtyIn.value) || 1) + Number(b.dataset.d))); }));
+  const pAdd = $('#pAdd'), pBuy = $('#pBuy');
+  pAdd && pAdd.addEventListener('click', () => { Cart.add(pAdd.dataset.id, vi, Math.max(1, Number(qtyIn.value) || 1)); toast('✓ Đã thêm vào giỏ hàng'); });
+  pBuy && pBuy.addEventListener('click', () => { Cart.add(pBuy.dataset.id, vi, Math.max(1, Number(qtyIn.value) || 1)); location.href = '/thanh-toan'; });
+
+  // ===== Tính tiền giỏ (máy chủ tính, trình duyệt chỉ hiển thị) =====
+  function sumRows(q) {
+    const left = q.freeshipMin - (q.subtotal - q.discount);
+    return (q.shipping && left > 0 ? `<div class="ship-hint">🚚 Mua thêm <b>${money(left)}</b> để được miễn phí giao hàng</div>` : '') +
+      `<div><span>Tạm tính</span><span>${money(q.subtotal)}</span></div>` +
+      (q.discount ? `<div><span>Giảm giá (${esc(q.coupon)})</span><span>−${money(q.discount)}</span></div>` : '') +
+      `<div><span>Phí giao hàng</span><span>${q.shipping ? money(q.shipping) : 'Miễn phí'}</span></div>` +
+      `<div class="total"><span>Tổng cộng</span><span>${money(q.total)}</span></div>`;
+  }
+  async function refresh(render) {
+    const q = await post('/api/quote', { items: Cart.get(), coupon: Cart.coupon.get() });
+    // đồng bộ lại giỏ theo kết quả máy chủ (bỏ hàng hết, giảm số lượng vượt tồn)
+    Cart.set(q.lines.map(l => ({ id: l.id, v: l.v, q: l.qty })));
+    if (Cart.coupon.get() && !q.coupon) Cart.coupon.set('');
+    q.errors.forEach(e => toast(e));
+    $$('.cp-msg').forEach(m => (m.textContent = q.couponMsg || ''));
+    const ci = $('#cpInput'); if (ci && q.coupon) ci.value = q.coupon;
+    render(q);
+    return q;
+  }
+  function bindCoupon(render) {
+    const btn = $('#cpBtn'); if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const code = $('#cpInput').value.trim().toUpperCase(); Cart.coupon.set(code);
+      const q = await refresh(render);
+      if (code && !q.coupon) { $$('.cp-msg').forEach(m => (m.textContent = q.couponMsg)); }
+    });
+  }
+
+  // Trang giỏ hàng
+  const cartApp = $('#cartApp');
+  if (cartApp) {
+    const render = q => {
+      const lines = $('.cart-lines', cartApp), sum = $('.summary', cartApp);
+      if (!q.lines.length) { lines.innerHTML = '<div class="empty">🛒 Giỏ hàng đang trống.<br><br><a class="btn" href="/san-pham">Mua sắm ngay</a></div>'; sum.hidden = true; return; }
+      sum.hidden = false;
+      lines.innerHTML = q.lines.map((l, i) => `<div class="cline"><a href="/san-pham/${esc(l.slug)}"><img src="${esc(l.image)}" alt=""></a>
+        <div><a class="cline-name" href="/san-pham/${esc(l.slug)}">${esc(l.name)}</a>${l.variant ? `<div class="cline-var">${esc(l.variant)}</div>` : ''}<div class="cline-price">${money(l.price)}</div></div>
+        <div class="cline-r"><div class="qty"><button data-i="${i}" data-d="-1">−</button><input value="${l.qty}" data-i="${i}" type="number" min="1" max="${l.stock}" aria-label="Số lượng"><button data-i="${i}" data-d="1">+</button></div>
+        <b>${money(l.price * l.qty)}</b><button class="cline-del" data-del="${i}">Xoá</button></div></div>`).join('');
+      $('.sum-rows', cartApp).innerHTML = sumRows(q);
+    };
+    const change = (i, q) => { const items = Cart.get(); if (!items[i]) return; if (q <= 0) items.splice(i, 1); else items[i].q = q; Cart.set(items); refresh(render); };
+    cartApp.addEventListener('click', e => {
+      const d = e.target.closest('[data-d]'), del = e.target.closest('[data-del]');
+      if (d) change(Number(d.dataset.i), Cart.get()[d.dataset.i].q + Number(d.dataset.d));
+      if (del) change(Number(del.dataset.del), 0);
+    });
+    cartApp.addEventListener('change', e => { if (e.target.matches('.qty input')) change(Number(e.target.dataset.i), Number(e.target.value) || 1); });
+    bindCoupon(render); refresh(render);
+  }
+
+  // Trang thanh toán
+  const co = $('#checkout');
+  if (co) {
+    const render = q => {
+      if (!q.lines.length) { location.href = '/gio-hang'; return; }
+      $('.mini-lines', co).innerHTML = q.lines.map(l => `<div class="mini-line"><img src="${esc(l.image)}" alt=""><div>${esc(l.name)}${l.variant ? `<br><span class="muted">${esc(l.variant)}</span>` : ''}<br><span class="muted">× ${l.qty}</span></div><b>${money(l.price * l.qty)}</b></div>`).join('');
+      $('.sum-rows', co).innerHTML = sumRows(q);
+    };
+    // Nhớ thông tin giao hàng cho lần sau
+    const saved = JSON.parse(localStorage.getItem('ship') || '{}');
+    ['name', 'phone', 'email', 'province', 'address'].forEach(k => { if (saved[k] && !co[k].value) co[k].value = saved[k]; });
+    bindCoupon(render); refresh(render);
+    co.addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = $('.form-err', co), btn = $('#placeBtn'), f = Object.fromEntries(new FormData(co));
+      const bad = !f.name.trim() ? 'Vui lòng nhập họ tên' : !/^0\d{9}$/.test(f.phone.replace(/\D/g, '')) ? 'Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)' : !f.province ? 'Vui lòng chọn tỉnh / thành phố' : !f.address.trim() ? 'Vui lòng nhập địa chỉ' : '';
+      if (bad) { err.textContent = bad; err.hidden = false; return; }
+      err.hidden = true; btn.disabled = true; btn.textContent = 'Đang đặt hàng…';
+      try {
+        const r = await post('/api/orders', { ...f, items: Cart.get(), coupon: Cart.coupon.get() });
+        if (!r.ok) throw new Error(r.error || 'Đặt hàng chưa thành công');
+        localStorage.setItem('ship', JSON.stringify({ name: f.name, phone: f.phone, email: f.email, province: f.province, address: f.address }));
+        Cart.set([]); Cart.coupon.set('');
+        location.href = r.url + '&moi=1';
+      } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Đặt hàng'; }
+    });
+  }
+})();
