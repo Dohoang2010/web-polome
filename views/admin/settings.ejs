@@ -31,9 +31,8 @@
     </div>
     <div class="card">
       <h3>Giao hàng</h3>
-      <div class="row2"><label>Phí giao hàng (₫)<input name="ship_fee" type="number" value="<%= site.ship_fee %>"></label><label>Miễn phí ship cho đơn từ (₫)<input name="freeship_min" type="number" value="<%= site.freeship_min %>"></label></div>
-      <p class="hint">Đặt “Miễn phí ship cho đơn từ” = 0 để luôn freeship.</p>
-    </div>
+      <p>Phí giao hàng hiện tại: <b><%= money(site.ship_fee) %></b> · miễn phí cho đơn từ <b><%= money(site.freeship_min) %></b>.</p>
+      <p><a class="btn btn-light" href="/admin/loc-ship">🚚 Sửa phí ship, giao hoả tốc, bảng giá theo tỉnh →</a></p>    </div>
     <div class="card">
       <h3>Trang chủ & SEO</h3>
       <div class="row2"><label>Tiêu đề khối sản phẩm chủ lực<input name="food_title" value="<%= site.food_title %>"></label><label>Tiêu đề khối giá sốc<input name="flash_title" value="<%= site.flash_title %>"></label></div>

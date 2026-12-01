@@ -271,3 +271,16 @@ test('Gói 14: Mua kèm tiết kiệm + Sản phẩm tương tự', async () => 
   assert.strictEqual((await req('GET', '/admin/mua-kem')).location, '/admin/login');
   assert.strictEqual((await req('GET', '/admin/mua-kem', { who: 'adm' })).status, 200);
 });
+
+test('Gói 04: lọc theo tuổi, phí ship theo gói, kiểm phường/xã', async () => {
+  assert.match((await req('GET', '/')).text, /href="\/san-pham\?age=/);
+  const l = (await req('GET', '/san-pham?age=1-3y')).text;
+  assert.match(l, /Độ tuổi/); assert.match(l, /noindex/);
+  const p = get("SELECT * FROM products WHERE slug = 'muoi-xuyen-tieu-chef-hai-100g'");
+  const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], province: 'Cà Mau' } })).text);
+  assert.strictEqual(q.shipping, 30000, 'giữ đồng giá như cũ');
+  const bad = await req('POST', '/api/orders', { json: { name: 'A', phone: '0911222333', province: 'Hà Nội', ward: 'Xã Không Có', address: '1 Phố A', items: [{ id: p.id, q: 1 }] } });
+  assert.strictEqual(bad.status, 400); assert.match(bad.text, /không thuộc Hà Nội/);
+  assert.strictEqual((await req('GET', '/admin/loc-ship')).location, '/admin/login');
+  assert.strictEqual((await req('GET', '/thanh-toan')).text.includes('dia-chi-checkout.js'), true);
+});

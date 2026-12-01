@@ -77,14 +77,25 @@ function quote(items = [], couponCode = '') {
     let qty = Math.max(1, Math.min(99, parseInt(it.q, 10) || 1));
     if (p.stock <= 0) { errors.push(`"${p.name}" đã hết hàng`); continue; }
     if (qty > p.stock) { qty = p.stock; errors.push(`"${p.name}" chỉ còn ${p.stock} sản phẩm`); }
-    lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: p.image, variant: v ? v.label : '', price: v ? v.price : p.price, qty, stock: p.stock });
+    lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: p.image, variant: v ? v.label : '', price: v ? v.price : p.price, basePrice: p.variants.length ? p.variants[0].price : p.price, qty, stock: p.stock });
   }
   const subtotal = lines.reduce((t, l) => t + l.price * l.qty, 0);
   const c = couponCode ? checkCoupon(couponCode, subtotal) : { ok: false };
   const discount = c.ok ? c.discount : 0;
   const freeship = c.ok && c.freeship || subtotal - discount >= Number(s.freeship_min || 0);
   const shipping = !lines.length || freeship ? 0 : Number(s.ship_fee || 0);
-  return { lines, subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping), coupon: c.ok ? c.code : '', couponMsg: couponCode && !c.ok ? c.msg : (c.ok ? 'Đã áp dụng mã ' + c.code : ''), errors, freeshipMin: Number(s.freeship_min || 0) };
+  return { lines, subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping), coupon: c.ok ? c.code : '', couponMsg: couponCode && !c.ok ? c.msg : (c.ok ? 'Đã áp dụng mã ' + c.code : ''), errors, freeshipMin: Number(s.freeship_min || 0), freeshipCoupon: !!(c.ok && c.freeship) };
+}
+
+// Báo giá đầy đủ: phí ship theo tỉnh / cách giao do gói 04 tính (luôn tính lại ở máy chủ)
+async function quoteFull(body = {}) {
+  const q = quote(body.items, body.coupon);
+  const ship = await require('./loc-ship').quote({ province: body.province, method: body.shipMethod, subtotal: q.subtotal - q.discount, freeshipCoupon: q.freeshipCoupon,
+    lines: q.lines.map(l => ({ slug: l.slug, qty: l.qty, price: l.price, basePrice: l.basePrice })) });
+  q.ship = ship; q.shipping = ship.fee || 0; q.shippingText = ship.text;
+  q.freeshipMin = ship.method === 'express' ? 0 : ship.freeshipFrom;
+  q.total = Math.max(0, q.subtotal - q.discount + q.shipping);
+  return q;
 }
 
 function newCode() {
@@ -96,14 +107,18 @@ function newCode() {
 }
 
 // Đặt hàng COD
-function createOrder(body, customerId) {
+async function createOrder(body, customerId) {
   const name = String(body.name || '').trim().slice(0, 100), phone = cleanPhone(body.phone);
-  const address = String(body.address || '').trim().slice(0, 300), province = String(body.province || '').trim().slice(0, 100);
   if (!name) throw new Error('Vui lòng nhập họ tên');
   if (!phoneOk(phone)) throw new Error('Số điện thoại chưa đúng (10 số, bắt đầu bằng 0)');
-  if (!address || !province) throw new Error('Vui lòng nhập đầy đủ địa chỉ nhận hàng');
-  const q = quote(body.items, body.coupon);
+  // Gói 04: kiểm tỉnh / phường-xã / số nhà (có ô xã thì bắt buộc chọn xã)
+  const addr = require('./loc-ship').checkAddress(body, { requireWard: 'ward' in body });
+  if (!addr.ok) throw new Error(addr.msg);
+  const province = addr.tinh, address = [addr.chiTiet, addr.xa].filter(Boolean).join(', ').slice(0, 300);
+  const q = await quoteFull(body);
   if (!q.lines.length) throw new Error(q.errors[0] || 'Giỏ hàng trống');
+  if (q.ship.fee === null) throw new Error('Vui lòng chọn tỉnh / thành phố để tính phí giao hàng');
+  const note = (q.ship.method === 'express' ? '🚀 Giao hoả tốc. ' : '') + String(body.note || '');
 
   return tx(() => {
     // Khách hàng: tìm theo SĐT, chưa có thì tạo
@@ -114,7 +129,7 @@ function createOrder(body, customerId) {
     const code = newCode();
     const orderId = insert('orders', {
       code, customer_id: cus.id, name, phone, email: String(body.email || '').slice(0, 100), address, province,
-      note: String(body.note || '').slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: 'cod',
+      note: note.slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: 'cod',
     });
     for (const l of q.lines) {
       insert('order_items', { order_id: orderId, product_id: l.id, name: l.name, variant: l.variant, image: l.image, price: l.price, qty: l.qty });
@@ -141,4 +156,4 @@ function setOrderStatus(id, status, note, by) {
   if (o.status !== status) require('./aff').statusChanged(o.code, status);
 }
 
-module.exports = { STATUS, prep, listProducts, productBySlug, categories, checkCoupon, quote, createOrder, setOrderStatus };
+module.exports = { STATUS, prep, listProducts, productBySlug, categories, checkCoupon, quote, quoteFull, createOrder, setOrderStatus };

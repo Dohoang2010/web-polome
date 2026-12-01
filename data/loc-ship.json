@@ -1,0 +1,29 @@
+{
+ "config": {
+  "freeshipFrom": 500000,
+  "homeFixedFee": 30000,
+  "minFee": 30000,
+  "rates": {
+   "noiTinh": {
+    "base": 0,
+    "per500": 0,
+    "per500Heavy": 0
+   },
+   "noiVung": {
+    "base": 0,
+    "per500": 0,
+    "per500Heavy": 0
+   },
+   "lienVung": {
+    "base": 0,
+    "per500": 0,
+    "per500Heavy": 0
+   }
+  },
+  "express": {
+   "enabled": false
+  }
+ },
+ "meta": {},
+ "log": []
+}

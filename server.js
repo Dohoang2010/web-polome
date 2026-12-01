@@ -29,8 +29,10 @@ app.use((req, res, next) => {
 });
 
 // Biến dùng chung cho mọi trang
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
   res.locals.site = settings();
+  const ship = await require('./src/loc-ship').config(); // phí ship & freeship do gói 04 quản lý
+  res.locals.site.ship_fee = ship.homeFixedFee; res.locals.site.freeship_min = ship.freeshipFrom;
   res.locals.money = money;
   res.locals.imgV = imgV;
   res.locals.path = req.path;
@@ -52,6 +54,8 @@ app.use(aff.router({
     adminName: req => (adminUser(req) || {}).username,
   },
 }));
+const loc = require('./src/loc-ship');
+app.use(loc.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
 const mk = require('./src/mua-kem');
 app.use(mk.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));

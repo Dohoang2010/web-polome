@@ -19,11 +19,12 @@ r.use((req, res, next) => {
 });
 
 // Trang chủ
-r.get('/', (req, res) => {
+r.get('/', async (req, res) => {
   const cats = res.locals.cats;
+  const ageHtml = await require('./loc-ship').homeAgeChooser(); // gói 04: Chọn sản phẩm theo tuổi bé
   const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
   res.render('home', {
-    hero,
+    hero, ageHtml, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
@@ -33,12 +34,15 @@ r.get('/', (req, res) => {
 });
 
 // Danh sách / tìm kiếm / danh mục
-function list(req, res, cat) {
+async function list(req, res, cat) {
   const q = String(req.query.q || '').slice(0, 100);
   const opt = { q, cat: cat ? cat.slug : '', min: int(req.query.min), max: int(req.query.max), sort: req.query.sort || 'pop', page: Math.max(1, int(req.query.page, 1)), per: 20, sale: req.query.sale === '1' };
-  const data = shop.listProducts(opt);
-  const title = cat ? cat.name : q ? `Tìm kiếm: ${q}` : opt.sale ? 'Đang giảm giá' : 'Tất cả sản phẩm';
-  res.render('list', { title, cat, opt, data, desc: cat ? cat.description : '' });
+  // Gói 04: lọc thêm theo độ tuổi / nhu cầu / thương hiệu rồi mới chia trang
+  const f = await require('./loc-ship').listing({ products: shop.listProducts({ ...opt, page: 1, per: 10000 }).items, query: req.query, path: req.path });
+  const pages = Math.max(1, Math.ceil(f.list.length / opt.per));
+  const data = { items: f.list.slice((opt.page - 1) * opt.per, opt.page * opt.per), total: f.list.length, page: opt.page, pages };
+  const title = f.title || (cat ? cat.name : q ? `Tìm kiếm: ${q}` : opt.sale ? 'Đang giảm giá' : 'Tất cả sản phẩm');
+  res.render('list', { title, cat, opt, data, f, desc: cat ? cat.description : '', noindex: f.active, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'] });
 }
 r.get('/san-pham', (req, res) => list(req, res, null));
 r.get('/danh-muc/:slug', (req, res, next) => {
@@ -56,14 +60,14 @@ r.get('/san-pham/:slug', async (req, res, next) => {
   res.render('product', { p, related, mk, extraCss: ['/mua-kem/assets/mua-kem.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
 });
 
-r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true }));
-r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, provinces: PROVINCES }));
+r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
+r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
 
 // API giỏ hàng & đặt hàng
-r.post('/api/quote', (req, res) => res.json(shop.quote(req.body.items, req.body.coupon)));
-r.post('/api/orders', (req, res) => {
+r.post('/api/quote', async (req, res) => res.json(await shop.quoteFull(req.body)));
+r.post('/api/orders', async (req, res) => {
   try {
-    const o = shop.createOrder(req.body, req.customer && req.customer.id);
+    const o = await shop.createOrder(req.body, req.customer && req.customer.id);
     const cat = id => (get('SELECT c.slug FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ?', id) || {}).slug || '';
     require('./aff').orderCreated(req, { code: o.code, phone: o.phone, userId: req.customer && req.customer.id, orderTotal: o.q.total,
       goodsTotal: o.q.subtotal - o.q.discount, items: o.q.lines.map(l => ({ productId: l.id, qty: l.qty, price: l.price, name: l.name, category: cat(l.id) })) });

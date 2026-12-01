@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
-<% const qs = o => { const p = new URLSearchParams(); const m = { q: opt.q, min: opt.min || '', max: opt.max || '', sort: opt.sort !== 'pop' ? opt.sort : '', sale: opt.sale ? '1' : '', ...o }; for (const k in m) if (m[k]) p.set(k, m[k]); const s = p.toString(); return s ? '?' + s : ''; }; %>
+<% const qs = o => { const p = new URLSearchParams(); const m = { q: opt.q, min: opt.min || '', max: opt.max || '', sort: opt.sort !== 'pop' ? opt.sort : '', sale: opt.sale ? '1' : '', age: f.state.age.join(','), need: f.state.need.join(','), brand: f.state.brand.join(','), ...o }; for (const k in m) if (m[k]) p.set(k, m[k]); const s = p.toString(); return s ? '?' + s : ''; }; %>
 <div class="wrap">
   <nav class="crumbs"><a href="/">Trang chủ</a> / <% if (cat) { %><a href="/san-pham">Sản phẩm</a> / <% } %><span><%= title %></span></nav>
   <div class="list-hd">
@@ -20,6 +20,7 @@
         <input name="min" type="number" placeholder="Từ" value="<%= opt.min || '' %>"><input name="max" type="number" placeholder="Đến" value="<%= opt.max || '' %>"><button class="btn btn-sm">Lọc</button>
       </form>
       <a href="<%= qs({ sale: opt.sale ? '' : '1', page: '' }) %>" class="<%= opt.sale ? 'on' : '' %>">🔥 Chỉ hàng giảm giá</a>
+      <%- f.html.groups %>
     </aside>
     <div>
       <div class="sortbar">
@@ -28,6 +29,7 @@
           <a href="<%= qs({ sort: k === 'pop' ? '' : k, page: '' }) %>" class="<%= opt.sort === k ? 'on' : '' %>"><%= l %></a>
         <% }) %>
       </div>
+      <%- f.html.chips %><%- f.html.callout %>
       <% if (!data.items.length) { %><div class="empty">Không tìm thấy sản phẩm phù hợp. <a href="/san-pham">Xem tất cả sản phẩm</a></div><% } %>
       <div class="grid g4"><% data.items.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div>
       <% if (data.pages > 1) { %><div class="pager"><% for (let i = 1; i <= data.pages; i++) { %><a href="<%= qs({ page: i > 1 ? i : '' }) %>" class="<%= i === data.page ? 'on' : '' %>"><%= i %></a><% } %></div><% } %>

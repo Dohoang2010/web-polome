@@ -38,6 +38,8 @@
   <% }) %>
 </section>
 
+<%- ageHtml %>
+
 <% if (hero) { %>
 <section class="wrap spotlight">
   <a href="/san-pham/<%= hero.slug %>" class="spot-img"><img src="<%= hero.image %>" alt="<%= hero.name %>" loading="lazy"><% if (hero.off) { %><span class="tag-off big">-<%= hero.off %>%</span><% } %></a>

@@ -88,11 +88,12 @@
     return (q.shipping && left > 0 ? `<div class="ship-hint">🚚 Mua thêm <b>${money(left)}</b> để được miễn phí giao hàng</div>` : '') +
       `<div><span>Tạm tính</span><span>${money(q.subtotal)}</span></div>` +
       (q.discount ? `<div><span>Giảm giá (${esc(q.coupon)})</span><span>−${money(q.discount)}</span></div>` : '') +
-      `<div><span>Phí giao hàng</span><span>${q.shipping ? money(q.shipping) : 'Miễn phí'}</span></div>` +
+      `<div><span>Phí giao hàng</span><span>${q.shippingText || (q.shipping ? money(q.shipping) : 'Miễn phí')}</span></div>` +
       `<div class="total"><span>Tổng cộng</span><span>${money(q.total)}</span></div>`;
   }
   async function refresh(render) {
-    const q = await post('/api/quote', { items: Cart.get(), coupon: Cart.coupon.get() });
+    const q = await post('/api/quote', { items: Cart.get(), coupon: Cart.coupon.get(), ...(window.PolomeShip ? PolomeShip.quoteFields() : {}) });
+    window.PolomeShip && PolomeShip.setQuote(q.ship); // gói 04: cập nhật phí ở mục Vận chuyển
     // đồng bộ lại giỏ theo kết quả máy chủ (bỏ hàng hết, giảm số lượng vượt tồn)
     Cart.set(q.lines.map(l => ({ id: l.id, v: l.v, q: l.qty })));
     if (Cart.coupon.get() && !q.coupon) Cart.coupon.set('');
@@ -146,6 +147,7 @@
     const saved = JSON.parse(localStorage.getItem('ship') || '{}');
     ['name', 'phone', 'email', 'province', 'address'].forEach(k => { if (saved[k] && !co[k].value) co[k].value = saved[k]; });
     bindCoupon(render); refresh(render);
+    document.addEventListener('polome-ship:change', () => refresh(render)); // gói 04: đổi tỉnh / xã / cách giao → tính lại
     co.addEventListener('submit', async e => {
       e.preventDefault();
       const err = $('.form-err', co), btn = $('#placeBtn'), f = Object.fromEntries(new FormData(co));

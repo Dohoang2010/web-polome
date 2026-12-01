@@ -259,7 +259,6 @@ r.get('/settings', need('settings'), (req, res) => res.render('admin/settings', 
 r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), (req, res) => {
   const b = req.body, s = {};
   for (const k of SETTING_KEYS) if (b[k] !== undefined) s[k] = String(b[k]).trim();
-  s.ship_fee = int(b.ship_fee); s.freeship_min = int(b.freeship_min);
   if (req.files.logo_file) s.logo = saveMedia(req.files.logo_file)[0]; else if (b.remove_logo) s.logo = '';
   if (req.files.favicon_file) s.favicon = saveMedia(req.files.favicon_file)[0];
   saveSettings(s);
