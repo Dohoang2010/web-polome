@@ -42,6 +42,11 @@ Xoá danh mục không xoá sản phẩm – sản phẩm chuyển thành "chưa
 - **Quà tặng** (theo tiền / theo thùng, khách chọn vị), **Trang sự kiện** `/su-kien/...`, **Hạng khách** (đang TẮT), **Tính thử** để thử giỏ trước khi chạy.
 - Đơn có quà: xem dòng 🎁 trong trang đơn hàng để đóng gói kèm.
 
+## 5c. Meta Pixel & Kết nối CRM (chỉ Quản trị viên)
+- **📈 Meta Pixel**: bấm vào ô "+ Thêm pixel", dán cả đoạn mã Meta đưa (hoặc chỉ dãy số Pixel ID) → **Lưu & gắn lên web**. Gắn được nhiều pixel; bấm nút trạng thái để tạm tắt, "Gỡ" để bỏ.
+  Web tự gửi PageView, ViewContent, AddToCart, InitiateCheckout, Purchase (kèm số tiền đơn).
+- **🔌 Kết nối CRM**: bấm "Mở cổng, tạo khoá API" rồi gửi khoá + tài liệu `docs/CRM-API.md` cho bên CRM. Nhập địa chỉ webhook nếu CRM muốn được báo ngay khi có đơn. Nên mở sau khi có HTTPS.
+
 ## 5b. Mua kèm, phí ship, đánh giá, gọi lại
 - **🧺 Mua kèm & tương tự**: web tự gợi ý bộ "Mua kèm tiết kiệm" theo độ tuổi; tự đặt bộ riêng / ghim sản phẩm tương tự cho từng sản phẩm.
 - **🚚 Phí ship & nhãn lọc**: phí ship (đang đồng giá 30.000₫, freeship từ 500K), bảng giá theo vùng, giao hoả tốc (đang tắt), nhãn độ tuổi / nhu cầu / thương hiệu của từng sản phẩm (dùng cho bộ lọc).

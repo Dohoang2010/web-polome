@@ -249,6 +249,21 @@ r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FRO
 // ===== Cài đặt cửa hàng =====
 const SETTING_KEYS = ['distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'flash_end', 'food_title'];
 r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', { title: 'Đối tác (affiliate)' }));
+// Meta Pixel: dán mã hoặc ID → chỉ lưu dãy số Pixel ID
+const pixels = () => settings().pixels || [];
+r.get('/pixel', need('settings'), (req, res) => res.render('admin/pixel', { title: 'Meta Pixel', pixels: pixels() }));
+r.post('/pixel/add', need('settings'), (req, res) => {
+  const t = String(req.body.code || ''), m = t.match(/fbq\(\s*['"]init['"]\s*,\s*['"](\d{6,20})['"]/) || t.match(/[?&]id=(\d{6,20})/) || t.match(/\b(\d{10,20})\b/);
+  if (!m) return flash(res, '/admin/pixel', 'Không thấy Pixel ID (dãy 10–20 chữ số) trong nội dung đã dán');
+  const list = pixels();
+  if (list.some(x => x.id === m[1])) return flash(res, '/admin/pixel', 'Pixel ' + m[1] + ' đã có rồi');
+  list.push({ id: m[1], name: String(req.body.name || '').trim().slice(0, 60), on: true, addedAt: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) });
+  saveSettings({ pixels: list });
+  flash(res, '/admin/pixel', 'Đã gắn pixel ' + m[1] + ' lên web');
+});
+r.post('/pixel/:i/toggle', need('settings'), (req, res) => { const l = pixels(), x = l[int(req.params.i)]; if (x) { x.on = !x.on; saveSettings({ pixels: l }); } flash(res, '/admin/pixel', 'Đã cập nhật'); });
+r.post('/pixel/:i/delete', need('settings'), (req, res) => { const l = pixels(); l.splice(int(req.params.i), 1); saveSettings({ pixels: l }); flash(res, '/admin/pixel', 'Đã gỡ pixel'); });
+
 // Kết nối CRM
 const crm = require('./crm');
 r.get('/crm', need('settings'), (req, res) => res.render('admin/crm', { title: 'Kết nối CRM', c: crm.admin.info(), newKey: '' }));

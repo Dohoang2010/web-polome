@@ -61,11 +61,11 @@ r.get('/san-pham/:slug', async (req, res, next) => {
   const reviews = await cskh.renderReviewBlock({ id: p.id, name: p.name, url, image: p.image }, { withJsonLd: false });
   const rating = await cskh.aggregateRating({ id: p.id, name: p.name, url, image: p.image });
   const related = all('SELECT * FROM products WHERE category_id = ? AND id != ? AND active = 1 ORDER BY priority DESC, sold DESC LIMIT 5', p.category_id, p.id).map(shop.prep);
-  res.render('product', { p, related, mk, reviews, rating, extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
+  res.render('product', { p, related, mk, reviews, rating, px: [['ViewContent', { content_ids: [String(p.id)], content_type: 'product', content_name: p.name, value: p.minPrice, currency: 'VND' }]], extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
 });
 
 r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
-r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
+r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
 
 // API giỏ hàng & đặt hàng
 r.post('/api/quote', async (req, res) => { try { res.json(await shop.quoteFull(req.body, req.customer)); } catch (e) { res.status(400).json({ error: e.message }); } });
@@ -96,7 +96,9 @@ function orderView(o) {
 }
 r.get('/don-hang/:code', (req, res, next) => {
   const o = findOrder(req.params.code, req.query.sdt, req.customer); if (!o) return next();
-  res.render('order', { title: 'Đơn hàng ' + o.code, noindex: true, ...orderView(o), justPlaced: req.query.moi === '1' });
+  const v = orderView(o), justPlaced = req.query.moi === '1';
+  const px = justPlaced ? [['Purchase', { value: o.total, currency: 'VND', content_type: 'product', content_ids: v.items.map(i => String(i.product_id)), num_items: v.items.reduce((s, i) => s + i.qty, 0) }, o.code]] : [];
+  res.render('order', { title: 'Đơn hàng ' + o.code, noindex: true, ...v, justPlaced, px });
 });
 r.get('/tra-cuu-don', (req, res) => {
   let o = null, err = '';

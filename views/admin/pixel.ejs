@@ -1,0 +1,31 @@
+<%- include('_head') %>
+<div class="form-2col">
+  <div>
+    <div class="card">
+      <h3>Meta Pixel đang gắn trên web</h3>
+      <% if (!pixels.length) { %><p class="muted">Chưa có pixel nào. Bấm <b>+ Thêm pixel</b> bên phải.</p><% } else { %>
+      <table class="tbl"><thead><tr><th>Tên</th><th>Pixel ID</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <% pixels.forEach((x, i) => { %><tr>
+          <td><b><%= x.name || 'Pixel ' + (i + 1) %></b><br><small class="muted">Thêm lúc <%= x.addedAt %></small></td>
+          <td><code><%= x.id %></code></td>
+          <td><form method="post" action="/admin/pixel/<%= i %>/toggle"><button class="btn btn-sm <%= x.on ? '' : 'btn-light' %>"><%= x.on ? '🟢 Đang chạy' : '⚪ Đang tắt' %></button></form></td>
+          <td><form method="post" action="/admin/pixel/<%= i %>/delete"><button class="btn btn-sm btn-light" data-confirm="Gỡ pixel <%= x.id %> khỏi web?">Gỡ</button></form></td>
+        </tr><% }) %>
+      </tbody></table>
+      <% } %>
+      <p class="hint">Web tự gửi các sự kiện: <b>PageView</b> (mọi trang), <b>ViewContent</b> (xem sản phẩm), <b>AddToCart</b> (thêm giỏ), <b>InitiateCheckout</b> (vào thanh toán), <b>Purchase</b> (đặt hàng thành công, kèm số tiền). Kiểm tra bằng tiện ích <i>Meta Pixel Helper</i> hoặc mục "Kiểm tra sự kiện" trong Trình quản lý sự kiện của Meta.</p>
+    </div>
+  </div>
+  <div>
+    <div class="card sticky">
+      <h3>+ Thêm pixel</h3>
+      <form method="post" action="/admin/pixel/add">
+        <label>Dán mã Pixel hoặc Pixel ID *<textarea name="code" rows="6" required placeholder="Dán cả đoạn mã Meta đưa (&lt;script&gt;…fbq('init', '1234567890')…) hoặc chỉ dãy số Pixel ID"></textarea></label>
+        <label>Tên gợi nhớ (không bắt buộc)<input name="name" placeholder="VD: Pixel quảng cáo miến"></label>
+        <button class="btn btn-block">💾 Lưu & gắn lên web</button>
+      </form>
+      <p class="hint">Web chỉ lấy dãy số Pixel ID trong đoạn dán vào rồi tự gắn mã chuẩn của Meta, nên dán thừa chữ cũng không sao.</p>
+    </div>
+  </div>
+</div>
+<%- include('_foot') %>

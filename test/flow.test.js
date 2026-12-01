@@ -344,3 +344,18 @@ test('Cổng CRM: đóng khi chưa có khoá, lấy đơn bằng khoá, CRM đ�
   const g = got[0];
   assert.strictEqual(g.sig, 'sha256=' + crypto.createHmac('sha256', secret).update(g.b).digest('hex'));
 });
+
+test('Meta Pixel: dán mã → lưu → gắn lên web kèm sự kiện; chặn mã độc', async () => {
+  assert.doesNotMatch((await req('GET', '/')).text, /fbevents/);
+  assert.strictEqual((await req('GET', '/admin/pixel')).location, '/admin/login');
+  const code = `<!-- Meta Pixel Code --><script>!function(f,b,e,v,n,t,s){}(window);fbq('init', '1234567890123');fbq('track', 'PageView');alert(1)</script>`;
+  await req('POST', '/admin/pixel/add', { body: { code, name: 'Thử' }, who: 'adm' });
+  assert.match((await req('GET', '/admin/pixel', { who: 'adm' })).text, /1234567890123/);
+  const home = (await req('GET', '/')).text;
+  assert.match(home, /fbq\('init', '1234567890123'\)/); assert.doesNotMatch(home, /alert\(1\)/);
+  assert.match((await req('GET', '/san-pham/vitamin-d3k2-pure-vitality-30ml')).text, /ViewContent/);
+  assert.match((await req('POST', '/admin/pixel/add', { body: { code: 'không có số' }, who: 'adm' })).location, /Kh%C3%B4ng%20th%E1%BA%A5y/);
+  await req('POST', '/admin/pixel/0/toggle', { body: {}, who: 'adm' });
+  assert.doesNotMatch((await req('GET', '/')).text, /fbevents/, 'tắt thì gỡ khỏi web');
+  await req('POST', '/admin/pixel/0/delete', { body: {}, who: 'adm' });
+});

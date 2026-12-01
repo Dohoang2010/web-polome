@@ -13,6 +13,7 @@
       const items = Cart.get(), f = items.find(x => x.id == id && x.v == v);
       f ? (f.q += q) : items.push({ id: Number(id), v: Number(v), q });
       Cart.set(items);
+      window.fbq && fbq('track', 'AddToCart', { content_ids: [String(id)], content_type: 'product', currency: 'VND' }); // Meta Pixel
     },
     badge() { const n = Cart.get().reduce((t, x) => t + x.q, 0); $$('.cart-count').forEach(e => { e.textContent = n; e.style.display = n ? '' : 'none'; }); },
     coupon: { get: () => localStorage.getItem('coupon') || '', set: c => localStorage.setItem('coupon', c || '') },
