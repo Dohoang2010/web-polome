@@ -1,6 +1,8 @@
 # Hướng dẫn sử dụng trang quản trị Polome
 
 Vào **`<địa chỉ web>/admin`** và đăng nhập. Trên điện thoại bấm nút ☰ để mở menu.
+Menu trái chia nhóm **Bán hàng · Website · Khách hàng · Hệ thống · Cấu hình**. Thanh trên: ô tìm đơn hàng, chuông đơn chờ xác nhận, menu tài khoản (xem web, đổi mật khẩu, đăng xuất).
+Đơn hàng: đổi trạng thái ngay ở cột cuối danh sách, nút 🖨 In, ⬇ Xuất Excel. Sản phẩm: Ẩn / Sửa / ⧉ Nhân bản (bản sao đang ẩn), ⬇ Xuất Excel.
 Mọi thay đổi **lên web ngay** sau khi bấm Lưu.
 
 ## 1. Tổng quan

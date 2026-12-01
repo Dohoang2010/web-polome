@@ -1,19 +1,39 @@
-<%- include('_head') %>
-<% const cnt = k => (counts.find(x => x.status === k) || { n: 0 }).n; %>
-<div class="tabs">
-  <a href="/admin/orders" class="<%= !st ? 'on' : '' %>">Tất cả <i><%= counts.reduce((t, c) => t + c.n, 0) %></i></a>
-  <% Object.keys(STATUS).forEach(k => { %><a href="?st=<%= k %>" class="<%= st === k ? 'on' : '' %>"><%= STATUS[k] %> <i><%= cnt(k) %></i></a><% }) %>
+<% const qs = o => '?' + new URLSearchParams({ st, q, days, page: 1, ...o }).toString(); %>
+<%- include('_head', { actions: '<a class="btn btn-light" href="/admin/crm">🔌 Kết nối CRM</a><a class="btn btn-light" href="/admin/orders/export' + qs({}) + '">⬇ Xuất Excel</a>' }) %>
+<div class="kpis">
+  <div class="kpi"><span>Đơn trong kỳ</span><b><%= stats.n %></b><small><%= days ? days + ' ngày gần nhất' : 'toàn thời gian' %></small></div>
+  <div class="kpi"><span>Doanh thu (trừ huỷ)</span><b><%= money(stats.revenue) %></b><small>&nbsp;</small></div>
+  <a class="kpi" href="<%= qs({ st: 'pending' }) %>"><span>Chờ xác nhận</span><b style="color:#9A6700"><%= stats.pending %></b><small>cần xử lý sớm</small></a>
+  <a class="kpi" href="<%= qs({ st: 'shipping' }) %>"><span>Đang giao</span><b><%= stats.shipping %></b><small>&nbsp;</small></a>
+  <a class="kpi" href="<%= qs({ st: 'done' }) %>"><span>Đã giao</span><b style="color:var(--green)"><%= stats.done %></b><small>&nbsp;</small></a>
+  <a class="kpi" href="<%= qs({ st: 'cancelled' }) %>"><span>Huỷ</span><b style="color:var(--red)"><%= stats.cancelled %></b><small>&nbsp;</small></a>
 </div>
-<form class="toolbar card">
-  <input type="hidden" name="st" value="<%= st %>">
-  <input name="q" value="<%= q %>" placeholder="Mã đơn, tên, số điện thoại…">
-  <label class="inline-lbl">Từ<input type="date" name="from" value="<%= from %>"></label>
-  <label class="inline-lbl">Đến<input type="date" name="to" value="<%= to %>"></label>
-  <button class="btn btn-light">Lọc</button>
-</form>
 <div class="card">
-  <p class="muted"><%= total.n %> đơn · Tổng giá trị <b><%= money(total.s) %></b></p>
-  <%- include('_orders-table') %>
-  <% if (pages > 1) { %><div class="pager"><% for (let i = 1; i <= pages; i++) { %><a href="?st=<%= st %>&q=<%= encodeURIComponent(q) %>&from=<%= from %>&to=<%= to %>&page=<%= i %>" class="<%= i === page ? 'on' : '' %>"><%= i %></a><% } %></div><% } %>
+  <form class="toolbar" style="padding:0 0 12px">
+    <input name="q" value="<%= q %>" placeholder="Tìm mã đơn, tên khách, số điện thoại…" style="flex:3">
+    <select name="st" onchange="this.form.submit()"><option value="">Mọi trạng thái</option><% Object.keys(STATUS).forEach(k => { %><option value="<%= k %>" <%= st === k ? 'selected' : '' %>><%= STATUS[k] %></option><% }) %></select>
+    <select name="days" onchange="this.form.submit()"><% [['7','7 ngày'],['30','30 ngày'],['90','90 ngày'],['','Tất cả']].forEach(([v, l]) => { %><option value="<%= v %>" <%= String(days) === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
+  </form>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Mã đơn</th><th>Thời gian</th><th>Khách hàng</th><th class="r">SP</th><th class="r">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th class="r">Thao tác</th><th>Chuyển trạng thái</th></tr></thead>
+    <tbody>
+    <% if (!items.length) { %><tr><td colspan="9" class="muted center">Chưa có đơn hàng</td></tr><% } %>
+    <% items.forEach(o => { const pr = JSON.parse(o.promo || '{}'); %>
+      <tr>
+        <td><a href="/admin/orders/<%= o.id %>" style="color:var(--p)"><b><%= o.code %></b></a><% if (pr.gift && pr.gift.text) { %><br><small>🎁 có quà</small><% } %></td>
+        <td class="nowrap"><%= o.created_at.slice(8, 10) %>/<%= o.created_at.slice(5, 7) %>/<%= o.created_at.slice(0, 4) %> <%= o.created_at.slice(11, 16) %></td>
+        <td><b><%= o.name %></b><br><small class="muted"><%= o.phone %></small></td>
+        <td class="r"><%= o.qty || 0 %></td>
+        <td class="r"><b><%= money(o.total) %></b></td>
+        <td><%= (o.payment || 'cod').toUpperCase() %></td>
+        <td><span class="badge st-<%= o.status %>"><%= STATUS[o.status] %></span></td>
+        <td><div class="acts"><a href="/admin/orders/<%= o.id %>" class="btn btn-sm btn-light">Chi tiết</a><a href="/admin/orders/<%= o.id %>?print=1" target="_blank" class="btn btn-sm btn-light">🖨 In</a></div></td>
+        <td><form method="post" action="/admin/orders/<%= o.id %>/status?back=list"><select name="status" class="st-select st-<%= o.status %>" onchange="this.form.submit()"><% Object.keys(STATUS).forEach(k => { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= STATUS[k] %></option><% }) %></select></form></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <div style="display:flex;align-items:center;margin-top:12px"><span class="muted small"><%= total.n %> đơn · trang <%= page %>/<%= pages %></span>
+  <% if (pages > 1) { %><div class="pager" style="margin:0 0 0 auto"><% for (let i = 1; i <= pages; i++) { if (pages > 9 && i > 2 && i < pages - 1 && Math.abs(i - page) > 1) { if (i === 3 || i === pages - 2) { %><span>…</span><% } continue; } %><a href="<%= qs({ page: i }) %>" class="<%= i === page ? 'on' : '' %>"><%= i %></a><% } %></div><% } %></div>
 </div>
 <%- include('_foot') %>

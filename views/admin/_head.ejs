@@ -5,54 +5,73 @@
 <title><%= title %> · Quản trị <%= site.name %></title>
 <link rel="icon" href="<%= site.favicon || '/img/favicon.svg' %>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/admin.css?v=2">
+<link rel="stylesheet" href="/css/admin.css?v=5">
 </head>
 <body>
+<%
+  // Menu quản trị: [nhóm] hoặc [quyền, link, biểu tượng, tên, mô tả, số đỏ]
+  const menu = [
+    ['', '/admin', '🏠', 'Tổng quan', 'Doanh thu, đơn hàng, sản phẩm bán chạy'],
+    ['Bán hàng'],
+    ['products', '/admin/products', '📦', 'Sản phẩm', 'Thêm, sửa, ẩn/hiện sản phẩm và nhãn'],
+    ['categories', '/admin/categories', '🗂️', 'Danh mục', 'Nhóm sản phẩm trên menu và trang chủ'],
+    ['orders', '/admin/orders', '🧾', 'Đơn hàng', 'Đơn khách đặt trên website', newOrders],
+    ['orders', '/admin/danh-gia', '⭐', 'Đánh giá sản phẩm', 'Duyệt và trả lời đánh giá của khách'],
+    ['affiliate', '/admin/doi-tac', '🤝', 'Đối tác (affiliate)', 'Đối tác bán hàng, đơn theo nguồn, hoa hồng & thuế'],
+    ['coupons', '/admin/flash-sale', '⚡', 'Flash Sale', 'Giảm giá theo giờ thật, giờ vàng'],
+    ['coupons', '/admin/combo', '🎁', 'Combo', 'Gói nhiều sản phẩm bán giá gộp'],
+    ['coupons', '/admin/qua-tang', '🏅', 'Quà tặng & hạng', 'Chương trình mua để nhận quà, hạng khách hàng'],
+    ['coupons', '/admin/ma-giam-gia', '🎟️', 'Mã giảm giá', 'Voucher toàn shop, voucher sản phẩm, voucher riêng tư'],
+    ['affiliate', '/admin/mua-kem', '🧺', 'Mua kèm & tương tự', 'Bộ mua kèm tiết kiệm, sản phẩm tương tự'],
+    ['Website'],
+    ['banners', '/admin/banners', '🖼️', 'Banner', 'Khung lớn đầu trang chủ'],
+    ['pages', '/admin/pages', '📝', 'Trang nội dung', 'Giới thiệu, chính sách, liên hệ'],
+    ['coupons', '/admin/su-kien', '🎉', 'Trang sự kiện', 'Trang khuyến mãi / landing riêng'],
+    ['media', '/admin/media', '🗃️', 'Thư viện ảnh', 'Ảnh dùng cho sản phẩm, banner, bài viết'],
+    ['affiliate', '/admin/loc-ship', '🚚', 'Phí ship & nhãn lọc', 'Phí giao hàng, nhãn độ tuổi / nhu cầu'],
+    ['settings', '/admin/pixel', '📈', 'Meta Pixel', 'Gắn mã theo dõi quảng cáo Facebook'],
+    ['Khách hàng'],
+    ['customers', '/admin/customers', '👤', 'Khách hàng', 'Khách hàng và lịch sử mua'],
+    ['orders', '/admin/goi-lai', '📞', 'Yêu cầu gọi lại', 'Khách để lại số nhờ shop gọi tư vấn'],
+    ['contacts', '/admin/contacts', '💬', 'Tin nhắn liên hệ', 'Tin khách gửi từ trang Liên hệ'],
+    ['Hệ thống'],
+    ['users', '/admin/users', '🔐', 'Tài khoản & phân quyền', 'Tài khoản quản trị cho từng người'],
+    ['settings', '/admin/crm', '🔌', 'Kết nối CRM', 'Cổng API và webhook cho phần mềm CRM'],
+    ['Cấu hình'],
+    ['settings', '/admin/settings', '⚙️', 'Cài đặt cửa hàng', 'Thông tin shop, pháp lý, giao diện, SEO'],
+  ];
+  let group = '', cur = null;
+  for (const m of menu) { if (m.length === 1) { group = m[0]; continue; } const on = m[1] === '/admin' ? /^\/admin\/?$/.test(path) : path.startsWith(m[1]); if (on && (!cur || m[1].length > cur.m[1].length)) cur = { m, group }; }
+%>
 <aside class="side">
   <a href="/admin" class="brand"><span>P</span><div><b><%= site.name %></b><small>Quản trị</small></div></a>
   <nav>
-    <% const menu = [
-      ['Bán hàng'],
-      ['dashboard', '/admin', '📊', 'Tổng quan'],
-      ['orders', '/admin/orders', '🧾', 'Đơn hàng', newOrders],
-      ['customers', '/admin/customers', '👥', 'Khách hàng'],
-      ['orders', '/admin/goi-lai', '📞', 'Yêu cầu gọi lại'],
-      ['orders', '/admin/danh-gia', '⭐', 'Đánh giá sản phẩm'],
-      ['contacts', '/admin/contacts', '💬', 'Tin nhắn liên hệ'],
-      ['Sản phẩm'],
-      ['products', '/admin/products', '📦', 'Sản phẩm'],
-      ['categories', '/admin/categories', '🗂️', 'Danh mục'],
-      ['coupons', '/admin/khuyen-mai', '🎟️', 'Khuyến mãi & mã giảm giá'],
-      ['media', '/admin/media', '🖼️', 'Thư viện ảnh'],
-      ['Website'],
-      ['banners', '/admin/banners', '🎞️', 'Banner'],
-      ['pages', '/admin/pages', '📄', 'Trang nội dung'],
-      ['settings', '/admin/settings', '⚙️', 'Cài đặt cửa hàng'],
-      ['users', '/admin/users', '🔐', 'Tài khoản & phân quyền'],
-      ['settings', '/admin/crm', '🔌', 'Kết nối CRM'],
-      ['settings', '/admin/pixel', '📈', 'Meta Pixel'],
-      ['affiliate', '/admin/doi-tac', '🤝', 'Đối tác (affiliate)'],
-      ['affiliate', '/admin/mua-kem', '🧺', 'Mua kèm & tương tự'],
-      ['affiliate', '/admin/loc-ship', '🚚', 'Phí ship & nhãn lọc'],
-    ];
-    menu.forEach(m => { if (m.length === 1) { %><div class="nav-group"><%= m[0] %></div><% return; }
-      const [area, href, ico, label, badge] = m; if (!can(area)) return;
-      const on = href === '/admin' ? /^\/admin\/?$/.test(path) : path.startsWith(href); %>
-      <a href="<%= href %>" class="<%= on ? 'on' : '' %>"><span><%= ico %></span><%= label %><% if (badge) { %><i><%= badge %></i><% } %></a>
+    <% menu.forEach(m => { if (m.length === 1) { %><div class="nav-group"><%= m[0] %></div><% return; }
+      const [area, href, ico, label, , badge] = m; if (area && !can(area)) return; %>
+      <a href="<%= href %>" class="<%= cur && cur.m === m ? 'on' : '' %>"><span><%= ico %></span><%= label %><% if (badge) { %><i><%= badge %></i><% } %></a>
     <% }) %>
   </nav>
-  <div class="side-foot">
-    <a href="/" target="_blank">🌐 Xem website</a>
-    <a href="/admin/profile">👤 <%= user.name || user.username %> <small>(<%= user.role === 'admin' ? 'Quản trị' : 'Nhân viên' %>)</small></a>
-    <a href="/admin/logout">↩ Đăng xuất</a>
-  </div>
 </aside>
 <div class="side-mask" onclick="document.body.classList.remove('side-open')"></div>
 <div class="main">
-  <header class="top">
+  <header class="topbar">
     <button class="burger" onclick="document.body.classList.toggle('side-open')" aria-label="Menu">☰</button>
-    <h1><%= title %></h1>
-    <div class="top-r"><% if (typeof actions !== 'undefined') { %><%- actions %><% } %></div>
+    <b class="tb-title">Quản trị</b>
+    <form action="/admin/orders" class="tb-search"><input name="q" placeholder="Tìm đơn hàng: mã đơn, tên, số điện thoại…" aria-label="Tìm đơn hàng"></form>
+    <div class="tb-r">
+      <% if (newOrders) { %><a href="/admin/orders?st=pending" class="tb-bell" title="Đơn chờ xác nhận">🔔<i><%= newOrders %></i></a><% } %>
+      <details class="tb-user"><summary>👤 <%= user.name || user.username %></summary>
+        <div><small class="muted"><%= user.role === 'admin' ? 'Quản trị viên' : 'Nhân viên' %></small><a href="/" target="_blank">🌐 Xem website</a><a href="/admin/profile">🔑 Đổi mật khẩu</a><a href="/admin/logout">↩ Đăng xuất</a></div>
+      </details>
+    </div>
   </header>
+  <div class="page-hd">
+    <div>
+      <div class="crumbs">Quản trị<% if (cur && cur.group) { %> › <%= cur.group %><% } %><% if (cur && cur.m[3] !== title) { %> › <a href="<%= cur.m[1] %>"><%= cur.m[3] %></a><% } %> › <%= title %></div>
+      <h1><% if (cur) { %><span><%= cur.m[2] %></span> <% } %><%= title %></h1>
+      <% if (cur && cur.m[3] === title && cur.m[4]) { %><p class="muted"><%= cur.m[4] %></p><% } %>
+    </div>
+    <div class="top-r"><% if (typeof actions !== 'undefined') { %><%- actions %><% } %></div>
+  </div>
   <% if (query.ok) { %><div class="flash-msg"><%= query.ok %></div><% } %>
   <div class="content">

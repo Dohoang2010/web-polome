@@ -359,3 +359,26 @@ test('Meta Pixel: dán mã → lưu → gắn lên web kèm sự kiện; chặn 
   assert.doesNotMatch((await req('GET', '/')).text, /fbevents/, 'tắt thì gỡ khỏi web');
   await req('POST', '/admin/pixel/0/delete', { body: {}, who: 'adm' });
 });
+
+test('Admin kiểu mới: menu nhóm, trang gói trong khung, nhân bản, xuất Excel, đổi trạng thái tại danh sách', async () => {
+  const dash = (await req('GET', '/admin/products', { who: 'adm' })).text;
+  assert.match(dash, /Quản trị › Bán hàng/); assert.match(dash, /Flash Sale/); assert.match(dash, /Nhân bản/);
+  const fs1 = (await req('GET', '/admin/flash-sale', { who: 'adm' })).text;
+  assert.match(fs1, /khuyen-mai\?raw=1#\/flash/);
+  assert.match((await req('GET', '/admin/mua-kem?raw=1', { who: 'adm' })).text, /<html/);
+  assert.strictEqual((await req('GET', '/admin/flash-sale')).location, '/admin/login');
+  const p = get('SELECT id FROM products ORDER BY id LIMIT 1');
+  const c = await req('POST', `/admin/products/${p.id}/copy`, { body: {}, who: 'adm' });
+  assert.match(c.location, /\/admin\/products\/\d+/);
+  assert.strictEqual(get("SELECT active FROM products WHERE slug LIKE '%-ban-sao%'").active, 0);
+  const x = await req('GET', '/admin/orders/export?days=', { who: 'adm' });
+  assert.match(x.text, /^\uFEFF?Mã đơn,/);
+  assert.match((await req('GET', '/admin/products/export', { who: 'adm' })).text, /Tên sản phẩm/);
+  const o = get("SELECT id, code FROM orders WHERE status = 'pending' LIMIT 1");
+  if (o) {
+    const r = await req('POST', `/admin/orders/${o.id}/status?back=list`, { body: { status: 'confirmed' }, who: 'adm' });
+    assert.match(r.location, /^\/admin\/orders/);
+    assert.strictEqual(get('SELECT status FROM orders WHERE id = ?', o.id).status, 'confirmed');
+  }
+  assert.match((await req('GET', '/admin/orders?days=', { who: 'adm' })).text, /Chờ xác nhận/);
+});

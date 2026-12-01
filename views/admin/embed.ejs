@@ -1,0 +1,18 @@
+<%- include('_head') %>
+<%# Trang quản trị của các gói rời (khuyến mãi, mua kèm, phí ship, đánh giá…) hiện trong khung admin chung %>
+<iframe id="emb" src="<%= src %>" title="<%= title %>" style="width:100%;border:0;min-height:70vh;display:block"></iframe>
+<script>
+(function () {
+  var f = document.getElementById('emb'), hide = <%- JSON.stringify(hide || '') %>;
+  f.addEventListener('load', function () {
+    var d = f.contentDocument; if (!d) return;
+    var s = d.createElement('style');
+    s.textContent = '.km-top,.ah,.ad-top,.ca-top,.ca-tabs,.km-in>h1{display:none!important} body{background:transparent!important} main{padding-top:0!important;margin-top:0!important}' + hide;
+    d.head.appendChild(s);
+    // link trong khung mở ra ngoài khung nếu là trang khác của admin
+    d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="/admin"]'); if (a && !a.getAttribute('href').startsWith('#')) { e.preventDefault(); location.href = a.getAttribute('href'); } });
+  });
+  setInterval(function () { try { var h = f.contentDocument.documentElement.scrollHeight; if (Math.abs(h - f.offsetHeight) > 4) f.style.height = h + 'px'; } catch (e) {} }, 400);
+})();
+</script>
+<%- include('_foot') %>

@@ -42,6 +42,12 @@ const need = area => (req, res, next) => {
   if (!can(req.user, area)) return res.status(403).render('admin/denied', { title: 'Không có quyền' });
   next();
 };
+// Xuất file CSV mở bằng Excel (có BOM để giữ tiếng Việt, chặn chèn công thức)
+const csv = (res, name, head, rows) => {
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${name}-${new Date().toISOString().slice(0, 10)}.csv"` });
+  res.send('\uFEFF' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n'));
+};
 const flash = (res, url, msg) => res.redirect(url + (url.includes('?') ? '&' : '?') + 'ok=' + encodeURIComponent(msg));
 
 // Đăng nhập
@@ -80,14 +86,25 @@ r.get('/', need('dashboard'), (req, res) => {
 });
 
 // ===== Sản phẩm =====
-r.get('/products', need('products'), (req, res) => {
+function productList(req) {
   const q = String(req.query.q || ''), cat = int(req.query.cat), st = req.query.st || '';
   const w = ['1'], a = [];
-  if (q) { w.push('(p.search LIKE ? OR p.sku LIKE ?)'); a.push('%' + searchText(q) + '%', '%' + q + '%'); }
+  if (q) { w.push('(p.search LIKE ? OR p.sku LIKE ? OR p.slug LIKE ?)'); a.push('%' + searchText(q) + '%', '%' + q + '%', '%' + q + '%'); }
   if (cat) { w.push('p.category_id = ?'); a.push(cat); }
-  if (st === 'on') w.push('p.active = 1'); if (st === 'off') w.push('p.active = 0'); if (st === 'low') w.push('p.stock <= 5');
+  if (st === 'on') w.push('p.active = 1'); if (st === 'off') w.push('p.active = 0'); if (st === 'low') w.push('p.stock <= 5'); if (st === 'out') w.push('p.stock <= 0');
   const items = all(`SELECT p.*, c.name cat_name FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE ${w.join(' AND ')} ORDER BY p.priority DESC, p.id DESC`, ...a).map(shop.prep);
-  res.render('admin/products', { title: 'Sản phẩm', items, cats: all('SELECT * FROM categories ORDER BY sort'), q, cat, st });
+  return { q, cat, st, items };
+}
+r.get('/products', need('products'), (req, res) => res.render('admin/products', { title: 'Sản phẩm', cats: all('SELECT * FROM categories ORDER BY sort'), ...productList(req) }));
+r.get('/products/export', need('products'), (req, res) => csv(res, 'san-pham',
+  ['ID', 'Mã SKU', 'Tên sản phẩm', 'Danh mục', 'Giá bán', 'Giá gốc', 'Tồn kho', 'Đã bán', 'Phân loại', 'Hiển thị', 'Đường dẫn'],
+  productList(req).items.map(p => [p.id, p.sku, p.name, p.cat_name, p.price, p.old_price, p.stock, p.sold, p.variants.map(v => `${v.label}: ${v.price}`).join(' | '), p.active ? 'Có' : 'Ẩn', '/san-pham/' + p.slug])));
+r.post('/products/:id/copy', need('products'), (req, res) => {
+  const p = get('SELECT * FROM products WHERE id = ?', int(req.params.id)); if (!p) return flash(res, '/admin/products', 'Không thấy sản phẩm');
+  let slug = p.slug + '-ban-sao', i = 2; while (get('SELECT 1 FROM products WHERE slug = ?', slug)) slug = p.slug + '-ban-sao-' + i++;
+  const { id, created_at, updated_at, ...rest } = p;
+  const nid = insert('products', { ...rest, name: p.name + ' (bản sao)', slug, sku: '', sold: 0, active: 0, priority: 0 });
+  flash(res, '/admin/products/' + nid, 'Đã nhân bản – bản sao đang ẩn, sửa xong bật "Hiển thị trên web"');
 });
 r.get('/products/new', need('products'), (req, res) => res.render('admin/product-form', { title: 'Thêm sản phẩm', p: { images: [], variants: [], active: 1, stock: 100, rating: 5 }, cats: all('SELECT * FROM categories ORDER BY sort') }));
 r.get('/products/:id', need('products'), (req, res, next) => {
@@ -140,18 +157,31 @@ r.post('/categories/save', need('categories'), upload.single('file'), (req, res)
 r.post('/categories/:id/delete', need('categories'), (req, res) => { run('DELETE FROM categories WHERE id = ?', req.params.id); flash(res, '/admin/categories', 'Đã xoá danh mục'); });
 
 // ===== Đơn hàng =====
-r.get('/orders', need('orders'), (req, res) => {
-  const q = String(req.query.q || '').trim(), st = req.query.st || '', from = req.query.from || '', to = req.query.to || '';
+function orderFilter(req) {
+  const q = String(req.query.q || '').trim(), st = req.query.st || '', days = req.query.days === undefined ? 30 : int(req.query.days);
   const w = ['1'], a = [];
+  if (days) { w.push("created_at >= datetime('now','localtime', ?)"); a.push(`-${days} days`); }
+  const kw = [...w], ka = [...a]; // điều kiện kỳ (cho thẻ số liệu)
   if (q) { w.push('(code LIKE ? OR phone LIKE ? OR name LIKE ?)'); a.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   if (st) { w.push('status = ?'); a.push(st); }
-  if (from) { w.push('date(created_at) >= ?'); a.push(from); }
-  if (to) { w.push('date(created_at) <= ?'); a.push(to); }
+  return { q, st, days, where: w.join(' AND '), a, kwhere: kw.join(' AND '), ka };
+}
+r.get('/orders/export', need('orders'), (req, res) => {
+  const f = orderFilter(req);
+  const rows = all(`SELECT o.*, (SELECT GROUP_CONCAT(name || CASE WHEN variant != '' THEN ' – ' || variant ELSE '' END || ' x' || qty, ' | ') FROM order_items WHERE order_id = o.id) items FROM orders o WHERE ${f.where} ORDER BY id DESC`, ...f.a);
+  csv(res, 'don-hang', ['Mã đơn', 'Thời gian', 'Khách hàng', 'SĐT', 'Tỉnh', 'Địa chỉ', 'Sản phẩm', 'Tạm tính', 'Giảm giá', 'Mã giảm', 'Phí ship', 'Tổng tiền', 'Thanh toán', 'Trạng thái', 'Ghi chú khách', 'Ghi chú nội bộ'],
+    rows.map(o => [o.code, o.created_at, o.name, o.phone, o.province, o.address, o.items, o.subtotal, o.discount, o.coupon, o.shipping, o.total, o.payment, shop.STATUS[o.status], o.note, o.admin_note]));
+});
+r.get('/orders', need('orders'), (req, res) => {
+  const { q, st, days, where, a, kwhere, ka } = orderFilter(req);
   const page = Math.max(1, int(req.query.page, 1)), per = 30;
-  const total = get(`SELECT COUNT(*) n, COALESCE(SUM(total),0) s FROM orders WHERE ${w.join(' AND ')}`, ...a);
+  const total = get(`SELECT COUNT(*) n, COALESCE(SUM(total),0) s FROM orders WHERE ${where}`, ...a);
+  const stats = get(`SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN status != 'cancelled' THEN total END), 0) revenue,
+    SUM(status = 'pending') pending, SUM(status = 'shipping') shipping, SUM(status = 'done') done, SUM(status = 'cancelled') cancelled FROM orders WHERE ${kwhere}`, ...ka);
+  const w = where; // giữ tên biến cũ cho truy vấn dưới
   res.render('admin/orders', {
-    title: 'Đơn hàng', q, st, from, to, page, pages: Math.max(1, Math.ceil(total.n / per)), total,
-    items: all(`SELECT o.*, (SELECT SUM(qty) FROM order_items WHERE order_id = o.id) qty FROM orders o WHERE ${w.join(' AND ')} ORDER BY id DESC LIMIT ? OFFSET ?`, ...a, per, (page - 1) * per),
+    title: 'Đơn hàng', q, st, days, stats, page, pages: Math.max(1, Math.ceil(total.n / per)), total,
+    items: all(`SELECT o.*, (SELECT SUM(qty) FROM order_items WHERE order_id = o.id) qty FROM orders o WHERE ${w} ORDER BY id DESC LIMIT ? OFFSET ?`, ...a, per, (page - 1) * per),
     counts: all('SELECT status, COUNT(*) n FROM orders GROUP BY status'),
   });
 });
@@ -164,9 +194,10 @@ r.get('/orders/:id', need('orders'), (req, res, next) => {
   });
 });
 r.post('/orders/:id/status', need('orders'), (req, res) => {
+  const back = req.query.back === 'list' ? (String(req.get('referer') || '').match(/\/admin\/orders(\?[^#]*)?$/) || ['/admin/orders'])[0].replace(/[?&]ok=[^&]*/, '') : '/admin/orders/' + req.params.id;
   try { shop.setOrderStatus(int(req.params.id), req.body.status, String(req.body.note || '').slice(0, 500), req.user.name || req.user.username); }
-  catch (e) { return flash(res, '/admin/orders/' + req.params.id, e.message); }
-  flash(res, '/admin/orders/' + req.params.id, 'Đã cập nhật đơn hàng');
+  catch (e) { return flash(res, back, e.message); }
+  flash(res, back, 'Đã cập nhật đơn hàng');
 });
 r.post('/orders/:id/info', need('orders'), (req, res) => {
   const b = req.body;
@@ -225,7 +256,7 @@ r.post('/pages/save', need('pages'), (req, res) => {
 r.post('/pages/:id/delete', need('pages'), (req, res) => { run('DELETE FROM pages WHERE id = ?', req.params.id); flash(res, '/admin/pages', 'Đã xoá trang'); });
 
 // ===== Mã giảm giá =====
-r.get('/coupons', (req, res) => res.redirect('/admin/khuyen-mai')); // mã giảm giá nay ở Khuyến mãi (gói 09)
+r.get('/coupons', (req, res) => res.redirect('/admin/ma-giam-gia')); // mã giảm giá nay ở Khuyến mãi (gói 09)
 
 // ===== Thư viện ảnh =====
 r.get('/media', need('media'), (req, res) => res.render('admin/media', { title: 'Thư viện ảnh', items: all('SELECT * FROM media ORDER BY id DESC'), pick: req.query.pick === '1' }));
@@ -249,6 +280,23 @@ r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FRO
 // ===== Cài đặt cửa hàng =====
 const SETTING_KEYS = ['distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'flash_end', 'food_title'];
 r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', { title: 'Đối tác (affiliate)' }));
+// Trang quản trị của các gói rời: hiện trong khung admin chung (khung tải trang gốc với ?raw=1)
+const EMBED = {
+  '/mua-kem': ['affiliate', 'Mua kèm & tương tự'], '/loc-ship': ['affiliate', 'Phí ship & nhãn lọc'],
+  '/danh-gia': ['orders', 'Đánh giá sản phẩm'], '/goi-lai': ['orders', 'Yêu cầu gọi lại'],
+  '/khuyen-mai': ['coupons', 'Khuyến mãi'],
+};
+const KM_TABS = { '/flash-sale': ['flash', 'Flash Sale'], '/combo': ['combo', 'Combo'], '/qua-tang': ['gift', 'Quà tặng & hạng'], '/ma-giam-gia': ['coupon', 'Mã giảm giá'], '/su-kien': ['event', 'Trang sự kiện'] };
+r.get(Object.keys(EMBED), (req, res, next) => {
+  if (req.query.raw) return next(); // để router của gói trả trang gốc
+  const [area, title] = EMBED[req.path];
+  need(area)(req, res, () => res.render('admin/embed', { title, src: '/admin' + req.path + '?raw=1', hide: '' }));
+});
+r.get(Object.keys(KM_TABS), need('coupons'), (req, res) => {
+  const [tab, title] = KM_TABS[req.path];
+  res.render('admin/embed', { title, src: '/admin/khuyen-mai?raw=1#/' + tab, hide: '#kmTabs,#kmClock{display:none!important}' });
+});
+
 // Meta Pixel: dán mã hoặc ID → chỉ lưu dãy số Pixel ID
 const pixels = () => settings().pixels || [];
 r.get('/pixel', need('settings'), (req, res) => res.render('admin/pixel', { title: 'Meta Pixel', pixels: pixels() }));

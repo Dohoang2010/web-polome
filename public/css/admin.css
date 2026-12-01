@@ -154,3 +154,44 @@ tr.dim td, .dim { opacity: .5; }
   .side, .top, .no-print, .flash-msg { display: none !important; } .main { margin: 0; } .content { padding: 0; }
   .form-2col { display: block; } .card { box-shadow: none; padding: 0; } .print-only { display: block; } body { background: #fff; }
 }
+
+/* ===== Giao diện mới (theo mẫu quản trị cũ của shop, màu Polome): menu sáng chia nhóm, thanh trên, đường dẫn ===== */
+:root { --side: #fff; --topbar: 52px; }
+body { font-size: 13.5px; }
+.side { background: #fff; color: var(--ink); border-right: 1px solid var(--line); width: 232px; }
+.brand { padding: 0 16px; height: var(--topbar); border-bottom: 1px solid var(--line); }
+.brand span { width: 30px; height: 30px; font-size: 16px; border-radius: 8px; }
+.brand b { color: var(--ink); font-size: 15px; } .brand small { font-size: 11px; }
+.side nav { padding: 6px 8px 20px; }
+.nav-group { color: var(--ink-2); font-weight: 700; font-size: 10.5px; padding: 14px 10px 4px; }
+.side nav a { color: var(--ink); font-size: 13.5px; padding: 7px 10px; gap: 9px; }
+.side nav a span { width: 18px; text-align: center; font-size: 14px; }
+.side nav a:hover { background: var(--bg); color: var(--p); }
+.side nav a.on { background: var(--p-l); color: var(--p); font-weight: 600; }
+.side nav a.on i { background: var(--p); color: #fff; }
+.main { margin-left: 232px; }
+.topbar { position: sticky; top: 0; z-index: 20; height: var(--topbar); display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #fff; border-bottom: 1px solid var(--line); }
+.tb-title { font-size: 14px; white-space: nowrap; }
+.tb-search { flex: 0 1 420px; } .tb-search input { border-radius: 99px; background: var(--bg); border-color: transparent; padding: 7px 14px; }
+.tb-r { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.tb-bell { position: relative; font-size: 17px; } .tb-bell i { position: absolute; top: -6px; right: -10px; background: var(--red); color: #fff; font-style: normal; font-size: 10px; font-weight: 700; padding: 0 5px; border-radius: 99px; }
+.tb-user { position: relative; } .tb-user summary { list-style: none; cursor: pointer; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; font-weight: 600; font-size: 13px; }
+.tb-user summary::-webkit-details-marker { display: none; }
+.tb-user > div { position: absolute; right: 0; top: 40px; background: #fff; border-radius: 10px; box-shadow: 0 8px 30px rgba(20,24,40,.15); padding: 8px; min-width: 190px; display: grid; }
+.tb-user > div small { padding: 4px 10px; } .tb-user > div a { padding: 8px 10px; border-radius: 8px; } .tb-user > div a:hover { background: var(--bg); }
+.page-hd { display: flex; align-items: flex-end; gap: 12px; padding: 16px 24px 12px; }
+.page-hd h1 { font-size: 20px; margin: 2px 0 0; display: flex; align-items: center; gap: 8px; }
+.page-hd p { margin: 2px 0 0; font-size: 12.5px; }
+.crumbs { font-size: 12px; color: var(--muted); } .crumbs a:hover { color: var(--p); }
+.page-hd .top-r { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.tbl th { text-transform: uppercase; font-size: 11px; letter-spacing: .02em; color: var(--ink-2); background: #FAFAFC; }
+.tbl td { padding: 8px 10px; font-size: 13px; }
+.card { border-radius: 10px; }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.pill.ok { background: #E5F6EC; color: var(--green); } .pill.no { background: #FDECEC; color: var(--red); } .pill.gray { background: #F0F1F4; color: #6B7183; } .pill.new { background: var(--p-l); color: var(--p); }
+.acts { display: flex; gap: 4px; justify-content: flex-end; flex-wrap: nowrap; } .acts form { display: inline; }
+.st-select { padding: 4px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; width: auto; }
+@media (max-width: 1000px) { .main { margin-left: 0; } .tb-search, .tb-title { display: none; } .page-hd { padding: 12px 14px 8px; flex-wrap: wrap; } }
+.p-name { min-width: 240px; } .p-name small { display: block; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick input { width: 84px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } a.kpi { display: block; } a.kpi:hover { box-shadow: 0 0 0 1px var(--p); }
