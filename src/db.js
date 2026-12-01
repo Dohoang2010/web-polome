@@ -70,6 +70,8 @@ addCol('products', 'needs', "TEXT DEFAULT ''");       // Nhu cầu
 addCol('products', 'expiry', "TEXT DEFAULT ''");      // Hạn sử dụng (trống = dùng câu mặc định trong Cài đặt)
 addCol('products', 'docs', "TEXT DEFAULT '[]'");      // Giấy tờ: [{title, url}]
 addCol('orders', 'promo', "TEXT DEFAULT ''");
+addCol('orders', 'paid_at', "TEXT DEFAULT ''");          // Gói 05: đã nhận chuyển khoản lúc nào
+addCol('orders', 'client_order_id', "TEXT DEFAULT ''");  // Gói 05: mã máy khách tạo – chống tạo trùng đơn
 // Khách từ CRM: chi tiêu / số đơn mua trước khi có web (CRM đẩy qua /api/crm/customers)
 db.exec(`CREATE TABLE IF NOT EXISTS crm_customers (phone TEXT PRIMARY KEY, name TEXT DEFAULT '', email TEXT DEFAULT '', address TEXT DEFAULT '',
   spent INTEGER DEFAULT 0, orders INTEGER DEFAULT 0, note TEXT DEFAULT '', updated_at TEXT DEFAULT (datetime('now','localtime')))`);         // Gói 09: tóm tắt khuyến mãi của đơn (mã, quà, combo, flash sale)

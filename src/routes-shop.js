@@ -65,18 +65,21 @@ r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán'
 
 // API giỏ hàng & đặt hàng
 r.post('/api/quote', async (req, res) => { try { res.json(await shop.quoteFull(req.body, req.customer)); } catch (e) { res.status(400).json({ error: e.message }); } });
-r.post('/api/orders', async (req, res) => {
+// Đặt đơn: dùng chung cho POST /api/orders và Mua nhanh (gói 05)
+async function placeOrder(req, body) {
   try {
-    const o = await shop.createOrder(req.body, req.customer);
+    const o = await shop.createOrder(body, req.customer);
     const cat = id => (get('SELECT c.slug FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ?', id) || {}).slug || '';
     require('./aff').orderCreated(req, { code: o.code, phone: o.phone, userId: req.customer && req.customer.id, orderTotal: o.q.total,
       goodsTotal: o.q.subtotal - o.q.discount, items: o.q.lines.map(l => ({ productId: l.id, qty: l.qty, price: l.price, name: l.name, category: cat(l.id) })) });
     require('./crm').notify('order.created', o.code); // báo CRM (nếu đã cài webhook)
     require('./bao-cao').orderCreated(req, { code: o.code }); // gói 10: ghi nguồn khách của đơn
     require('./bao-don').notifyNewOrder(o.code); // gói 15: báo đơn mới cho shop
-    res.json({ ok: true, code: o.code, url: `/don-hang/${o.code}?sdt=${cleanPhone(req.body.phone)}` });
-  } catch (e) { res.status(400).json({ error: e.message }); }
-});
+    return { ok: true, code: o.code, total: o.total, url: `/don-hang/${o.code}?sdt=${cleanPhone(body.phone)}` };
+  } catch (e) { return { ok: false, error: e.message }; }
+}
+r.post('/api/orders', async (req, res) => { const r2 = await placeOrder(req, req.body); res.status(r2.ok ? 200 : 400).json(r2); });
+r.placeOrder = placeOrder;
 r.get('/api/search', (req, res) => {
   const items = shop.listProducts({ q: String(req.query.q || '').slice(0, 60), per: 6 }).items;
   res.json(items.map(p => ({ name: p.name, slug: p.slug, image: p.image, price: p.minPrice })));
@@ -171,3 +174,4 @@ r.get('/sitemap.xml', async (req, res) => {
 });
 
 module.exports = r;
+module.exports.placeOrder = placeOrder;

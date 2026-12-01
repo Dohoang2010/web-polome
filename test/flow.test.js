@@ -499,3 +499,32 @@ test('Gói 15: báo đơn mới – trang quản trị, mã bot lưu riêng, lin
   const o = get('SELECT id, code FROM orders LIMIT 1');
   assert.strictEqual((await req('GET', '/admin/don/' + o.code, { who: 'adm' })).location, '/admin/orders/' + o.id);
 });
+
+test('Gói 05: mua nhanh 1 lần ra 1 đơn (chống trùng), chuyển khoản chỉ hiện khi có tài khoản', async () => {
+  const cfg0 = JSON.parse((await req('GET', '/api/mua-nhanh/config')).text);
+  assert.ok(!JSON.stringify(cfg0).includes('"bank":true'), 'chưa nhập tài khoản → chỉ COD');
+  const p = get('SELECT id FROM products WHERE priority = 100');
+  const body = { name: 'Mua Nhanh', phone: '0966000111', province: 'Hà Nội', address: '5 Phố Bà Triệu, Phường Hai Bà Trưng', payment: 'cod', items: [{ id: p.id, v: 0, q: 1 }], clientOrderId: 'pl-' + Date.now() + '-abc123' };
+  const a = JSON.parse((await req('POST', '/api/mua-nhanh/orders', { json: body })).text);
+  assert.ok(a.ok && a.code, JSON.stringify(a));
+  const b = JSON.parse((await req('POST', '/api/mua-nhanh/orders', { json: body })).text);
+  assert.strictEqual(b.code, a.code, 'gửi lại → không tạo đơn thứ 2');
+  assert.strictEqual(get('SELECT COUNT(*) n FROM orders WHERE phone = ?', '0966000111').n, 1);
+  const w = JSON.parse((await req('POST', '/api/mua-nhanh/orders', { json: { ...body, clientOrderId: 'pl-' + Date.now() + '-xyz789', ward: 'Xã Không Có', source: 'checkout' } })).text);
+  assert.match(w.error || w.msg || '', /không thuộc/, 'phường/xã từ trang thanh toán vẫn được kiểm');
+  const fd = new FormData(); fd.append('name', 'Polome Test'); fd.append('pay_bank_bin', '970436'); fd.append('pay_bank_account', '0123456789'); fd.append('pay_bank_holder', 'POLOME TEST');
+  await req('POST', '/admin/settings', { form: fd, who: 'adm' });
+  const cfg1 = JSON.parse((await req('GET', '/api/mua-nhanh/config')).text);
+  assert.match(JSON.stringify(cfg1), /0123456789/, 'nhập tài khoản → có chuyển khoản');
+  const fd2 = new FormData(); fd2.append('name', 'Polome Test'); fd2.append('pay_bank_bin', ''); fd2.append('pay_bank_account', ''); fd2.append('pay_bank_holder', '');
+  await req('POST', '/admin/settings', { form: fd2, who: 'adm' });
+});
+
+test('Mã FREESHIP không tự áp – khách phải nhập mã như trước', async () => {
+  const p = get("SELECT id, price FROM products WHERE slug = 'vitamin-d3k2-pure-vitality-30ml'");
+  const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], province: 'Hà Nội' } })).text);
+  assert.ok(q.subtotal < 500000 && q.subtotal >= 200000);
+  assert.strictEqual(q.shipping, 30000, 'không nhập mã → vẫn tính ship');
+  const q2 = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], province: 'Hà Nội', coupon: 'FREESHIP' } })).text);
+  assert.strictEqual(q2.shipping, 0, 'nhập FREESHIP → miễn ship');
+});

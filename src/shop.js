@@ -153,7 +153,7 @@ async function createOrder(body, customer) {
 
     const orderId = insert('orders', {
       code, customer_id: cus.id, name, phone, email: String(body.email || '').slice(0, 100), address, province,
-      note: note.slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: 'cod', promo: JSON.stringify(summary || {}),
+      note: note.slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: body.payment === 'bank' ? 'bank' : 'cod', client_order_id: String(body.clientOrderId || '').slice(0, 60), promo: JSON.stringify(summary || {}),
     });
     for (const l of q.lines) {
       insert('order_items', { order_id: orderId, product_id: l.id, name: l.name, variant: l.variant, image: l.image, price: l.price, qty: l.qty });

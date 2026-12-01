@@ -1,0 +1,13 @@
+{
+  "name": "polome-mua-nhanh-vietqr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Module Mua nhanh, chuyển khoản VietQR tự sinh, mua lại đơn cũ và tự gửi lại đơn khi mất mạng cho Polome – chuyển từ site cũ. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "test": "node --test"
+  }
+}

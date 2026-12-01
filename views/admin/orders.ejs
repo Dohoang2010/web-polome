@@ -25,7 +25,7 @@
         <td><b><%= o.name %></b><br><small class="muted"><%= o.phone %></small></td>
         <td class="r"><%= o.qty || 0 %></td>
         <td class="r"><b><%= money(o.total) %></b></td>
-        <td><%= (o.payment || 'cod').toUpperCase() %></td>
+        <td><%= o.payment === 'bank' ? (o.paid_at ? '💳 CK ✅' : '💳 CK ⏳') : 'COD' %></td>
         <td><span class="badge st-<%= o.status %>"><%= STATUS[o.status] %></span></td>
         <td><div class="acts"><a href="/admin/orders/<%= o.id %>" class="btn btn-sm btn-light">Chi tiết</a><a href="/admin/orders/<%= o.id %>?print=1" target="_blank" class="btn btn-sm btn-light">🖨 In</a></div></td>
         <td><form method="post" action="/admin/orders/<%= o.id %>/status?back=list"><select name="status" class="st-select st-<%= o.status %>" onchange="this.form.submit()"><% Object.keys(STATUS).forEach(k => { %><option value="<%= k %>" <%= o.status === k ? 'selected' : '' %>><%= STATUS[k] %></option><% }) %></select></form></td>

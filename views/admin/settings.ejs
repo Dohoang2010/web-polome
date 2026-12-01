@@ -24,6 +24,12 @@
       <label>Ghi chú giá bán<input name="price_note" value="<%= site.price_note %>"></label>
     </div>
     <div class="card">
+      <h3>Chuyển khoản VietQR <small class="muted">– để trống = chỉ nhận COD</small></h3>
+      <div class="row2"><label>Mã BIN ngân hàng (6 số)<input name="pay_bank_bin" value="<%= site.pay_bank_bin || '' %>" placeholder="VD: 970436 (Vietcombank)" inputmode="numeric" maxlength="6"></label><label>Tên ngân hàng<input name="pay_bank_name" value="<%= site.pay_bank_name || '' %>" placeholder="Vietcombank"></label></div>
+      <div class="row2"><label>Số tài khoản nhận tiền<input name="pay_bank_account" value="<%= site.pay_bank_account || '' %>" inputmode="numeric"></label><label>Chủ tài khoản (IN HOA không dấu)<input name="pay_bank_holder" value="<%= site.pay_bank_holder || '' %>"></label></div>
+      <p class="hint">Có số tài khoản → khách thấy lựa chọn "Chuyển khoản VietQR" (mã QR đúng số tiền, nội dung = tên_thanhtoan_mãđơn). Nhận tiền rồi bấm "Đã nhận tiền" trong trang đơn. Quét thử bằng 2 app ngân hàng trước khi dùng.</p>
+    </div>
+    <div class="card">
       <h3>Mạng xã hội</h3>
       <div class="row2"><label>Zalo (số điện thoại)<input name="zalo" value="<%= site.zalo %>"></label><label>Facebook (link)<input name="facebook" value="<%= site.facebook %>"></label></div>
       <div class="row2"><label>TikTok (link)<input name="tiktok" value="<%= site.tiktok %>"></label><label>YouTube (link)<input name="youtube" value="<%= site.youtube %>"></label></div>

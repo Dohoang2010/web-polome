@@ -38,7 +38,8 @@ const km = createPromo({
 km.ready = (async () => {
   if ((await store.listItems('coupon')).length) return;
   for (const c of all('SELECT * FROM coupons')) {
-    const { rec, errors } = normalizeCoupon({ code: c.code, type: c.type, value: c.value, max: c.max_discount, min: c.min_order, totalLimit: c.usage_limit,
+    // Mã miễn ship để "riêng tư": gói 09 tự áp mã miễn ship công khai cho mọi đơn đủ điều kiện – Polome cũ bắt khách tự nhập mã
+    const { rec, errors } = normalizeCoupon({ code: c.code, scope: c.type === 'ship' ? 'private' : 'shop', type: c.type, value: c.value, max: c.max_discount, min: c.min_order, totalLimit: c.usage_limit,
       start: c.starts_at, end: c.ends_at, description: c.description, name: c.description, off: !c.active });
     if (errors.length) { console.warn('[khuyen-mai] bỏ mã', c.code, errors.join('; ')); continue; }
     await store.upsertItem('coupon', rec);

@@ -15,6 +15,8 @@
       <div class="totals">
         <div><span>Tạm tính</span><b><%= money(o.subtotal) %></b></div>
         <% if (o.discount) { %><div><span>Giảm giá <%= o.coupon ? '(' + o.coupon + ')' : '' %></span><b>−<%= money(o.discount) %></b></div><% } %>
+        <% if (o.payment === 'bank') { %><div><span>💳 Chuyển khoản – nội dung</span><b><code><%= transfer %></code></b></div>
+        <div class="no-print"><span><%= o.paid_at ? '✅ Đã nhận tiền lúc ' + o.paid_at : '⏳ Chưa nhận tiền' %></span><form method="post" action="/admin/orders/<%= o.id %>/paid" class="inline"><button class="btn btn-sm <%= o.paid_at ? 'btn-light' : '' %>"><%= o.paid_at ? 'Bỏ đánh dấu' : 'Đã nhận tiền' %></button></form></div><% } %>
         <% const _pr = JSON.parse(o.promo || '{}'); if (_pr.gift && _pr.gift.text) { %><div><span>🎁 Quà tặng</span><b><%= _pr.gift.text %></b></div><% } %>
         <div><span>Phí giao hàng</span><b><%= o.shipping ? money(o.shipping) : 'Miễn phí' %></b></div>
         <div class="grand"><span>Khách cần trả (COD)</span><b><%= money(o.total) %></b></div>

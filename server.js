@@ -110,6 +110,10 @@ app.use(loyal.router({ express, hooks: { ...by('customers'),
 const bdon = require('./src/bao-don'); // gói 15: báo đơn mới qua Telegram / Zalo
 let bdRouter = null, bdInst = null;
 app.use((req, res, next) => { const i = bdon.get(); if (i !== bdInst) { bdInst = i; bdRouter = i.router({ express, hooks: by('settings') }); } bdRouter(req, res, next); });
+const mn = require('./src/mua-nhanh'); // gói 05: mua nhanh, VietQR, mua lại, đơn mất mạng
+let mnRouter = null, mnInst = null;
+app.use((req, res, next) => { const i = mn.get(); if (i !== mnInst) { mnInst = i; mnRouter = i.router({ express, hooks: {
+  getCurrentUser: r => r.customer ? { id: r.customer.id, phone: r.customer.phone, name: r.customer.name, address: r.customer.address, province: r.customer.province } : null } }); } mnRouter(req, res, next); });
 const mk = require('./src/mua-kem');
 app.use(mk.router({ express, hooks: by('affiliate') }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
@@ -132,5 +136,6 @@ if (require.main === module) {
   setInterval(() => Promise.resolve(gd.runScheduled()).catch(console.error), 24 * 3600e3); // dọn link xem thử hết hạn
   setInterval(() => Promise.resolve(loyal.runScheduled()).catch(console.error), 30 * 60e3); // voucher hết hạn, trả điểm giữ chỗ
   bdon.start(); // gửi tin báo đơn trong hàng đợi, tổng kết cuối ngày
+  setInterval(() => Promise.resolve(mn.get().runScheduled()).catch(console.error), 24 * 3600e3); // dọn bảng chống trùng cũ
 }
 module.exports = app;

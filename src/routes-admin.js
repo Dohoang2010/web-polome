@@ -214,7 +214,7 @@ r.get('/orders', need('orders'), (req, res) => {
 });
 r.get('/orders/:id', need('orders'), (req, res, next) => {
   const o = get('SELECT * FROM orders WHERE id = ?', req.params.id); if (!o) return next();
-  res.render('admin/order', {
+  res.render('admin/order', { transfer: o.payment === 'bank' ? require('../modules/mua-nhanh/server/index.js').transferInfo({ name: o.name, code: o.code }) : '',
     title: 'Đơn ' + o.code, o, items: all('SELECT * FROM order_items WHERE order_id = ?', o.id), logs: all('SELECT * FROM order_logs WHERE order_id = ? ORDER BY id DESC', o.id),
     history: get('SELECT COUNT(*) n, COALESCE(SUM(total),0) s FROM orders WHERE customer_id = ? AND status != ?', o.customer_id, 'cancelled'),
     print: req.query.print === '1',
@@ -305,7 +305,7 @@ r.post('/contacts/:id/done', need('contacts'), (req, res) => { run('UPDATE conta
 r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FROM contacts WHERE id = ?', req.params.id); res.redirect('/admin/contacts'); });
 
 // ===== Cài đặt cửa hàng =====
-const SETTING_KEYS = ['distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'flash_end', 'food_title'];
+const SETTING_KEYS = ['pay_bank_bin', 'pay_bank_account', 'pay_bank_holder', 'pay_bank_name', 'distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'flash_end', 'food_title'];
 r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', { title: 'Đối tác (affiliate)' }));
 // Trang quản trị của các gói rời: hiện trong khung admin chung (khung tải trang gốc với ?raw=1)
 const EMBED = {
@@ -365,6 +365,10 @@ r.post('/crm/webhook', need('settings'), (req, res) => {
 });
 r.post('/crm/secret', need('settings'), (req, res) => { crm.admin.newSecret(); flash(res, '/admin/crm', 'Đã đổi mã ký – nhớ báo bên CRM'); });
 r.post('/crm/test', need('settings'), async (req, res) => { await crm.admin.test(); flash(res, '/admin/crm', 'Đã gửi thử – xem kết quả ở dòng "Lần gửi gần nhất"'); });
+r.post('/orders/:id/paid', need('orders'), (req, res) => {
+  run("UPDATE orders SET paid_at = CASE WHEN paid_at = '' THEN datetime('now','localtime') ELSE '' END, updated_at = datetime('now','localtime') WHERE id = ?", int(req.params.id));
+  flash(res, '/admin/orders/' + req.params.id, 'Đã cập nhật trạng thái nhận tiền');
+});
 r.get('/settings', need('settings'), (req, res) => res.render('admin/settings', { title: 'Cài đặt cửa hàng' }));
 r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), (req, res) => {
   const b = req.body, s = {};
@@ -372,6 +376,7 @@ r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCou
   if (req.files.logo_file) s.logo = saveMedia(req.files.logo_file)[0]; else if (b.remove_logo) s.logo = '';
   if (req.files.favicon_file) s.favicon = saveMedia(req.files.favicon_file)[0];
   saveSettings(s);
+  require('./mua-nhanh').rebuild(); // tài khoản chuyển khoản mới áp dụng ngay
   flash(res, '/admin/settings', 'Đã lưu cài đặt');
 });
 
