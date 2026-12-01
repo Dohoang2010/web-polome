@@ -26,7 +26,12 @@ test/flow.test.js      Kiểm thử toàn luồng (node --test)
   Chốt kỳ: `aff.runScheduled()` mỗi 30 phút trong server.js. Chỉ Quản trị viên vào `/admin/doi-tac`. Script `ref-capture.js` ở footer. Chi tiết: `modules/doi-tac/README.md`.
 - `modules/do-chi-so/` – Đo chỉ số cho bé, chỉ chạy trên trình duyệt. Tệp tĩnh phục vụ ở `/do-chi-so/*`, trang `views/do-chi-so.ejs`
   (hotline / Zalo lấy từ Cài đặt, `apiTuVan: ''` = tắt form tư vấn). Sản phẩm gợi ý sửa ở `public/do-chi-so/cau-hinh.js`.
-- `npm test` chạy cả kiểm thử của 2 gói.
+- Đợt 1 bộ gói 04–16 (01/12/2026), dữ liệu mỗi gói ở `data/<gói>.json` (sao lưu hằng ngày cùng shop.db):
+  - `modules/loc-ship/` (gói 04) ← `src/loc-ship.js`: lọc tuổi/nhu cầu/hãng ở `/san-pham`, khối chọn theo tuổi, ô phường/xã, phí ship (`/admin/loc-ship` là nơi sửa phí).
+  - `modules/cskh/` (gói 08) ← `src/cskh.js`: đánh giá (`/admin/danh-gia`), gọi lại (`/admin/goi-lai`). Chat chưa bật cho khách (chờ HTTPS).
+  - `modules/khuyen-mai/` (gói 09) ← `src/khuyen-mai.js`: `/api/quote` và đặt đơn tính tiền qua gói (shop.quoteFull), cột `orders.promo` lưu tóm tắt; mã giảm giá cũ đã chuyển sang, bảng `coupons` không còn dùng.
+  - `modules/mua-kem/` (gói 14) ← `src/mua-kem.js`: 2 khối ở trang sản phẩm, `/admin/mua-kem`.
+- `npm test` chạy cả kiểm thử của các gói.
 
 ## Database (SQLite – 1 file `data/shop.db`)
 | Bảng | Nội dung |

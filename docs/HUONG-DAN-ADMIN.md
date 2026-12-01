@@ -34,10 +34,20 @@ biểu đồ doanh thu 30 ngày (rê chuột vào cột để xem số), sản p
 Thêm / sửa ở khung bên phải. **Thứ tự** nhỏ hiện trước trên menu và trang chủ. Biểu tượng là emoji (🍜 🥓 🥣…) hoặc tải ảnh đại diện.
 Xoá danh mục không xoá sản phẩm – sản phẩm chuyển thành "chưa phân loại".
 
-## 5. Mã giảm giá
-- **Giảm %** (có thể đặt "giảm tối đa"), **Giảm tiền**, **Miễn phí ship**.
-- Đơn tối thiểu, số lượt dùng tối đa, thời gian bắt đầu / kết thúc. Bỏ tick "Đang áp dụng" để tắt mã.
-- Mã mẫu: `POLOME10` (giảm 10%, tối đa 100K), `GIAM50K` (đơn từ 400K), `FREESHIP` (đơn từ 200K).
+## 5. Khuyến mãi & mã giảm giá (menu 🎟️)
+- **Flash sale**: chọn sản phẩm, % giảm hoặc giá flash, giờ bắt đầu / kết thúc thật (tuỳ chọn khung giờ mỗi ngày = "giờ vàng"). Trang chủ tự hiện khối + đồng hồ đếm đúng giờ kết thúc.
+- **Combo**: bộ sản phẩm giá gộp – khách bỏ đủ bộ vào giỏ là tự được giá combo.
+- **Mã giảm giá**: giảm %, giảm tiền, miễn ship; toàn shop / theo sản phẩm / riêng tư; đơn tối thiểu, giảm tối đa, hạn dùng, tổng lượt, mỗi SĐT 1 lần. Huỷ đơn → tự trả lượt.
+  Mã cũ `POLOME10`, `GIAM50K`, `FREESHIP` đã được chuyển vào đây.
+- **Quà tặng** (theo tiền / theo thùng, khách chọn vị), **Trang sự kiện** `/su-kien/...`, **Hạng khách** (đang TẮT), **Tính thử** để thử giỏ trước khi chạy.
+- Đơn có quà: xem dòng 🎁 trong trang đơn hàng để đóng gói kèm.
+
+## 5b. Mua kèm, phí ship, đánh giá, gọi lại
+- **🧺 Mua kèm & tương tự**: web tự gợi ý bộ "Mua kèm tiết kiệm" theo độ tuổi; tự đặt bộ riêng / ghim sản phẩm tương tự cho từng sản phẩm.
+- **🚚 Phí ship & nhãn lọc**: phí ship (đang đồng giá 30.000₫, freeship từ 500K), bảng giá theo vùng, giao hoả tốc (đang tắt), nhãn độ tuổi / nhu cầu / thương hiệu của từng sản phẩm (dùng cho bộ lọc).
+  Đổi phí ở đây thì nhớ sửa trang "Chính sách giao hàng" cho khớp.
+- **⭐ Đánh giá sản phẩm**: khách đã mua → hiện ngay; chưa mua → chờ bạn bấm "Cho hiện". Trả lời được từng bài.
+- **📞 Yêu cầu gọi lại**: khách để lại SĐT ở trang sản phẩm; đổi trạng thái Đã gọi / Không nghe máy / Xong / Rác.
 
 ## 6. Khách hàng
 Tự tạo khi khách đặt hàng (theo SĐT). Xem tổng chi tiêu, lịch sử mua, ghi chú nội bộ, gọi / Zalo nhanh.
