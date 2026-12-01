@@ -87,6 +87,8 @@ const DEFAULT_SETTINGS = {
   ship_fee: 30000, freeship_min: 500000, primary: '#E8552B',
   seo_title: '', seo_desc: 'Miến gà sấy thăng hoa, đặc sản, đồ ăn vặt và thực phẩm chính hãng. Giao nhanh toàn quốc, thanh toán khi nhận hàng.',
   flash_title: 'Giá sốc hôm nay', food_title: 'Món ngon nổi bật',
+  // Thông tin pháp lý người bán – bắt buộc công khai trên website bán hàng (Luật Thương mại điện tử 2025)
+  company: '', tax_code: '', license: '', representative: '', bct_link: '',
 };
 function settings() {
   const s = { ...DEFAULT_SETTINGS };

@@ -6,7 +6,12 @@ const shop = require('./shop');
 const PROVINCES = require('./provinces.json');
 
 const r = express.Router();
-const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => (k === 'ship_fee' || k === 'freeship_min') ? Number(s[k]).toLocaleString('vi-VN') + '₫' : (s[k] ?? m));
+// Điền {hotline}, {company}… trong trang nội dung theo Cài đặt; ô chưa nhập hiện "(đang cập nhật)"
+const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => {
+  if (!(k in s)) return m;
+  if (k === 'ship_fee' || k === 'freeship_min') return Number(s[k]).toLocaleString('vi-VN') + '₫';
+  return s[k] === '' ? '<em>(đang cập nhật)</em>' : s[k];
+});
 r.use((req, res, next) => {
   res.locals.cats = shop.categories();
   res.locals.footerPages = all('SELECT slug, title FROM pages WHERE in_footer = 1 ORDER BY sort, id');

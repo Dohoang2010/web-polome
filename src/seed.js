@@ -49,16 +49,7 @@ function seed({ reset = false } = {}) {
   ].forEach(b => insert('banners', b));
 
   // Trang nội dung
-  const PAGES = [
-    ['gioi-thieu', 'Giới thiệu', `<h2>Về chúng tôi</h2><p>{name} là cửa hàng thực phẩm trực tuyến chuyên các món ngon tiện lợi: miến gà sấy thăng hoa, đặc sản vùng miền, đồ ăn vặt, ngũ cốc và đồ dùng dinh dưỡng cho cả gia đình.</p><h2>Cam kết</h2><ul><li>Hàng chính hãng, có nguồn gốc rõ ràng, hạn dùng xa.</li><li>Giao hàng toàn quốc, kiểm tra hàng trước khi thanh toán.</li><li>Đổi trả trong 7 ngày nếu sản phẩm lỗi.</li></ul>`],
-    ['lien-he', 'Liên hệ', `<p>Hotline: <b>{hotline}</b> ({hours})</p><p>Email: {email}</p><p>Địa chỉ: {address}</p>`],
-    ['huong-dan-mua-hang', 'Hướng dẫn mua hàng', `<ol><li>Chọn sản phẩm, phân loại và số lượng → bấm <b>Thêm vào giỏ</b> hoặc <b>Mua ngay</b>.</li><li>Mở giỏ hàng, nhập mã giảm giá (nếu có) → <b>Thanh toán</b>.</li><li>Điền họ tên, số điện thoại, địa chỉ → <b>Đặt hàng</b>. Không bắt buộc tạo tài khoản.</li><li>Lưu lại mã đơn để <a href="/tra-cuu-don">tra cứu đơn hàng</a>.</li></ol><p>Chúng tôi sẽ gọi điện xác nhận đơn trong giờ làm việc.</p>`],
-    ['chinh-sach-giao-hang', 'Chính sách giao hàng', `<p>Giao hàng toàn quốc qua đơn vị vận chuyển. Nội thành 1–2 ngày, các tỉnh 2–4 ngày làm việc.</p><p>Phí giao hàng đồng giá <b>{ship_fee}</b>, <b>miễn phí cho đơn từ {freeship_min}</b>. Phí được hiển thị rõ trước khi đặt hàng.</p><p>Khách được đồng kiểm (mở hộp kiểm tra) trước khi thanh toán.</p>`],
-    ['chinh-sach-thanh-toan', 'Chính sách thanh toán', `<p>Hiện cửa hàng áp dụng <b>thanh toán khi nhận hàng (COD)</b>: khách kiểm tra hàng rồi trả tiền mặt cho nhân viên giao hàng.</p>`],
-    ['chinh-sach-doi-tra', 'Chính sách đổi trả', `<p>Đổi trả miễn phí trong <b>7 ngày</b> kể từ khi nhận hàng nếu sản phẩm bị lỗi, hư hỏng do vận chuyển, giao sai mẫu hoặc hết hạn sử dụng.</p><p>Liên hệ hotline {hotline} kèm mã đơn và hình ảnh sản phẩm để được hỗ trợ.</p>`],
-    ['chinh-sach-bao-mat', 'Chính sách bảo mật', `<p>Thông tin khách hàng (họ tên, số điện thoại, địa chỉ) chỉ dùng để xử lý đơn hàng và chăm sóc khách hàng, không chia sẻ cho bên thứ ba ngoài đơn vị vận chuyển.</p>`],
-  ];
-  PAGES.forEach(([slug, title, content], i) => insert('pages', { slug, title, content, sort: i + 1, in_footer: 1 }));
+  require('./policies').forEach((p, i) => insert('pages', { slug: p.slug, title: p.title, content: p.content.trim(), sort: i + 1, in_footer: 1 }));
 
   // Mã giảm giá mẫu
   insert('coupons', { code: 'POLOME10', type: 'percent', value: 10, max_discount: 100000, description: 'Giảm 10% (tối đa 100K) cho mọi đơn' });

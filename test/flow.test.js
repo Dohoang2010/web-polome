@@ -146,3 +146,14 @@ test('Chặn form gửi từ trang web khác', async () => {
   const r = await fetch(base + '/admin/login', { method: 'POST', headers: { origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' }, body: 'username=admin&password=x' });
   assert.strictEqual(r.status, 403);
 });
+
+test('Trang pháp lý: đủ 9 trang, tự điền thông tin người bán, có câu đồng ý', async () => {
+  for (const p of require('../src/policies')) {
+    const r = await req('GET', '/trang/' + p.slug);
+    assert.strictEqual(r.status, 200, p.slug);
+    assert.ok(!/\{(company|tax_code|hotline|email|address)\}/.test(r.text), 'còn ô chưa điền: ' + p.slug);
+  }
+  assert.match((await req('GET', '/trang/chinh-sach-bao-mat')).text, /Luật Bảo vệ dữ liệu cá nhân/);
+  assert.match((await req('GET', '/')).text, /Mã số thuế/);
+  assert.match((await req('GET', '/thanh-toan')).text, /Chính sách bảo mật/);
+});

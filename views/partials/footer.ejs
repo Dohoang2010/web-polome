@@ -17,7 +17,15 @@
   <div><h4>Danh mục</h4><% cats.slice(0,6).forEach(c => { %><a href="/danh-muc/<%= c.slug %>"><%= c.name %></a><% }) %></div>
   <div><h4>Hỗ trợ</h4><% footerPages.forEach(p => { %><a href="/trang/<%= p.slug %>"><%= p.title %></a><% }) %><a href="/tra-cuu-don">Tra cứu đơn hàng</a></div>
 </div>
-<div class="wrap copy">© <%= new Date().getFullYear() %> <%= site.name %>. Thanh toán khi nhận hàng (COD).</div>
+<div class="wrap copy legal">
+  <div>
+    <b><%= site.company || site.name %></b><br>
+    Mã số thuế / ĐKKD: <%= site.tax_code || '(đang cập nhật)' %><% if (site.license) { %> – cấp ngày, nơi cấp: <%= site.license %><% } %><br>
+    <% if (site.representative) { %>Người đại diện: <%= site.representative %> · <% } %>Địa chỉ: <%= site.address %> · Điện thoại: <%= site.hotline %> · Email: <%= site.email %><br>
+    © <%= new Date().getFullYear() %> <%= site.name %>. Thanh toán khi nhận hàng (COD).
+  </div>
+  <% if (site.bct_link) { %><a href="<%= site.bct_link %>" target="_blank" rel="noopener" class="bct">✔ Đã thông báo<br>Bộ Công Thương</a><% } %>
+</div>
 </footer>
 <nav class="bnav">
   <a href="/" class="<%= path === '/' ? 'on' : '' %>">🏠<span>Trang chủ</span></a>

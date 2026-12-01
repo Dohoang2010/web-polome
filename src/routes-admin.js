@@ -246,7 +246,7 @@ r.post('/contacts/:id/done', need('contacts'), (req, res) => { run('UPDATE conta
 r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FROM contacts WHERE id = ?', req.params.id); res.redirect('/admin/contacts'); });
 
 // ===== Cài đặt cửa hàng =====
-const SETTING_KEYS = ['name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'food_title'];
+const SETTING_KEYS = ['company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'food_title'];
 r.get('/settings', need('settings'), (req, res) => res.render('admin/settings', { title: 'Cài đặt cửa hàng' }));
 r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), (req, res) => {
   const b = req.body, s = {};
