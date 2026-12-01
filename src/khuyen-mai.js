@@ -18,9 +18,11 @@ const km = createPromo({
   store,
   hooks: {
     listProducts: async () => products(),
-    customerInfo: async phone => {
-      const r = get("SELECT COUNT(*) n, COALESCE(SUM(total), 0) s FROM orders WHERE phone = ? AND status != 'cancelled'", phone);
-      return { spend: r.s, hasOrdered: r.n > 0 };
+    // Chi tiêu & hạng khách do gói 16 tính (chỉ trả khi khách đăng nhập đúng SĐT – người lạ không dò được hạng)
+    customerInfo: async (phone, user) => {
+      const info = await require('./hang-qua').customerInfo(phone, user);
+      const n = get("SELECT COUNT(*) n FROM orders WHERE phone = ? AND status != 'cancelled'", phone).n;
+      return { ...info, hasOrdered: n > 0 };
     },
     // Phí ship tiêu chuẩn theo tỉnh (gói 04); mức miễn phí do gói 09 áp (cùng ngưỡng của gói 04)
     shippingFor: async ({ items, province }) => {

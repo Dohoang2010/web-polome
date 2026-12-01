@@ -100,6 +100,8 @@ app.use(async (req, res, next) => { res.locals.fp = req.path.startsWith('/admin'
 app.use('/api/crm', require('./src/crm').api); // cổng kết nối CRM (khoá API)
 const reports = require('./src/bao-cao'); // gói 10: thống kê, nguồn khách, thành viên
 app.use(reports.router({ express, hooks: { ...by('dashboard'), clientIp: req => req.ip } }));
+app.use(require('./src/hang-qua').router({ express, hooks: { // gói 16: hạng khách, chọn vị quà
+  getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name } : null } }));
 const mk = require('./src/mua-kem');
 app.use(mk.router({ express, hooks: by('affiliate') }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));

@@ -1,0 +1,33 @@
+/* Gói 16 – khối "Hạng của bạn" và khối quà / hạng ở giỏ hàng. Dùng biến màu của Polome (--primary #E8552B), có giá trị dự phòng. */
+.hq-card, .hq-box { --hq-p: var(--primary, #E8552B); --hq-line: #ead9cf; --hq-muted: #5f5650; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: #2b2522; }
+.hq-card { background: #fff; border: 1px solid var(--hq-line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+.hq-h { font-family: Lora, Georgia, serif; font-size: 20px; margin: 0 0 12px; }
+.hq-card p { margin: 8px 0; }
+.hq-muted { color: var(--hq-muted); font-size: 14px; }
+.hq-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hq-sum { display: block; font-size: 24px; }
+.hq-badge { background: var(--hq-p); color: #fff; border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: 14px; }
+.hq-bar { height: 10px; background: #f3e7e0; border-radius: 999px; overflow: hidden; margin: 12px 0 4px; }
+.hq-bar i { display: block; height: 100%; background: var(--hq-p); }
+.hq-tag { background: #fff4ee; border-left: 4px solid var(--hq-p); padding: 8px 12px; border-radius: 4px; }
+.hq-ladder { list-style: none; padding: 0; margin: 12px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.hq-ladder li { border: 1px solid var(--hq-line); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; font-size: 14px; }
+.hq-ladder li.is-done { background: #fff8f4; }
+.hq-ladder li.is-on { border: 2px solid var(--hq-p); }
+.hq-ladder small { color: var(--hq-muted); }
+.hq-ladder em { font-style: normal; font-weight: 700; color: #b23c14; }
+.hq-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: var(--hq-p); color: #fff; font-weight: 700; text-decoration: none; }
+.hq-btn:hover { filter: brightness(.95); }
+.hq-btn:focus-visible, .hq-chip:focus-within { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+.hq-box { margin: 12px 0; display: grid; gap: 8px; }
+.hq-note { margin: 0; padding: 8px 12px; border-radius: 8px; background: #f6f1ee; font-size: 14px; }
+.hq-note--tier, .hq-note--tier-wins, .hq-note--both { background: #fff4ee; }
+.hq-gift { border: 1px dashed var(--hq-p); border-radius: 8px; padding: 12px; background: #fffaf7; }
+.hq-gift p { margin: 4px 0; }
+.hq-gift--off { border-style: solid; border-color: var(--hq-line); background: #f6f1ee; }
+.hq-chips { border: 0; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.hq-chips legend { font-size: 14px; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.hq-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #b9a79c; border-radius: 999px; background: #fff; cursor: pointer; }
+.hq-chip:has(input:checked) { border-color: var(--hq-p); background: #fff1ea; font-weight: 600; }
+.hq-chip input { accent-color: var(--hq-p); width: 18px; height: 18px; margin: 0; }
+.hq-gift-text { font-size: 14px; }

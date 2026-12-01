@@ -60,8 +60,8 @@ r.get('/san-pham/:slug', async (req, res, next) => {
   res.render('product', { p, related, mk, reviews, rating, px: [['ViewContent', { content_ids: [String(p.id)], content_type: 'product', content_name: p.name, value: p.minPrice, currency: 'VND' }]], extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
 });
 
-r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
-r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));
+r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'], extraCss: ['/hang-qua/assets/hang-qua.css?v=1'] }));
+r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/hang-qua/assets/hang-qua.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'] }));
 
 // API giỏ hàng & đặt hàng
 r.post('/api/quote', async (req, res) => { try { res.json(await shop.quoteFull(req.body, req.customer)); } catch (e) { res.status(400).json({ error: e.message }); } });
@@ -131,7 +131,7 @@ r.get('/dang-xuat', (req, res) => { res.clearCookie('cus'); res.redirect('/'); }
 r.get('/tai-khoan', (req, res) => {
   if (!req.customer) return res.redirect('/dang-nhap?back=/tai-khoan');
   const orders = all('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC', req.customer.id);
-  res.render('account', { title: 'Tài khoản của tôi', orders, provinces: PROVINCES, saved: req.query.ok === '1', noindex: true });
+  res.render('account', { title: 'Tài khoản của tôi', orders, provinces: PROVINCES, saved: req.query.ok === '1', noindex: true, extraCss: ['/hang-qua/assets/hang-qua.css?v=1'], extraJs: ['/hang-qua/assets/hang-qua.js?v=1'] });
 });
 r.post('/tai-khoan', (req, res) => {
   if (!req.customer) return res.redirect('/dang-nhap');

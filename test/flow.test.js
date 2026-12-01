@@ -466,3 +466,13 @@ test('Gói 11: vai trò, nhật ký chống sửa lén, đăng nhập 2 lớp', 
   assert.strictEqual((await req('POST', '/admin/login', { body: { code: now() }, who: 'nvd2' })).location, '/admin');
   assert.strictEqual((await req('GET', '/admin/orders', { who: 'nvd2' })).status, 200);
 });
+
+test('Gói 16: khối hạng ở tài khoản, hạng không lộ cho người lạ, chi tiêu CRM được tính', async () => {
+  assert.match((await req('GET', '/tai-khoan', { who: 'cus' })).text, /data-hq-hang/);
+  assert.match((await req('GET', '/gio-hang')).text, /data-hq-gio/);
+  const anon = JSON.parse((await req('GET', '/api/hang-qua/hang-cua-toi')).text);
+  assert.ok(anon.ok && !anon.data.verified && anon.data.spend === undefined, 'chưa đăng nhập → không lộ chi tiêu');
+  const me = JSON.parse((await req('GET', '/api/hang-qua/hang-cua-toi', { who: 'cus' })).text);
+  assert.ok(me.ok, JSON.stringify(me).slice(0, 200));
+  assert.match(JSON.stringify(me), /Shop chưa bật|enabled":false/, 'giảm theo hạng đang tắt');
+});

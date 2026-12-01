@@ -1,0 +1,13 @@
+-- Gói 16 "Hạng khách & quà tặng" KHÔNG cần bảng riêng:
+--   * tổng chi tiêu đọc từ bảng đơn của Polome (hook listOrders), giữ trong bộ nhớ vài phút;
+--   * bảng hạng (mốc, %) nằm ở gói 09 (km_settings);
+--   * vị quà khách chọn nằm trong đơn: Polome lưu k.summary của gói 09 (gift.text, gift.lines) vào đơn.
+-- Vì vậy gói không có store-json.js / store-postgres.js.
+--
+-- Gợi ý chỉ mục để listOrders({ phone }) nhanh (đổi tên bảng / cột cho đúng Polome, xem trước khi chạy):
+--   PostgreSQL: CREATE INDEX IF NOT EXISTS orders_phone_idx ON orders (phone);
+--   MySQL:      CREATE INDEX orders_phone_idx ON orders (phone);
+-- Câu lệnh listOrders gợi ý:
+--   SELECT code, phone, total, status, created_at AS "createdAt" FROM orders WHERE phone = $1;
+-- Nếu Polome lưu đơn dạng JSON (cột promo/km), thêm cột chữ để admin lọc theo quà (tuỳ chọn):
+--   ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_text TEXT;   -- = k.summary.gift ? k.summary.gift.text : NULL

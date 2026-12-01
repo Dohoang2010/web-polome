@@ -93,7 +93,7 @@
       `<div class="total"><span>Tổng cộng</span><span>${money(q.total)}</span></div>`;
   }
   async function refresh(render) {
-    const q = await post('/api/quote', { items: Cart.get(), coupon: Cart.coupon.get(), ...(window.PolomeShip ? PolomeShip.quoteFields() : {}) });
+    const q = await post('/api/quote', { items: Cart.get(), coupon: Cart.coupon.get(), ...(window.PolomeShip ? PolomeShip.quoteFields() : {}), ...(window.PolomeHQ ? PolomeHQ.orderFields() : {}), phone: ($('#checkout') || {}).phone ? $('#checkout').phone.value : '' });
     window.PolomeShip && PolomeShip.setQuote(q.ship); // gói 04: cập nhật phí ở mục Vận chuyển
     // đồng bộ lại giỏ theo kết quả máy chủ (bỏ hàng hết, giảm số lượng vượt tồn)
     Cart.set(q.lines.map(l => ({ id: l.id, v: l.v, q: l.qty })));
@@ -149,6 +149,7 @@
     ['name', 'phone', 'email', 'province', 'address'].forEach(k => { if (saved[k] && !co[k].value) co[k].value = saved[k]; });
     bindCoupon(render); refresh(render);
     document.addEventListener('polome-ship:change', () => refresh(render)); // gói 04: đổi tỉnh / xã / cách giao → tính lại
+    document.addEventListener('hq:qua-doi', () => refresh(render)); // gói 16: chọn quà / giảm thay quà → tính lại
     co.addEventListener('submit', async e => {
       e.preventDefault();
       const err = $('.form-err', co), btn = $('#placeBtn'), f = Object.fromEntries(new FormData(co));
@@ -156,7 +157,7 @@
       if (bad) { err.textContent = bad; err.hidden = false; return; }
       err.hidden = true; btn.disabled = true; btn.textContent = 'Đang đặt hàng…';
       try {
-        const r = await post('/api/orders', { ...f, items: Cart.get(), coupon: Cart.coupon.get() });
+        const r = await post('/api/orders', { ...f, items: Cart.get(), coupon: Cart.coupon.get(), ...(window.PolomeHQ ? PolomeHQ.orderFields() : {}) }); // gói 16: vị quà, giảm thay quà
         if (!r.ok) throw new Error(r.error || 'Đặt hàng chưa thành công');
         localStorage.setItem('ship', JSON.stringify({ name: f.name, phone: f.phone, email: f.email, province: f.province, address: f.address }));
         Cart.set([]); Cart.coupon.set('');
