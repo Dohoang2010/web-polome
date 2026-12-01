@@ -44,6 +44,13 @@ Xoá danh mục không xoá sản phẩm – sản phẩm chuyển thành "chưa
 - **Quà tặng** (theo tiền / theo thùng, khách chọn vị), **Trang sự kiện** `/su-kien/...`, **Hạng khách** (đang TẮT), **Tính thử** để thử giỏ trước khi chạy.
 - Đơn có quà: xem dòng 🎁 trong trang đơn hàng để đóng gói kèm.
 
+## 5e. Báo đơn, chuyển khoản, điểm, hạng
+- **🔔 Báo đơn mới**: nhập mã bot Telegram / Zalo ở **Bảo mật hệ thống** → vào Báo đơn mới bấm "Gửi thử". Có tổng kết cuối ngày.
+- **Chuyển khoản VietQR**: nhập mã BIN, số tài khoản, chủ tài khoản ở **Cài đặt cửa hàng**. Đơn chuyển khoản hiện "💳 CK ⏳" trong danh sách; nhận tiền xong vào đơn bấm **Đã nhận tiền**.
+- **Mua nhanh / Mua lại**: tự có trên thẻ sản phẩm, trang sản phẩm, trang chủ, tài khoản – không cần cài.
+- **Điểm danh & Voucher**, **Giới thiệu & điểm**: đang TẮT. Bật trong từng mục sau khi chốt mức thưởng.
+- **Hạng khách**: khách xem ở trang Tài khoản; giảm giá theo hạng đang TẮT (bật ở Quà tặng & hạng).
+
 ## 5d. Người dùng, vai trò, bảo mật, nhật ký (mục Hệ thống)
 - **Người dùng**: mỗi người một tài khoản, chọn 1 trong 6 vai trò (Quản trị cao nhất, Quản lý, NV đơn hàng, NV sản phẩm, NV nội dung, Nhân viên cũ). Quyền từng vai trò xem ở **Vai trò & phân quyền**.
 - **Bảo mật hệ thống**: bật **đăng nhập 2 lớp** bằng ứng dụng Google Authenticator (nhập khoá → nhập mã 6 số). Mất điện thoại: Quản trị cao nhất bấm "Gỡ 2 lớp" ở Người dùng.

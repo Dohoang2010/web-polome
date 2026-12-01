@@ -78,6 +78,8 @@ nên **không bê nguyên** được. Quyết định:
 - [ ] Đo chỉ số: chủ shop xác nhận tuổi / nhu cầu của 3 sản phẩm chỉ Polome có và việc ưu tiên Váng sữa Calciumore (`modules/do-chi-so/public/do-chi-so/cau-hinh.js`).
 - [x] Đợt 1 bộ gói 04–16: 14 Mua kèm + tương tự, 04 Lọc tuổi + phường/xã + phí ship, 08 Đánh giá + Gọi lại, 09 Khuyến mãi (01/12/2026).
 - [x] Admin kiểu mới (theo admin cũ HCK, màu Polome) + gói 10 (Thống kê, Thành viên), 12 (Cẩm nang, Menu, SEO, Ảnh bìa – AI tắt), 13 (Giao diện, Ngày lễ, Phiên bản – phần sao lưu chưa dùng) – 01/12/2026.
+- [x] Gói 11 (vai trò, nhật ký, đăng nhập 2 lớp TOTP), 16 (hạng khách – giảm theo hạng TẮT), 07 (điểm danh / giới thiệu – TẮT), 15 (báo đơn – chờ mã bot), 05 (mua nhanh, mua lại, VietQR – chờ số tài khoản) – 01/12/2026.
+- [ ] Chưa gắn: gói 06 (OTP, quên mật khẩu – cần dịch vụ email/SMS + HTTPS), chat của gói 08 (cần HTTPS), sao lưu ngoài máy chủ của gói 13, lịch đăng Facebook (không có gói).
 - [ ] Đợt 2 (cần thông tin chủ shop): 15 báo đơn mới, 07 điểm danh/giới thiệu, 16 hạng khách, 11 phân quyền + đăng nhập 2 lớp, 13 sao lưu ngoài máy chủ + giao diện ngày lễ, 10 thống kê.
 - [ ] Đợt 3 (cần tên miền + HTTPS): 06 OTP, 05 VietQR + mua nhanh, bật Đối tác, chat (gói 08), 12 cẩm nang/menu/ảnh bìa.
 - [ ] Chủ shop xác nhận 16 nhãn sản phẩm "máy gợi ý" ở Admin › Phí ship & nhãn lọc; cân nặng thật nếu bật bảng giá theo vùng.

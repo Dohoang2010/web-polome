@@ -35,6 +35,8 @@ test/flow.test.js      Kiểm thử toàn luồng (node --test)
   - `modules/noi-dung/` (gói 12) ← `src/noi-dung.js`: `/cam-nang`, Menu, SEO theo đường dẫn, Ảnh bìa; ảnh bài viết ở `public/uploads/noi-dung`.
   - `modules/giao-dien/` (gói 13) ← `src/giao-dien.js`: theme.css chỉ nạp sau lần Xuất bản đầu; trang chủ chia khối `views/home/*.ejs` theo thứ tự trong giao diện; ngày lễ.
 - Gói 11 làm gọn trong `src/bao-mat.js`: 6 vai trò → khu vực (`canRole`), `userCan(req, area)` cho router các gói; nhật ký `admin_log` (trigger chặn UPDATE/DELETE, chuỗi băm sha256), đăng nhập 2 lớp TOTP (`admin_2fa`). Module `11-admin-san-pham-phan-quyen` gốc không chép vào vì trùng trang sản phẩm / đăng nhập của Polome.
+- Gói 16 `src/hang-qua.js` (customerInfo cho gói 09), gói 07 `src/tich-diem.js` (giảm trong shop.quoteFull, 4 trang khách bọc layout bằng `pagePart`), gói 15 `src/bao-don.js` (mã bot ở `data/bot-secrets.json`, nhập ở /admin/bao-mat), gói 05 `src/mua-nhanh.js` (đặt đơn qua `routes-shop.placeOrder`, tài khoản CK ở Cài đặt; script gói bắt submit #checkout và đã sửa để giữ ward / shipMethod / giftOptions / loyalty).
+- `data/*.json` KHÔNG đưa vào git (dữ liệu thật trên VPS).
 - Trang quản trị của gói hiện trong khung chung: route trong `src/routes-admin.js` (EMBED, *_TABS) → `views/admin/embed.ejs` (iframe `?raw=1`).
 - `npm test` chạy cả kiểm thử của các gói.
 
