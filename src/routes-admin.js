@@ -50,7 +50,7 @@ r.use((req, res, next) => {
     const seg = req.path.split('/').filter(Boolean), area = LOG_AREA[seg[0]] || seg[0], last = seg[seg.length - 1];
     const b = req.body || {}, id = seg.find(x => /^\d+$/.test(x)) || b.id || '';
     const o = seg[0] === 'orders' && id ? get('SELECT code FROM orders WHERE id = ?', id) : null;
-    const detail = [o ? 'Đơn ' + o.code : id ? '#' + id : '', b.status ? '→ ' + (shop.STATUS[b.status] || b.status) : '', b.name || b.username || b.code || b.title || ''].filter(Boolean).join(' ');
+    const detail = [o ? 'Đơn ' + o.code : id ? '#' + id : '', b.status ? '→ ' + (shop.STATUS[b.status] || b.status) : '', b.name || b.username || (seg.includes('2fa') ? '' : b.code) || b.title || ''].filter(Boolean).join(' ');
     bm.log(req, area, (LOG_ACT[last] || LOG_ACT[seg[1]] || 'Cập nhật') + (seg[0] === 'settings' ? ' cài đặt cửa hàng' : ''), detail);
   });
   next();
@@ -192,6 +192,7 @@ function orderFilter(req) {
   if (st) { w.push('status = ?'); a.push(st); }
   return { q, st, days, where: w.join(' AND '), a, kwhere: kw.join(' AND '), ka };
 }
+r.get('/don/:code', need('orders'), (req, res, next) => { const o = get('SELECT id FROM orders WHERE code = ?', String(req.params.code).toUpperCase()); o ? res.redirect('/admin/orders/' + o.id) : next(); });
 r.get('/orders/export', need('orders'), (req, res) => {
   const f = orderFilter(req);
   const rows = all(`SELECT o.*, (SELECT GROUP_CONCAT(name || CASE WHEN variant != '' THEN ' – ' || variant ELSE '' END || ' x' || qty, ' | ') FROM order_items WHERE order_id = o.id) items FROM orders o WHERE ${f.where} ORDER BY id DESC`, ...f.a);
@@ -310,7 +311,7 @@ r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', {
 const EMBED = {
   '/mua-kem': ['affiliate', 'Mua kèm & tương tự'], '/loc-ship': ['affiliate', 'Phí ship & nhãn lọc'],
   '/danh-gia': ['orders', 'Đánh giá sản phẩm'], '/goi-lai': ['orders', 'Yêu cầu gọi lại'],
-  '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'], '/noi-dung': ['pages', 'Nội dung'], '/giao-dien': ['settings', 'Giao diện'], '/tich-diem': ['customers', 'Tích điểm'],
+  '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'], '/noi-dung': ['pages', 'Nội dung'], '/giao-dien': ['settings', 'Giao diện'], '/tich-diem': ['customers', 'Tích điểm'], '/bao-don': ['settings', 'Báo đơn mới'],
 };
 const KM_TABS = { '/flash-sale': ['flash', 'Flash Sale'], '/combo': ['combo', 'Combo'], '/qua-tang': ['gift', 'Quà tặng & hạng'], '/ma-giam-gia': ['coupon', 'Mã giảm giá'], '/su-kien': ['event', 'Trang sự kiện'] };
 r.get(Object.keys(EMBED), (req, res, next) => {
@@ -401,12 +402,12 @@ function logQuery(req) {
 }
 r.get('/nhat-ky', need('users'), (req, res) => res.render('admin/nhat-ky', { title: 'Nhật ký hoạt động', ...logQuery(req), areas: all('SELECT DISTINCT area FROM admin_log ORDER BY area').map(x => x.area), check: req.query.kiem ? bm.verifyLog() : null }));
 r.get('/nhat-ky/export', need('users'), (req, res) => { bm.log(req, 'Bảo mật', 'Xuất nhật ký ra Excel'); csv(res, 'nhat-ky', ['Thời gian', 'Người thực hiện', 'Mục', 'Việc', 'Chi tiết', 'IP'], logQuery(req).rows.map(x => [x.at, x.username, x.area, x.action, x.detail, x.ip])); });
-r.get('/bao-mat', need('profile'), (req, res) => res.render('admin/bao-mat', { title: 'Bảo mật hệ thống', on2fa: !!get('SELECT 1 FROM admin_2fa WHERE user_id = ?', req.user.id), pending: null,
+r.get('/bao-mat', need('profile'), (req, res) => res.render('admin/bao-mat', { title: 'Bảo mật hệ thống', on2fa: !!get('SELECT 1 FROM admin_2fa WHERE user_id = ?', req.user.id), pending: null, bots: can(req.user, 'settings') ? require('./bao-don').secretHints() : null,
   events: can(req.user, 'users') ? all("SELECT * FROM admin_log WHERE area = 'Bảo mật' ORDER BY id DESC LIMIT 30") : [] }));
 r.post('/bao-mat/2fa/start', need('profile'), (req, res) => {
   const secret = bm.newSecret(), label = encodeURIComponent(`${res.locals.site.name}:${req.user.username}`);
   res.cookie('adm2k', secret, { httpOnly: true, sameSite: 'strict', maxAge: 600e3 });
-  res.render('admin/bao-mat', { title: 'Bảo mật hệ thống', on2fa: false, events: [], pending: { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(res.locals.site.name)}` } });
+  res.render('admin/bao-mat', { title: 'Bảo mật hệ thống', on2fa: false, events: [], bots: null, pending: { secret, uri: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(res.locals.site.name)}` } });
 });
 r.post('/bao-mat/2fa/on', need('profile'), (req, res) => {
   const secret = String(req.headers.cookie || '').match(/(?:^|; )adm2k=([A-Z2-7]{32})/)?.[1];
@@ -419,6 +420,7 @@ r.post('/bao-mat/2fa/off', need('profile'), (req, res) => {
   if (t && !bm.checkTotp(t.secret, req.body.code)) return flash(res, '/admin/bao-mat', 'Mã không đúng');
   run('DELETE FROM admin_2fa WHERE user_id = ?', req.user.id); bm.log(req, 'Bảo mật', 'Tắt đăng nhập 2 lớp'); flash(res, '/admin/bao-mat', 'Đã tắt đăng nhập 2 lớp');
 });
+r.post('/bao-mat/bot', need('settings'), (req, res) => { require('./bao-don').saveSecrets(req.body); bm.log(req, 'Bảo mật', 'Đổi mã bot báo đơn'); flash(res, '/admin/bao-mat', 'Đã lưu mã bot – vào Báo đơn mới bấm "Gửi thử"'); });
 r.post('/users/:id/reset-2fa', need('users'), (req, res) => { run('DELETE FROM admin_2fa WHERE user_id = ?', int(req.params.id)); flash(res, '/admin/users', 'Đã gỡ đăng nhập 2 lớp của tài khoản (người đó bật lại ở mục Bảo mật)'); });
 r.get('/profile', need('profile'), (req, res) => res.render('admin/profile', { title: 'Đổi mật khẩu' }));
 r.post('/profile', need('profile'), (req, res) => {

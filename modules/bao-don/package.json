@@ -1,0 +1,15 @@
+{
+  "name": "polome-bao-don-moi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gói Báo đơn mới cho Polome – nhắn đơn mới, đổi trạng thái, tổng kết ngày qua Zalo bot / Telegram / email. Chuyển từ shop cũ. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "demo:reset": "node demo/server.mjs --reset",
+    "test": "node --test",
+    "thu-kenh": "node tools/thu-kenh.mjs"
+  }
+}

@@ -181,6 +181,7 @@ function setOrderStatus(id, status, note, by) {
   if (by !== 'CRM') require('./crm').notify('order.status', o.code); // báo CRM, trừ khi chính CRM đổi
   if (o.status !== status) Promise.resolve(require('./bao-cao').orderStatusChanged(o.code, { done: 'delivered' }[status] || status, { from: o.status, by })).catch(() => {}); // lịch sử trạng thái (gói 10)
   if (status === 'cancelled' && o.status !== 'cancelled') require('./khuyen-mai').orderStatusChanged(o.code, 'cancelled'); // trả lượt mã
+  if (o.status !== status) require('./bao-don').notifyStatusChange(o.code, o.status, status, by); // gói 15
   if (o.status !== status) require('./tich-diem').orderStatusChanged(o.code, { done: 'delivered', confirmed: 'confirmed', shipping: 'confirmed' }[status] || status, { finalTotal: o.total }); // gói 07: điểm, voucher, thưởng giới thiệu
 }
 

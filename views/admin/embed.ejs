@@ -7,7 +7,7 @@
   f.addEventListener('load', function () {
     var d = f.contentDocument; if (!d) return;
     var s = d.createElement('style');
-    s.textContent = '.km-top,.ah,.ad-top,.ca-top,.ca-tabs,.km-in>h1{display:none!important} body{background:transparent!important} main{padding-top:0!important;margin-top:0!important}' + hide;
+    s.textContent = '.km-top,.ah,.ad-top,.ca-top,.ca-tabs,.km-in>h1,body>header.top,.bc-top{display:none!important} body{background:transparent!important} main{padding-top:0!important;margin-top:0!important}' + hide;
     d.head.appendChild(s);
     // link trong khung mở ra ngoài khung nếu là trang khác của admin
     d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="/admin"]'); if (a && !a.getAttribute('href').startsWith('#')) { e.preventDefault(); location.href = a.getAttribute('href'); } });

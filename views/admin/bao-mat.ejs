@@ -32,6 +32,20 @@
     </div>
   </div>
   <div>
+    <% if (bots) { %>
+    <div class="card">
+      <h3>🤖 Mã bot báo đơn (Telegram / Zalo)</h3>
+      <p class="muted small">Dán mã bot và mã chat để nhận tin báo đơn mới. Mã chỉ lưu trên máy chủ, không hiện lại đầy đủ. Ô để trống = giữ mã cũ; gõ dấu <code>-</code> = xoá.</p>
+      <form method="post" action="/admin/bao-mat/bot">
+        <label>Telegram – token bot <small class="muted"><%= bots.POLOME_BD_TELEGRAM_BOT_TOKEN || 'chưa đặt' %></small><input name="POLOME_BD_TELEGRAM_BOT_TOKEN" type="password" autocomplete="off"></label>
+        <label>Telegram – chat id <small class="muted"><%= bots.POLOME_BD_TELEGRAM_CHAT_ID || 'chưa đặt' %></small><input name="POLOME_BD_TELEGRAM_CHAT_ID" autocomplete="off"></label>
+        <label>Zalo bot – token <small class="muted"><%= bots.POLOME_BD_ZALO_BOT_TOKEN || 'chưa đặt' %></small><input name="POLOME_BD_ZALO_BOT_TOKEN" type="password" autocomplete="off"></label>
+        <label>Zalo bot – chat id <small class="muted"><%= bots.POLOME_BD_ZALO_BOT_CHAT_ID || 'chưa đặt' %></small><input name="POLOME_BD_ZALO_BOT_CHAT_ID" autocomplete="off"></label>
+        <button class="btn btn-block">💾 Lưu mã bot</button>
+      </form>
+      <p class="hint">Chưa biết chat id: lưu token trước, nhắn 1 tin cho bot, rồi vào <a href="/admin/bao-don">Báo đơn mới</a> bấm "Lấy mã chat".</p>
+    </div>
+    <% } %>
     <% if (events.length) { %>
     <div class="card">
       <h3>🔔 Sự kiện đăng nhập gần đây</h3>

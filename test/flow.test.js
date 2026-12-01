@@ -488,3 +488,14 @@ test('Gói 07: trang điểm danh / ví / giới thiệu trong khung Polome, ch�
   assert.strictEqual(q.loyaltyDiscount, 0, 'chưa bật → không giảm');
   assert.match((await req('GET', '/admin/diem-danh-voucher', { who: 'adm' })).text, /tich-diem\?raw=1#diem-danh/);
 });
+
+test('Gói 15: báo đơn mới – trang quản trị, mã bot lưu riêng, link mã đơn', async () => {
+  assert.match((await req('GET', '/admin/bao-don', { who: 'adm' })).text, /bao-don\?raw=1/);
+  assert.strictEqual((await req('GET', '/admin/bao-don')).location, '/admin/login');
+  await req('POST', '/admin/bao-mat/bot', { body: { POLOME_BD_TELEGRAM_BOT_TOKEN: '123456:ABCDEF-thu', POLOME_BD_TELEGRAM_CHAT_ID: '999' }, who: 'adm' });
+  const page = (await req('GET', '/admin/bao-mat', { who: 'adm' })).text;
+  assert.match(page, /••••-thu/); assert.doesNotMatch(page, /123456:ABCDEF/, 'không hiện lại mã đầy đủ');
+  await req('POST', '/admin/bao-mat/bot', { body: { POLOME_BD_TELEGRAM_BOT_TOKEN: '-', POLOME_BD_TELEGRAM_CHAT_ID: '-' }, who: 'adm' });
+  const o = get('SELECT id, code FROM orders LIMIT 1');
+  assert.strictEqual((await req('GET', '/admin/don/' + o.code, { who: 'adm' })).location, '/admin/orders/' + o.id);
+});

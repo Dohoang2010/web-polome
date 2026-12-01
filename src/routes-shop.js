@@ -73,6 +73,7 @@ r.post('/api/orders', async (req, res) => {
       goodsTotal: o.q.subtotal - o.q.discount, items: o.q.lines.map(l => ({ productId: l.id, qty: l.qty, price: l.price, name: l.name, category: cat(l.id) })) });
     require('./crm').notify('order.created', o.code); // báo CRM (nếu đã cài webhook)
     require('./bao-cao').orderCreated(req, { code: o.code }); // gói 10: ghi nguồn khách của đơn
+    require('./bao-don').notifyNewOrder(o.code); // gói 15: báo đơn mới cho shop
     res.json({ ok: true, code: o.code, url: `/don-hang/${o.code}?sdt=${cleanPhone(req.body.phone)}` });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });

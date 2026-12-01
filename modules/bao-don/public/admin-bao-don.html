@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Báo đơn mới – Quản trị</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Lora:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/admin/bao-don/assets/admin-bao-don.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/admin">← Quản trị</a>
+  <h1>Báo đơn mới</h1>
+  <p class="lead">Mỗi đơn, mua nhanh hay yêu cầu gọi lại sẽ được nhắn về Zalo, Telegram hoặc email của shop. Tin gửi lỗi được thử lại tự động; quá số lần thì nằm ở mục <a href="#tin-loi">Tin lỗi</a>.</p>
+</header>
+
+<main>
+  <p id="msg" class="msg" role="status" aria-live="polite" hidden></p>
+
+  <section aria-labelledby="h-kenh">
+    <h2 id="h-kenh">Kênh báo</h2>
+    <div id="channels" class="grid"><p class="muted">Đang tải…</p></div>
+    <div id="chatid" class="panel" hidden></div>
+  </section>
+
+  <section aria-labelledby="h-hang">
+    <h2 id="h-hang">Hàng đợi</h2>
+    <p id="counts" class="counts"></p>
+    <h3 id="tin-loi">Tin lỗi <span class="muted small">(gửi không được sau nhiều lần thử)</span></h3>
+    <div class="row-actions"><button type="button" id="retryAll" class="btn">Thử lại tất cả</button></div>
+    <ul id="dead" class="jobs"></ul>
+    <h3>Đang chờ gửi</h3>
+    <ul id="pending" class="jobs"></ul>
+  </section>
+
+  <section aria-labelledby="h-cai">
+    <h2 id="h-cai">Cài đặt</h2>
+    <form id="settings">
+      <fieldset>
+        <legend>Báo những loại yêu cầu nào</legend>
+        <div id="types" class="checks"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Báo khi đơn đổi sang trạng thái</legend>
+        <div id="statuses" class="checks"></div>
+        <label class="inline">Mã trạng thái khác của Polome
+          <input id="customStatus" type="text" maxlength="40" placeholder="vd: tra_hang" autocomplete="off">
+        </label>
+        <button type="button" id="addStatus" class="btn ghost">Thêm</button>
+      </fieldset>
+      <fieldset>
+        <legend>Tổng kết cuối ngày (giờ Việt Nam)</legend>
+        <label class="check"><input type="checkbox" id="dailyOn"> Gửi tổng kết mỗi ngày</label>
+        <label class="inline">Lúc <select id="dailyHour"></select> giờ</label>
+        <label class="check"><input type="checkbox" id="dailySkip"> Bỏ qua ngày không có đơn</label>
+        <p class="muted small" id="dailyInfo"></p>
+      </fieldset>
+      <div class="row-actions">
+        <button type="submit" class="btn primary">Lưu cài đặt</button>
+        <button type="button" id="dailyNow" class="btn ghost">Gửi tổng kết hôm nay ngay</button>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="h-gan">
+    <h2 id="h-gan">Đã gửi gần đây</h2>
+    <ul id="sent" class="jobs"></ul>
+  </section>
+</main>
+<script src="/admin/bao-don/assets/admin-bao-don.js" defer></script>
+</body>
+</html>
