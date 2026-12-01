@@ -13,23 +13,22 @@ function seed({ reset = false } = {}) {
 
   // Danh mục: nhóm đồ ăn (Food) luôn đứng đầu, miến số 1
   const CATS = [
-    ['Miến & món nước', 'mien', '🍜', 'Miến gà sấy thăng hoa – nấu 3 phút ngon như quán'],
-    ['Đặc sản & đồ ăn vặt', 'dac-san', '🥓', 'Bò xuyên tiêu, cơm cháy, lợn đen gác bếp'],
-    ['Ngũ cốc & thực phẩm', 'ngu-coc', '🥣', 'Ngũ cốc, granola, táo đỏ – bữa sáng nhanh gọn'],
-    ['Rong biển & ăn dặm', 'rong-bien', '🍙', 'Rong biển rắc cơm, trộn cơm Hàn Quốc'],
-    ['Sữa', 'sua', '🥛', 'Sữa tươi, sữa bột, sữa uống lợi khuẩn'],
-    ['Nước ép & đồ uống', 'do-uong', '🧃', 'Nước ép hữu cơ cho bé và cả nhà'],
-    ['Vitamin & bổ sung', 'vitamin', '💊', 'Vitamin, khoáng chất, hồng sâm'],
+    ['Food – đồ ăn vặt', 'food', '🍜', 'Miến gà, bò xuyên tiêu, cơm cháy, ngũ cốc'],
+    ['Dành cho bé', 'cho-be', '🧸', 'Sữa, nước ép, rong biển, vitamin cho bé'],
+    ['Mỹ phẩm', 'my-pham', '💄', 'Chăm sóc da, tóc và cơ thể'],
+    ['Thời trang', 'thoi-trang', '👗', 'Đồ lót, thời trang cho mẹ'],
   ];
+  // Danh mục trong sample-products.json → 4 danh mục chính
+  const GROUP = { mien: 'food', 'dac-san': 'food', 'ngu-coc': 'food', 'rong-bien': 'cho-be', sua: 'cho-be', 'do-uong': 'cho-be', vitamin: 'cho-be' };
   const catId = {};
-  CATS.forEach(([name, slug, icon, description], i) => { catId[slug] = insert('categories', { name, slug, icon, description, sort: i + 1, tpcn: slug === 'vitamin' ? 1 : 0 }); });
+  CATS.forEach(([name, slug, icon, description], i) => { catId[slug] = insert('categories', { name, slug, icon, description, sort: i + 1 }); });
 
   const products = JSON.parse(fs.readFileSync(path.join(__dirname, 'sample-products.json'), 'utf8'));
   for (const p of products) {
     const variants = p.variants.map(v => ({ ...v, old_price: v.old_price || 0 }));
     const slug = slugify(p.short || p.name);
     insert('products', {
-      name: p.name, slug, category_id: catId[p.cat], price: variants[0] ? variants[0].price : p.price, old_price: variants[0] ? variants[0].old_price : p.old_price,
+      name: p.name, slug, category_id: catId[GROUP[p.cat]], tpcn: p.cat === 'vitamin' ? 1 : 0, price: variants[0] ? variants[0].price : p.price, old_price: variants[0] ? variants[0].old_price : p.old_price,
       stock: p.stock, sold: 0, rating: 0, short_desc: p.short || '', description: p.description, usage: p.usage, highlights: p.highlights,
       images: JSON.stringify(p.images), variants: JSON.stringify(variants), unit: p.unit, origin: p.origin, featured: p.featured, priority: p.priority,
       search: searchText(p.name, p.short, slug),
@@ -42,9 +41,9 @@ function seed({ reset = false } = {}) {
   const byPri = n => { const r = get('SELECT images FROM products WHERE priority = ?', n); return r ? JSON.parse(r.images)[0] : ''; };
   [
     { title: 'Miến gà sấy thăng hoa', subtitle: 'Nước dùng ninh 8 giờ · gà, măng, nấm thật · chín sau 3 phút', image: mienImg, link: '/san-pham/' + (mien ? mien.slug : ''), button: 'Mua ngay', color: '#FFE3C2', position: 'hero', sort: 1 },
-    { title: 'Đặc sản Tây Bắc & đồ ăn vặt', subtitle: 'Bò xuyên tiêu, lợn đen khói mơ, cơm cháy giòn rụm', image: byPri(90), link: '/danh-muc/dac-san', button: 'Khám phá', color: '#FBD9D0', position: 'hero', sort: 2 },
-    { title: 'Bữa sáng 5 phút cho cả nhà', subtitle: 'Ngũ cốc, granola, táo đỏ Hotan – giảm đến 20%', image: byPri(60), link: '/danh-muc/ngu-coc', button: 'Xem ngay', color: '#E4EDD3', position: 'hero', sort: 3 },
-    { title: 'Miến gà – quà ấm cho gia đình', subtitle: 'Mua 2 hộp freeship toàn quốc', image: mienImg, link: '/danh-muc/mien', button: 'Đặt ngay', color: '#FFF1D6', position: 'side', sort: 1 },
+    { title: 'Đặc sản Tây Bắc & đồ ăn vặt', subtitle: 'Bò xuyên tiêu, lợn đen khói mơ, cơm cháy giòn rụm', image: byPri(90), link: '/danh-muc/food', button: 'Khám phá', color: '#FBD9D0', position: 'hero', sort: 2 },
+    { title: 'Bữa sáng 5 phút cho cả nhà', subtitle: 'Ngũ cốc, granola, táo đỏ Hotan – giảm đến 20%', image: byPri(60), link: '/danh-muc/food', button: 'Xem ngay', color: '#E4EDD3', position: 'hero', sort: 3 },
+    { title: 'Miến gà – quà ấm cho gia đình', subtitle: 'Mua 2 hộp freeship toàn quốc', image: mienImg, link: '/danh-muc/food', button: 'Đặt ngay', color: '#FFF1D6', position: 'side', sort: 1 },
     { title: 'Nhập mã POLOME10', subtitle: 'Giảm 10% cho đơn đầu tiên', image: byPri(85), link: '/san-pham', button: 'Mua sắm', color: '#DDEFE9', position: 'side', sort: 2 },
   ].forEach(b => insert('banners', b));
 

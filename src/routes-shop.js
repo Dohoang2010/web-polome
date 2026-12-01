@@ -45,7 +45,9 @@ function list(req, res, cat) {
 r.get('/san-pham', (req, res) => list(req, res, null));
 r.get('/danh-muc/:slug', (req, res, next) => {
   const cat = get('SELECT * FROM categories WHERE slug = ? AND active = 1', req.params.slug);
-  cat ? list(req, res, cat) : next();
+  if (cat) return list(req, res, cat);
+  const moved = { mien: 'food', 'dac-san': 'food', 'ngu-coc': 'food', 'rong-bien': 'cho-be', sua: 'cho-be', 'do-uong': 'cho-be', vitamin: 'cho-be', 'cham-soc-be': 'cho-be', 'cho-me': 'my-pham' }[req.params.slug];
+  moved ? res.redirect(301, '/danh-muc/' + moved) : next();
 });
 
 // Chi tiết sản phẩm

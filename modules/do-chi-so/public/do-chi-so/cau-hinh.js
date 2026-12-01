@@ -59,10 +59,7 @@
 
     /* Lối tắt cuối khối gợi ý */
     danhMuc: [
-      { ten: 'Vitamin & bổ sung', href: '/danh-muc/vitamin' },
-      { ten: 'Nước ép & đồ uống', href: '/danh-muc/do-uong' },
-      { ten: 'Rong biển & ăn dặm', href: '/danh-muc/rong-bien' },
-      { ten: 'Sữa', href: '/danh-muc/sua', tuThang: 24 },
+      { ten: 'Dành cho bé', href: '/danh-muc/cho-be' },
     ],
 
     sanPham: [

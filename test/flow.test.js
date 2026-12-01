@@ -29,13 +29,13 @@ test.before(() => new Promise(ok => { server = app.listen(0, () => { base = 'htt
 test.after(() => { server.close(); require('../src/db').db.close(); for (const s of ['', '-wal', '-shm']) fs.rmSync(process.env.DB_FILE + s, { force: true }); });
 
 test('Trang cửa hàng mở được, miến đứng đầu', async () => {
-  for (const u of ['/', '/san-pham', '/danh-muc/mien', '/san-pham?q=mien ga&sort=price_asc', '/gio-hang', '/thanh-toan', '/tra-cuu-don', '/trang/gioi-thieu', '/sitemap.xml', '/robots.txt']) {
+  for (const u of ['/', '/san-pham', '/danh-muc/food', '/san-pham?q=mien ga&sort=price_asc', '/gio-hang', '/thanh-toan', '/tra-cuu-don', '/trang/gioi-thieu', '/sitemap.xml', '/robots.txt']) {
     assert.strictEqual((await req('GET', u)).status, 200, u);
   }
   const list = await req('GET', '/san-pham');
   assert.ok(list.text.indexOf('Miến gà sấy thăng hoa') < list.text.indexOf('Sữa'), 'miến phải đứng trước');
   const nav = await req('GET', '/');
-  assert.ok(nav.text.indexOf('Miến &amp; món nước') < nav.text.indexOf('Sữa'), 'danh mục food phải đứng đầu');
+  assert.ok(nav.text.indexOf('Food – đồ ăn vặt') < nav.text.indexOf('Dành cho bé'), 'danh mục food phải đứng đầu');
   assert.strictEqual((await req('GET', '/san-pham/khong-co')).status, 404);
 });
 
@@ -159,7 +159,7 @@ test('Trang pháp lý: đủ 9 trang, tự điền thông tin người bán, có
 });
 
 test('Cảnh báo TPBVSK: hiện ở sản phẩm nhóm vitamin, không hiện ở miến', async () => {
-  const vit = get("SELECT p.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE c.slug = 'vitamin' LIMIT 1");
+  const vit = get('SELECT slug FROM products WHERE tpcn = 1 LIMIT 1');
   const mien = get('SELECT slug FROM products WHERE priority = 100');
   assert.match((await req('GET', '/san-pham/' + vit.slug)).text, /không phải là thuốc/);
   assert.doesNotMatch((await req('GET', '/san-pham/' + mien.slug)).text, /không phải là thuốc/);
@@ -220,7 +220,7 @@ test('Đo chỉ số cho bé: trang, file JS, menu, sitemap', async () => {
 });
 
 test('Sản phẩm nhóm Sữa hiện câu bắt buộc về sữa mẹ, miến thì không', async () => {
-  const s = get("SELECT p.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE c.slug = 'sua' AND p.active = 1");
+  const s = get("SELECT p.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE c.slug = 'cho-be' AND p.name LIKE 'Sữa%' AND p.active = 1");
   assert.match((await req('GET', '/san-pham/' + s.slug)).text, /Sữa mẹ là thức ăn tốt nhất/);
   const m = get('SELECT slug FROM products WHERE priority = 100');
   assert.doesNotMatch((await req('GET', '/san-pham/' + m.slug)).text, /Sữa mẹ là thức ăn tốt nhất/);
@@ -242,4 +242,11 @@ test('Không hiện số sao giả; "Đã bán" chỉ là đơn thật của Pol
   assert.strictEqual(get('SELECT COUNT(*) n FROM products WHERE old_price > 0 AND old_price = ROUND(price * 1.25 / 1000) * 1000').n, 0, 'không còn giá gạch tự nhân 1,25');
   const p = get('SELECT * FROM products WHERE priority = 100');
   assert.doesNotMatch((await req('GET', '/san-pham/' + p.slug)).text, /AggregateRating|★/);
+});
+
+test('4 danh mục chính; link danh mục cũ chuyển sang danh mục mới', async () => {
+  const home = (await req('GET', '/')).text;
+  for (const n of ['Food – đồ ăn vặt', 'Dành cho bé', 'Mỹ phẩm', 'Thời trang']) assert.ok(home.includes(n), n);
+  assert.strictEqual((await req('GET', '/danh-muc/mien')).location, '/danh-muc/food');
+  assert.strictEqual((await req('GET', '/danh-muc/cho-me')).location, '/danh-muc/my-pham');
 });

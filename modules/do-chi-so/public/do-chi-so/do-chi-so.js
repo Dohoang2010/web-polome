@@ -11,7 +11,7 @@
   'use strict';
   const NS = (window.PolomeDCS = window.PolomeDCS || {});
   if (NS.mount) return; // đã nạp
-  const VER = '20261201';
+  const VER = '20261202';
   const me = document.currentScript;
   const GOC = me && me.src ? me.src.replace(/[^/]*$/, '') : '/do-chi-so/';
   const TEP = [['cauHinh', 'cau-hinh.js'], ['noiDung', 'noi-dung.js'], ['tinh', 'tinh-toan.js'], ['goiY', 'goi-y.js'], ['ve', 've.js'], ['WHO', 'who-growth.js']];
