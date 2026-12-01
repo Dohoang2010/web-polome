@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
-<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, aggregateRating: rating || undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
 <div class="wrap">
   <nav class="crumbs"><a href="/">Trang chủ</a> / <% if (p.cat_slug) { %><a href="/danh-muc/<%= p.cat_slug %>"><%= p.cat_name %></a> / <% } %><span><%= p.short_desc || p.name %></span></nav>
   <div class="pd">
@@ -33,6 +33,7 @@
         <button class="btn btn-lg" id="pBuy" data-id="<%= p.id %>">Mua ngay</button>
       </div>
       <% } else { %><a class="btn btn-lg btn-block" href="tel:<%= site.hotline.replace(/\s/g,'') %>">Hết hàng – Gọi đặt trước</a><% } %>
+      <button type="button" class="btn btn-light btn-block mt" data-cskh-goi-lai="<%= p.id %>" data-cskh-name="<%= p.short_desc || p.name %>">📞 Để lại số, shop gọi lại tư vấn</button>
       <div class="pd-perks">
         <span>🚚 Freeship đơn từ <%= money(site.freeship_min) %></span><span>💵 Thanh toán khi nhận hàng</span><span>🔄 Đổi trả 7 ngày</span>
       </div>
@@ -64,6 +65,7 @@
       </table>
     </section>
     <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</p><% } %>
+    <%- reviews %>
     <% if (p.usage) { %><section><h2>Cách dùng</h2><div class="rich"><% String(p.usage).split('\n').filter(Boolean).forEach(l => { %><p><%= l %></p><% }) %></div></section><% } %>
   </div>
   <% if (mk.similar) { %><%- mk.similar %><% } else if (related.length) { %>

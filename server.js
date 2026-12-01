@@ -56,6 +56,12 @@ app.use(aff.router({
 }));
 const loc = require('./src/loc-ship');
 app.use(loc.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
+// Gói 08: đánh giá + gọi lại – nhân viên cũng xử lý được
+const staffUser = req => { const id = readSession(req, 'adm'); return id ? get('SELECT username FROM users WHERE id = ? AND active = 1', id) : null; };
+app.use(require('./src/cskh').router({ express, hooks: {
+  getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name } : null,
+  isAdmin: req => !!staffUser(req), adminName: req => (staffUser(req) || {}).username,
+} }));
 const mk = require('./src/mua-kem');
 app.use(mk.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));

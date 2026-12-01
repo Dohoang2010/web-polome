@@ -56,8 +56,11 @@ r.get('/danh-muc/:slug', (req, res, next) => {
 r.get('/san-pham/:slug', async (req, res, next) => {
   const p = shop.productBySlug(req.params.slug); if (!p) return next();
   const mk = (await require('./mua-kem').productBlocks(p.id)).html; // gói 14: Mua kèm + Sản phẩm tương tự
+  const cskh = require('./cskh'), url = res.locals.baseUrl + '/san-pham/' + p.slug; // gói 08: đánh giá của khách
+  const reviews = await cskh.renderReviewBlock({ id: p.id, name: p.name, url, image: p.image }, { withJsonLd: false });
+  const rating = await cskh.aggregateRating({ id: p.id, name: p.name, url, image: p.image });
   const related = all('SELECT * FROM products WHERE category_id = ? AND id != ? AND active = 1 ORDER BY priority DESC, sold DESC LIMIT 5', p.category_id, p.id).map(shop.prep);
-  res.render('product', { p, related, mk, extraCss: ['/mua-kem/assets/mua-kem.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
+  res.render('product', { p, related, mk, reviews, rating, extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
 });
 
 r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1'] }));

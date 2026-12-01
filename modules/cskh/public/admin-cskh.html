@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chăm sóc khách · Quản trị Polome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/cskh/assets/admin-cskh.css?v=1">
+</head>
+<body class="ca">
+<!-- Thanh trên tạm. Khi gắn vào trang quản trị Polome có thể giữ nguyên, hoặc đưa phần <main> vào khung admin sẵn có. -->
+<header class="ca-top"><div class="ca-in">
+  <div class="ca-brand"><span aria-hidden="true">P</span>Polome <small>Quản trị</small></div>
+  <span class="ca-sp"></span>
+  <a href="/admin">← Về trang quản trị</a>
+</div></header>
+<main class="ca-in">
+  <nav class="ca-tabs" aria-label="Chăm sóc khách">
+    <a href="/admin/danh-gia" data-tab="danh-gia">Đánh giá sản phẩm <b class="ca-badge" data-count="pendingReviews" hidden></b></a>
+    <a href="/admin/chat" data-tab="chat">Chat với khách <b class="ca-badge" data-count="unreadMessages" hidden></b></a>
+    <a href="/admin/goi-lai" data-tab="goi-lai">Yêu cầu gọi lại <b class="ca-badge" data-count="newCallbacks" hidden></b></a>
+  </nav>
+  <div id="caBody" aria-live="polite"><p class="ca-muted">Đang tải…</p></div>
+  <p class="ca-muted ca-small" id="caChannels"></p>
+</main>
+<div class="ca-toast" id="caToast" role="status" hidden></div>
+<script src="/cskh/assets/admin-core.js?v=1" defer></script>
+<script src="/cskh/assets/admin-danh-gia.js?v=1" defer></script>
+<script src="/cskh/assets/admin-chat.js?v=1" defer></script>
+<script src="/cskh/assets/admin-goi-lai.js?v=1" defer></script>
+</body>
+</html>

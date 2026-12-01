@@ -242,7 +242,7 @@ test('Không hiện số sao giả; "Đã bán" chỉ là đơn thật của Pol
   assert.doesNotMatch(home, /★/);
   assert.strictEqual(get('SELECT COUNT(*) n FROM products WHERE old_price > 0 AND old_price = ROUND(price * 1.25 / 1000) * 1000').n, 0, 'không còn giá gạch tự nhân 1,25');
   const p = get('SELECT * FROM products WHERE priority = 100');
-  assert.doesNotMatch((await req('GET', '/san-pham/' + p.slug)).text, /AggregateRating|★/);
+  assert.doesNotMatch((await req('GET', '/san-pham/' + p.slug)).text, /AggregateRating/, 'chưa có đánh giá thật thì không khai báo điểm');
 });
 
 test('4 danh mục chính; link danh mục cũ chuyển sang danh mục mới', async () => {
@@ -283,4 +283,21 @@ test('Gói 04: lọc theo tuổi, phí ship theo gói, kiểm phường/xã', as
   assert.strictEqual(bad.status, 400); assert.match(bad.text, /không thuộc Hà Nội/);
   assert.strictEqual((await req('GET', '/admin/loc-ship')).location, '/admin/login');
   assert.strictEqual((await req('GET', '/thanh-toan')).text.includes('dia-chi-checkout.js'), true);
+});
+
+test('Gói 08: đánh giá (chờ duyệt → hiện, có điểm cho Google) + gọi lại', async () => {
+  const p = get("SELECT * FROM products WHERE slug = 'vitamin-d3k2-pure-vitality-30ml'");
+  assert.strictEqual((await req('POST', '/api/cskh/reviews', { json: { productId: p.id, stars: 5, text: 'Không đăng nhập' } })).status, 401);
+  const r = JSON.parse((await req('POST', '/api/cskh/reviews', { who: 'cus', json: { productId: p.id, stars: 4, text: 'Bé uống dễ, giao nhanh, đóng gói kỹ.' } })).text);
+  assert.ok(r.ok, r.msg);
+  let page = (await req('GET', '/san-pham/' + p.slug)).text;
+  assert.doesNotMatch(page, /AggregateRating/, 'chưa duyệt thì chưa có điểm');
+  const list = JSON.parse((await req('GET', '/api/cskh/admin/reviews?status=pending', { who: 'adm' })).text);
+  const id = (list.list || list.items)[0].id;
+  assert.ok(JSON.parse((await req('POST', '/api/cskh/admin/reviews/' + id, { who: 'adm', json: { action: 'approve', reply: 'Cảm ơn bạn!' } })).text).ok);
+  page = (await req('GET', '/san-pham/' + p.slug)).text;
+  assert.match(page, /AggregateRating/); assert.match(page, /Bé uống dễ/);
+  assert.ok(JSON.parse((await req('POST', '/api/cskh/callback', { json: { phone: '0912000111', productId: p.id } })).text).ok);
+  assert.strictEqual((await req('GET', '/admin/goi-lai')).location, '/admin/login');
+  assert.match((await req('GET', '/api/cskh/admin/callbacks', { who: 'adm' })).text, /0912000111/);
 });
