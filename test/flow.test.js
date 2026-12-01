@@ -164,3 +164,20 @@ test('Cảnh báo TPBVSK: hiện ở sản phẩm nhóm vitamin, không hiện �
   assert.match((await req('GET', '/san-pham/' + vit.slug)).text, /không phải là thuốc/);
   assert.doesNotMatch((await req('GET', '/san-pham/' + mien.slug)).text, /không phải là thuốc/);
 });
+
+test('Bảng Thông tin sản phẩm + upload giấy tờ PDF trong Admin', async () => {
+  const p = get('SELECT * FROM products WHERE priority = 100');
+  assert.match((await req('GET', '/san-pham/' + p.slug)).text, /Tổ chức chịu trách nhiệm về hàng hoá/);
+  assert.strictEqual((await req('GET', '/admin/products/' + p.id, { who: 'adm' })).status, 200);
+  const fd = new FormData();
+  for (const k of ['name', 'slug', 'price', 'stock', 'priority']) fd.append(k, String(p[k]));
+  fd.append('id', String(p.id)); fd.append('active', 'on'); fd.append('responsible', 'Công ty CP Thực phẩm và Thương mại CF');
+  for (const img of JSON.parse(p.images)) fd.append('images', img);
+  fd.append('docfiles', new Blob(['%PDF-1.4 test'], { type: 'application/pdf' }), 'tu-cong-bo-mien.pdf');
+  assert.strictEqual((await req('POST', '/admin/products/save', { form: fd, who: 'adm' })).status, 302);
+  const after = get('SELECT * FROM products WHERE id = ?', p.id), docs = JSON.parse(after.docs);
+  assert.strictEqual(docs.length, 1); assert.strictEqual(docs[0].title, 'tu cong bo mien');
+  const page = (await req('GET', '/san-pham/' + p.slug)).text;
+  assert.match(page, /Công ty CP Thực phẩm và Thương mại CF/); assert.match(page, /tu cong bo mien/);
+  fs.rmSync(path.join(__dirname, '..', 'public', docs[0].url), { force: true });
+});

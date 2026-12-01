@@ -40,6 +40,27 @@
   </div>
   <div class="pd-tabs">
     <section><h2>Mô tả sản phẩm</h2><div class="rich"><%- /<[a-z][\s\S]*>/i.test(p.description) ? p.description : String(p.description).split('\n').filter(Boolean).map(l => '<p>' + l.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</p>').join('') %></div></section>
+    <section><h2>Thông tin sản phẩm</h2>
+      <% const na = '<em class="muted">Đang cập nhật</em>'; %>
+      <table class="spec-tbl">
+        <tr><th>Tên hàng hoá</th><td><%= p.name %></td></tr>
+        <tr><th>Đơn vị phân phối</th><td><%= site.distributor || [site.company || site.name, site.address].filter(Boolean).join(' – ') %></td></tr>
+        <tr><th>Tổ chức chịu trách nhiệm về hàng hoá</th><td><%- p.responsible ? p.responsible.replace(/&/g,'&amp;').replace(/</g,'&lt;') : na %></td></tr>
+        <% if (p.brand) { %><tr><th>Thương hiệu</th><td><%= p.brand %></td></tr><% } %>
+        <tr><th>Xuất xứ</th><td><%- p.origin ? p.origin.replace(/</g,'&lt;') : na %></td></tr>
+        <% if (p.unit) { %><tr><th>Quy cách</th><td><%= p.unit %></td></tr><% } %>
+        <% if (p.ages) { %><tr><th>Độ tuổi</th><td><%= p.ages %></td></tr><% } %>
+        <% if (p.needs) { %><tr><th>Nhu cầu</th><td><%= p.needs %></td></tr><% } %>
+        <tr><th>Hạn sử dụng</th><td><%= p.expiry || site.expiry_note %></td></tr>
+        <% if (p.docs.length || p.cat_slug !== 'thoi-trang') { %>
+        <tr><th>Kiểm nghiệm &amp; tự công bố</th><td>
+          <% if (!p.docs.length) { %><%- na %><% } %>
+          <% p.docs.forEach(d => { const pdf = /\.(pdf|jpe?g|png|webp)$/i.test(d.url); %><a class="doc-link" href="<%= d.url %>" target="_blank" rel="noopener"><%= pdf ? '📄' : '⬇' %> <%= d.title %><%= pdf ? '' : ' (tải về)' %></a><% }) %>
+        </td></tr>
+        <% } %>
+        <tr><th>Giá bán</th><td><%= site.price_note %></td></tr>
+      </table>
+    </section>
     <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</p><% } %>
     <% if (p.usage) { %><section><h2>Cách dùng</h2><div class="rich"><% String(p.usage).split('\n').filter(Boolean).forEach(l => { %><p><%= l %></p><% }) %></div></section><% } %>
   </div>

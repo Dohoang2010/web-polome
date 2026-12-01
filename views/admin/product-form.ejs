@@ -33,6 +33,20 @@
       <div class="img-list" id="imgNew"></div>
     </div>
     <div class="card">
+      <h3>Thông tin sản phẩm <small class="muted">– bảng trên trang chi tiết</small></h3>
+      <label>Tổ chức chịu trách nhiệm về hàng hoá <small class="muted">(ghi đúng tên trên giấy tờ công bố / nhà nhập khẩu)</small><input name="responsible" value="<%= p.responsible || '' %>"></label>
+      <div class="row2">
+        <label>Độ tuổi<input name="ages" value="<%= p.ages || '' %>" placeholder="VD: 1–3 tuổi, 3–6 tuổi"></label>
+        <label>Nhu cầu<input name="needs" value="<%= p.needs || '' %>" placeholder="VD: Hỗ trợ tiêu hoá, Ăn ngon"></label>
+      </div>
+      <label>Hạn sử dụng <small class="muted">(trống = “<%= site.expiry_note %>”)</small><input name="expiry" value="<%= p.expiry || '' %>"></label>
+      <label>Kiểm nghiệm & tự công bố <small class="muted">– PDF, ảnh, Word; sửa được tên hiển thị</small></label>
+      <table class="tbl" id="docRows"><tbody>
+        <% (p.docs || []).forEach(d => { %><tr><td><input name="doc_title" value="<%= d.title %>"><input type="hidden" name="doc_url" value="<%= d.url %>"></td><td class="nowrap"><a href="<%= d.url %>" target="_blank" class="btn btn-sm btn-light">Xem</a> <button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr><% }) %>
+      </tbody></table>
+      <label class="btn btn-light btn-sm mt">⬆ Thêm giấy tờ<input type="file" name="docfiles" accept=".pdf,.doc,.docx,image/*" multiple hidden onchange="this.nextElementSibling.textContent = [...this.files].map(f => f.name).join(', ')"></label><small class="muted"></small>
+    </div>
+    <div class="card">
       <h3>Phân loại & giá <small class="muted">– bỏ trống nếu sản phẩm chỉ có 1 loại</small></h3>
       <table class="tbl variants-tbl"><thead><tr><th>Tên phân loại</th><th>Giá bán</th><th>Giá gốc (gạch ngang)</th><th></th></tr></thead><tbody id="vRows">
         <% p.variants.forEach(v => { %><tr><td><input name="v_label" value="<%= v.label %>"></td><td><input name="v_price" type="number" value="<%= v.price %>"></td><td><input name="v_old" type="number" value="<%= v.old_price || 0 %>"></td><td><button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr><% }) %>

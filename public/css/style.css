@@ -312,3 +312,9 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .seller-box { background: var(--bg); border-radius: 12px; padding: 4px 18px; margin-top: 18px; font-size: 14px; }
 .rich em { color: var(--muted); }
 .tpcn-note { background: #FFF6E0; border: 1px solid #F3D48A; color: #7A5300; padding: 10px 14px; border-radius: 10px; font-size: 14px; margin: 12px 0; }
+.spec-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.spec-tbl th { width: 30%; text-align: left; font-weight: 600; color: var(--ink-2); background: var(--bg); vertical-align: top; }
+.spec-tbl th, .spec-tbl td { padding: 11px 14px; border-bottom: 1px solid var(--line); }
+.doc-link { display: block; padding: 3px 0; color: var(--primary-d); font-weight: 500; }
+.doc-link:hover { text-decoration: underline; }
+@media (max-width: 760px) { .spec-tbl th { width: 38%; padding: 9px 10px; } .spec-tbl td { padding: 9px 10px; } }

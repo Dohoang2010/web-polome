@@ -18,6 +18,12 @@
       <p class="hint">Hiện ở chân trang và tự điền vào các trang chính sách. Ô nào để trống, web hiện "(đang cập nhật)".</p>
     </div>
     <div class="card">
+      <h3>Bảng “Thông tin sản phẩm” <small class="muted">– câu mặc định cho mọi sản phẩm</small></h3>
+      <label>Đơn vị phân phối (trống = tên người bán – địa chỉ)<input name="distributor" value="<%= site.distributor %>"></label>
+      <label>Hạn sử dụng mặc định<input name="expiry_note" value="<%= site.expiry_note %>"></label>
+      <label>Ghi chú giá bán<input name="price_note" value="<%= site.price_note %>"></label>
+    </div>
+    <div class="card">
       <h3>Mạng xã hội</h3>
       <div class="row2"><label>Zalo (số điện thoại)<input name="zalo" value="<%= site.zalo %>"></label><label>Facebook (link)<input name="facebook" value="<%= site.facebook %>"></label></div>
       <div class="row2"><label>TikTok (link)<input name="tiktok" value="<%= site.tiktok %>"></label><label>YouTube (link)<input name="youtube" value="<%= site.youtube %>"></label></div>

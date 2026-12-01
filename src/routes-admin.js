@@ -17,8 +17,10 @@ const upload = multer({
     destination: UP,
     filename: (req, f, cb) => cb(null, Date.now().toString(36) + crypto.randomBytes(3).toString('hex') + (path.extname(f.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '') || '.jpg')),
   }),
-  limits: { fileSize: 8 * 1024 * 1024 },
-  fileFilter: (req, f, cb) => cb(null, /^image\/(jpeg|png|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon)$/.test(f.mimetype)),
+  limits: { fileSize: 40 * 1024 * 1024 },
+  // Ảnh: jpg/png/webp/gif/svg/ico. Giấy tờ sản phẩm (ô docfiles): thêm PDF, Word
+  fileFilter: (req, f, cb) => cb(null, /^image\/(jpeg|png|webp|gif|svg\+xml|x-icon|vnd\.microsoft\.icon)$/.test(f.mimetype)
+    || (f.fieldname === 'docfiles' && /^application\/(pdf|msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/.test(f.mimetype))),
 });
 const saveMedia = files => (files || []).map(f => { const url = '/uploads/' + f.filename; insert('media', { url, name: f.originalname.slice(0, 120), size: f.size }); return url; });
 
@@ -92,9 +94,13 @@ r.get('/products/:id', need('products'), (req, res, next) => {
   const p = shop.prep(get('SELECT * FROM products WHERE id = ?', req.params.id)); if (!p) return next();
   res.render('admin/product-form', { title: 'Sửa sản phẩm', p, cats: all('SELECT * FROM categories ORDER BY sort') });
 });
-r.post('/products/save', need('products'), upload.array('files', 20), (req, res) => {
+r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCount: 20 }, { name: 'docfiles', maxCount: 20 }]), (req, res) => {
   const b = req.body, id = int(b.id);
-  const images = [].concat(b.images || []).filter(Boolean).concat(saveMedia(req.files));
+  const images = [].concat(b.images || []).filter(Boolean).concat(saveMedia(req.files.files));
+  // Giấy tờ: giữ các dòng cũ (đổi tên được), thêm file mới (tên lấy theo tên file)
+  const titles = [].concat(b.doc_title || []);
+  const docs = [].concat(b.doc_url || []).map((url, i) => ({ title: String(titles[i] || '').trim() || 'Giấy tờ', url })).filter(d => d.url)
+    .concat((req.files.docfiles || []).map(f => ({ title: f.originalname.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), url: '/uploads/' + f.filename })));
   const variants = [].concat(b.v_label || []).map((label, i) => ({ label: String(label).trim(), price: int([].concat(b.v_price)[i]), old_price: int([].concat(b.v_old)[i]) })).filter(v => v.label && v.price > 0);
   let slug = slugify(b.slug || b.name);
   if (get('SELECT 1 FROM products WHERE slug = ? AND id != ?', slug, id)) slug += '-' + Date.now().toString(36).slice(-4);
@@ -104,6 +110,7 @@ r.post('/products/save', need('products'), upload.array('files', 20), (req, res)
     stock: int(b.stock), sold: int(b.sold), rating: Math.min(5, Math.max(0, parseFloat(b.rating) || 5)),
     short_desc: b.short_desc || '', description: b.description || '', usage: b.usage || '', highlights: b.highlights || '',
     images: JSON.stringify(images), variants: JSON.stringify(variants), unit: b.unit || '', origin: b.origin || '',
+    responsible: b.responsible || '', ages: b.ages || '', needs: b.needs || '', expiry: b.expiry || '', docs: JSON.stringify(docs),
     featured: b.featured ? 1 : 0, tpcn: b.tpcn ? 1 : 0, priority: int(b.priority), active: b.active ? 1 : 0, seo_title: b.seo_title || '', seo_desc: b.seo_desc || '',
   };
   data.search = searchText(data.name, data.short_desc, data.brand, data.sku);
@@ -246,7 +253,7 @@ r.post('/contacts/:id/done', need('contacts'), (req, res) => { run('UPDATE conta
 r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FROM contacts WHERE id = ?', req.params.id); res.redirect('/admin/contacts'); });
 
 // ===== Cài đặt cửa hàng =====
-const SETTING_KEYS = ['company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'food_title'];
+const SETTING_KEYS = ['distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'food_title'];
 r.get('/settings', need('settings'), (req, res) => res.render('admin/settings', { title: 'Cài đặt cửa hàng' }));
 r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), (req, res) => {
   const b = req.body, s = {};

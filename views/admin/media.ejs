@@ -1,7 +1,7 @@
 <%- include('_head') %>
 <form method="post" action="/admin/media/upload" enctype="multipart/form-data" class="card dropzone" id="dropForm">
   <p><b>Kéo thả ảnh vào đây</b> hoặc <label class="btn btn-sm">chọn ảnh<input type="file" name="files" accept="image/*" multiple hidden onchange="this.form.submit()"></label></p>
-  <p class="muted small">JPG, PNG, WEBP, GIF · tối đa 8MB/ảnh · nên dùng ảnh vuông ≥ 800px cho sản phẩm</p>
+  <p class="muted small">JPG, PNG, WEBP, GIF · tối đa 40MB/ảnh · nên dùng ảnh vuông ≥ 800px cho sản phẩm</p>
 </form>
 <div class="card">
   <p class="muted"><%= items.length %> ảnh. Bấm “Copy link” để dán vào nội dung.</p>

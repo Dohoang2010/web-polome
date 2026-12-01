@@ -63,6 +63,12 @@ CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
 const addCol = (t, c, def) => { if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`); };
 addCol('categories', 'tpcn', 'INTEGER DEFAULT 0'); // 1 = cả danh mục là thực phẩm bảo vệ sức khoẻ
 addCol('products', 'tpcn', 'INTEGER DEFAULT 0');
+// Bảng "Thông tin sản phẩm"
+addCol('products', 'responsible', "TEXT DEFAULT ''"); // Tổ chức chịu trách nhiệm về hàng hoá
+addCol('products', 'ages', "TEXT DEFAULT ''");        // Độ tuổi
+addCol('products', 'needs', "TEXT DEFAULT ''");       // Nhu cầu
+addCol('products', 'expiry', "TEXT DEFAULT ''");      // Hạn sử dụng (trống = dùng câu mặc định trong Cài đặt)
+addCol('products', 'docs', "TEXT DEFAULT '[]'");      // Giấy tờ: [{title, url}]
 
 // Hàm tiện dụng
 const all = (sql, ...p) => db.prepare(sql).all(...p);
@@ -94,6 +100,9 @@ const DEFAULT_SETTINGS = {
   flash_title: 'Giá sốc hôm nay', food_title: 'Món ngon nổi bật',
   // Thông tin pháp lý người bán – bắt buộc công khai trên website bán hàng (Luật Thương mại điện tử 2025)
   company: '', tax_code: '', license: '', representative: '', bct_link: '',
+  // Bảng "Thông tin sản phẩm" – câu mặc định cho mọi sản phẩm
+  distributor: '', expiry_note: 'Còn tối thiểu 6 tháng kể từ ngày giao',
+  price_note: 'Đã bao gồm thuế (nếu có) và phí đóng gói, chưa bao gồm phí vận chuyển',
 };
 function settings() {
   const s = { ...DEFAULT_SETTINGS };

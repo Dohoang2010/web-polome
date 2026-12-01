@@ -10,6 +10,7 @@ const STATUS = {
 function prep(p) {
   if (!p) return p;
   p.images = JSON.parse(p.images || '[]');
+  p.docs = JSON.parse(p.docs || '[]');
   p.variants = JSON.parse(p.variants || '[]');
   p.image = p.images[0] || '/img/no-image.svg';
   p.highlightList = String(p.highlights || '').split('\n').map(s => s.trim()).filter(Boolean);
