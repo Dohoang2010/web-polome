@@ -476,3 +476,15 @@ test('Gói 16: khối hạng ở tài khoản, hạng không lộ cho người l
   assert.ok(me.ok, JSON.stringify(me).slice(0, 200));
   assert.match(JSON.stringify(me), /Shop chưa bật|enabled":false/, 'giảm theo hạng đang tắt');
 });
+
+test('Gói 07: trang điểm danh / ví / giới thiệu trong khung Polome, chương trình đang tắt không giảm tiền', async () => {
+  for (const u of ['/diem-danh', '/vi-voucher', '/vi-diem', '/gioi-thieu-ban-be']) {
+    const t = (await req('GET', u, { who: 'cus' })).text;
+    assert.match(t, /class="nav"/, u + ' có header Polome'); assert.match(t, /tich-diem\.js/, u);
+  }
+  assert.match((await req('GET', '/thanh-toan')).text, /plUuDai/);
+  const p = get('SELECT id FROM products WHERE priority = 100');
+  const q = JSON.parse((await req('POST', '/api/quote', { who: 'cus', json: { items: [{ id: p.id, q: 1 }], loyalty: { points: 999999999, useReferral: true } } })).text);
+  assert.strictEqual(q.loyaltyDiscount, 0, 'chưa bật → không giảm');
+  assert.match((await req('GET', '/admin/diem-danh-voucher', { who: 'adm' })).text, /tich-diem\?raw=1#diem-danh/);
+});

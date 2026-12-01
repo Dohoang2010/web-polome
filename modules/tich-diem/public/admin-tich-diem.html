@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Điểm danh, giới thiệu & ví điểm · Quản trị Polome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tich-diem/assets/admin-tich-diem.css?v=1">
+</head>
+<body class="ta">
+<!-- Thanh trên tạm. Khi gắn vào trang quản trị Polome có thể giữ nguyên, hoặc đưa phần <main> vào khung admin sẵn có. -->
+<header class="ta-top"><div class="ta-in">
+  <div class="ta-brand"><span aria-hidden="true">P</span>Polome <small>Quản trị</small></div>
+  <span class="ta-sp"></span>
+  <a href="/diem-danh" target="_blank" rel="noopener">Trang điểm danh ↗</a>
+  <a href="/admin">← Về trang quản trị</a>
+</div></header>
+<main class="ta-in">
+  <h1>Điểm danh, giới thiệu & ví điểm</h1>
+  <p class="ta-muted ta-small" style="margin:0">Điểm danh hằng ngày, voucher, giới thiệu bạn bè, ví điểm của khách. Chat với khách nằm ở gói khác; đối tác affiliate ở mục Đối tác.</p>
+  <nav class="ta-tabs" id="taTabs" aria-label="Mục quản trị"></nav>
+  <div id="taBody" aria-live="polite"><p class="ta-muted">Đang tải…</p></div>
+</main>
+<dialog class="ta-dlg" id="taDlg"><form method="dialog" id="taDlgForm"></form></dialog>
+<div class="ta-toast" id="taToast" role="status" hidden></div>
+<script src="/tich-diem/assets/admin-core.js?v=1" defer></script>
+<script src="/tich-diem/assets/admin-diem-danh.js?v=1" defer></script>
+<script src="/tich-diem/assets/admin-gioi-thieu.js?v=1" defer></script>
+<script src="/tich-diem/assets/admin-diem.js?v=1" defer></script>
+</body>
+</html>

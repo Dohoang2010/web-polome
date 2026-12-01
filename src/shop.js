@@ -102,6 +102,14 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
     q = toPolomeQuote(k.quote); summary = k.summary;
   } else q = await km.quote(b, user);
   q.errors = [...base.errors, ...(q.errors || [])];
+  // Gói 07: giảm giới thiệu / voucher / điểm (chương trình tắt → 0)
+  const L = body.loyalty || {}, loyal = require('./tich-diem');
+  const lin = { orderCode, phone: body.phone, goodsTotal: q.subtotal - q.discount, otherDiscount: q.discount, orderTotal: q.total,
+    lines: base.lines.map(l => ({ productId: l.id, total: l.price * l.qty })), voucherCode: L.voucherCode, points: L.points, useReferral: L.useReferral, referralCode: L.referralCode };
+  const lu = (L.voucherCode || L.points || L.useReferral) ? (orderCode ? await loyal.reserve(user, lin) : await loyal.quote(user, lin)) : null;
+  if (lu && lu.ok === false && orderCode && lu.code !== 'ERROR') { await require('./khuyen-mai').orderStatusChanged(orderCode, 'cancelled'); throw new Error(lu.msg); }
+  q.loyaltyDiscount = lu && lu.ok !== false ? Math.min(Math.max(0, q.subtotal - q.discount), lu.totalDiscount || 0) : 0;
+  if (q.loyaltyDiscount) { q.discount += q.loyaltyDiscount; if (summary) summary.loyalty = { discount: q.loyaltyDiscount, voucher: L.voucherCode || '', points: lu.pointsUsed || 0 }; }
   const ship = await loc.quote({ province: body.province, method: body.shipMethod, subtotal: q.subtotal - q.discount, freeshipCoupon: q.shipping === 0,
     lines: base.lines.map(l => ({ slug: l.slug, qty: l.qty, price: l.price, basePrice: l.basePrice })) });
   if (ship.method === 'express') { q.shipping = ship.fee; q.freeshipMin = 0; } // hoả tốc: phí cố định, không freeship
@@ -153,7 +161,8 @@ async function createOrder(body, customer) {
     }
     insert('order_logs', { order_id: orderId, status: 'pending', note: 'Khách đặt hàng', by_user: 'Khách' });
     return { code, total: q.total, q, phone };
-  }); } catch (e) { km.orderStatusChanged(code, 'cancelled'); throw e; }
+  }); } catch (e) { km.orderStatusChanged(code, 'cancelled'); if (q.loyaltyDiscount) require('./tich-diem').release(code); throw e; }
+  finally { if (q.loyaltyDiscount && get('SELECT 1 FROM orders WHERE code = ?', code)) require('./tich-diem').orderCreated(code); }
 }
 
 // Đổi trạng thái đơn; huỷ thì hoàn kho, mở lại từ huỷ thì trừ kho lại
@@ -172,6 +181,7 @@ function setOrderStatus(id, status, note, by) {
   if (by !== 'CRM') require('./crm').notify('order.status', o.code); // báo CRM, trừ khi chính CRM đổi
   if (o.status !== status) Promise.resolve(require('./bao-cao').orderStatusChanged(o.code, { done: 'delivered' }[status] || status, { from: o.status, by })).catch(() => {}); // lịch sử trạng thái (gói 10)
   if (status === 'cancelled' && o.status !== 'cancelled') require('./khuyen-mai').orderStatusChanged(o.code, 'cancelled'); // trả lượt mã
+  if (o.status !== status) require('./tich-diem').orderStatusChanged(o.code, { done: 'delivered', confirmed: 'confirmed', shipping: 'confirmed' }[status] || status, { finalTotal: o.total }); // gói 07: điểm, voucher, thưởng giới thiệu
 }
 
 module.exports = { STATUS, prep, listProducts, productBySlug, categories, checkCoupon, quote, quoteFull, createOrder, setOrderStatus };

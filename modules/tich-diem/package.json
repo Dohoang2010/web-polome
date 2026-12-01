@@ -1,0 +1,14 @@
+{
+  "name": "polome-diem-danh-gioi-thieu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gói Điểm danh hằng ngày, ví voucher, giới thiệu bạn bè, ví điểm cho Polome – chuyển từ hệ thống của shop cũ. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "demo:reset": "node demo/server.mjs --reset",
+    "test": "node --test"
+  }
+}

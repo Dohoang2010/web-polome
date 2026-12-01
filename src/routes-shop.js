@@ -61,7 +61,7 @@ r.get('/san-pham/:slug', async (req, res, next) => {
 });
 
 r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'], extraCss: ['/hang-qua/assets/hang-qua.css?v=1'] }));
-r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/hang-qua/assets/hang-qua.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'] }));
+r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/hang-qua/assets/hang-qua.css?v=1', '/tich-diem/assets/tich-diem.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1', '/tich-diem/assets/uu-dai-thanh-toan.js?v=1'] }));
 
 // API giỏ hàng & đặt hàng
 r.post('/api/quote', async (req, res) => { try { res.json(await shop.quoteFull(req.body, req.customer)); } catch (e) { res.status(400).json({ error: e.message }); } });
@@ -112,7 +112,9 @@ r.post('/dang-nhap', (req, res) => {
   if (tooMany(req.ip)) return res.render('auth', { title: 'Đăng nhập', mode: 'login', err: 'Bạn thử sai quá nhiều lần, vui lòng đợi 15 phút.', back, noindex: true });
   const c = get('SELECT * FROM customers WHERE phone = ?', phone);
   if (!c || !checkPassword(req.body.password, c.password)) { addFail(req.ip); return res.render('auth', { title: 'Đăng nhập', mode: 'login', err: 'Số điện thoại hoặc mật khẩu không đúng', back, noindex: true }); }
-  clearFail(req.ip); setSession(res, 'cus', c.id); res.redirect(back);
+  clearFail(req.ip); setSession(res, 'cus', c.id);
+  require('./tich-diem').afterLogin({ phone: c.phone }).catch(() => {}); // gói 07: tự điểm danh (khi chương trình bật)
+  res.redirect(back);
 });
 r.post('/dang-ky', (req, res) => {
   const phone = cleanPhone(req.body.phone), name = String(req.body.name || '').trim().slice(0, 100), back = safeBack(req.body.back);
@@ -124,7 +126,9 @@ r.post('/dang-ky', (req, res) => {
   if (c && c.password) return fail('Số điện thoại đã có tài khoản, vui lòng đăng nhập');
   // Khách đã từng đặt hàng (chưa có mật khẩu) → nhận lại lịch sử đơn
   const id = c ? (update('customers', c.id, { name, password: hashPassword(req.body.password) }), c.id) : insert('customers', { name, phone, email: String(req.body.email || '').slice(0, 100), password: hashPassword(req.body.password) });
-  setSession(res, 'cus', id); res.redirect(back);
+  setSession(res, 'cus', id);
+  Promise.resolve(require('./tich-diem').afterSignup({ phone }, req.body.ref)).catch(() => {}); // gói 07: mã giới thiệu
+  res.redirect(back);
 });
 r.get('/dang-xuat', (req, res) => { res.clearCookie('cus'); res.redirect('/'); });
 

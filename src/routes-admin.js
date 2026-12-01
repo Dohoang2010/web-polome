@@ -310,7 +310,7 @@ r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', {
 const EMBED = {
   '/mua-kem': ['affiliate', 'Mua kèm & tương tự'], '/loc-ship': ['affiliate', 'Phí ship & nhãn lọc'],
   '/danh-gia': ['orders', 'Đánh giá sản phẩm'], '/goi-lai': ['orders', 'Yêu cầu gọi lại'],
-  '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'], '/noi-dung': ['pages', 'Nội dung'], '/giao-dien': ['settings', 'Giao diện'],
+  '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'], '/noi-dung': ['pages', 'Nội dung'], '/giao-dien': ['settings', 'Giao diện'], '/tich-diem': ['customers', 'Tích điểm'],
 };
 const KM_TABS = { '/flash-sale': ['flash', 'Flash Sale'], '/combo': ['combo', 'Combo'], '/qua-tang': ['gift', 'Quà tặng & hạng'], '/ma-giam-gia': ['coupon', 'Mã giảm giá'], '/su-kien': ['event', 'Trang sự kiện'] };
 r.get(Object.keys(EMBED), (req, res, next) => {
@@ -331,6 +331,8 @@ r.get(Object.keys(GD_TABS), need('settings'), (req, res) => {
   const [tab, title] = GD_TABS[req.path];
   res.render('admin/embed', { title, src: '/admin/giao-dien?raw=1#' + tab, hide: 'body>header.top,nav.tabs{display:none!important}' });
 });
+r.get('/diem-danh-voucher', need('customers'), (req, res) => res.render('admin/embed', { title: 'Điểm danh & Voucher', src: '/admin/tich-diem?raw=1#diem-danh', hide: '.ta-top,.ta-in>h1,.ta-in>h1+p,#taTabs a[href="#gioi-thieu"],#taTabs a[href="#vi-diem"]{display:none!important}' }));
+r.get('/gioi-thieu-diem', need('customers'), (req, res) => res.render('admin/embed', { title: 'Giới thiệu & điểm', src: '/admin/tich-diem?raw=1#gioi-thieu', hide: '.ta-top,.ta-in>h1,.ta-in>h1+p,#taTabs a[href="#diem-danh"]{display:none!important}' }));
 r.get(Object.keys(KM_TABS), need('coupons'), (req, res) => {
   const [tab, title] = KM_TABS[req.path];
   res.render('admin/embed', { title, src: '/admin/khuyen-mai?raw=1#/' + tab, hide: '#kmTabs,#kmClock{display:none!important}' });

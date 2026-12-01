@@ -37,9 +37,10 @@
 <% if (site.zalo) { %><a class="float-zalo" href="https://zalo.me/<%= site.zalo.replace(/\D/g,'') %>" target="_blank" rel="noopener" aria-label="Chat Zalo">Zalo</a><% } %>
 <div class="toast" hidden></div>
 <% (typeof preJs !== 'undefined' ? preJs : []).forEach(s => { %><script src="<%= s %>" defer></script><% }) %>
-<script src="/js/app.js?v=6" defer></script>
+<script src="/js/app.js?v=7" defer></script>
 <% (typeof extraJs !== 'undefined' ? extraJs : []).forEach(s => { %><script src="<%= s %>" defer></script><% }) %>
 <script src="/doi-tac/assets/ref-capture.js?v=1" defer></script>
 <script src="/bao-cao/assets/theo-doi.js?v=1" defer></script>
+<script src="/tich-diem/assets/bat-ma-gioi-thieu.js?v=1" defer></script>
 </body>
 </html>

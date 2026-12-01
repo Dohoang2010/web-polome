@@ -102,6 +102,11 @@ const reports = require('./src/bao-cao'); // gói 10: thống kê, nguồn khác
 app.use(reports.router({ express, hooks: { ...by('dashboard'), clientIp: req => req.ip } }));
 app.use(require('./src/hang-qua').router({ express, hooks: { // gói 16: hạng khách, chọn vị quà
   getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name } : null } }));
+const loyal = require('./src/tich-diem'); // gói 07: điểm danh, giới thiệu bạn bè, ví điểm / voucher
+for (const [p, file] of Object.entries({ '/diem-danh': 'diem-danh.html', '/vi-voucher': 'vi-voucher.html', '/vi-diem': 'vi-diem.html', '/gioi-thieu-ban-be': 'gioi-thieu-ban-be.html' }))
+  app.get(p, (req, res) => { const x = loyal.pagePart(file); res.render('raw-page', { title: x.title, extraHead: x.head, body: x.body, noindex: true }); });
+app.use(loyal.router({ express, hooks: { ...by('customers'),
+  getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name, email: req.customer.email } : null } }));
 const mk = require('./src/mua-kem');
 app.use(mk.router({ express, hooks: by('affiliate') }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
@@ -122,5 +127,6 @@ if (require.main === module) {
   setInterval(() => aff.runScheduled().catch(console.error), 30 * 60 * 1000); // tự chốt kỳ hoa hồng ngày 10
   setInterval(() => Promise.resolve(reports.runScheduled()).catch(console.error), 24 * 3600e3); // dọn số liệu truy cập cũ
   setInterval(() => Promise.resolve(gd.runScheduled()).catch(console.error), 24 * 3600e3); // dọn link xem thử hết hạn
+  setInterval(() => Promise.resolve(loyal.runScheduled()).catch(console.error), 30 * 60e3); // voucher hết hạn, trả điểm giữ chỗ
 }
 module.exports = app;
