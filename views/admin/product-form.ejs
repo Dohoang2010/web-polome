@@ -15,10 +15,9 @@
       <label>Mô tả chi tiết</label>
       <div class="editor" data-editor="description"><div class="ed-bar"><button type="button" data-cmd="bold"><b>B</b></button><button type="button" data-cmd="italic"><i>I</i></button><button type="button" data-cmd="formatBlock" data-val="h2">H2</button><button type="button" data-cmd="insertUnorderedList">• Danh sách</button><button type="button" data-cmd="createLink">🔗 Link</button><button type="button" data-cmd="insertImage">🖼 Ảnh</button><button type="button" data-html>&lt;/&gt; HTML</button></div><div class="ed-area" contenteditable="true"></div><textarea name="description" hidden><%= p.description || '' %></textarea></div>
       <label class="mt">Cách dùng / bảo quản<textarea name="usage" rows="3"><%= p.usage || '' %></textarea></label>
-      <div class="row3">
+      <div class="row2">
         <label>Quy cách<input name="unit" value="<%= p.unit || '' %>" placeholder="VD: Hộp 6 gói"></label>
         <label>Xuất xứ<input name="origin" value="<%= p.origin || '' %>"></label>
-        <label>Đánh giá (0–5)<input name="rating" type="number" step="0.1" min="0" max="5" value="<%= p.rating ?? 5 %>"></label>
       </div>
     </div>
     <div class="card">

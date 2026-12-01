@@ -227,10 +227,19 @@ test('Sản phẩm nhóm Sữa hiện câu bắt buộc về sữa mẹ, miến 
 });
 
 test('Đồng hồ giá sốc chỉ hiện khi admin đặt ngày kết thúc thật', async () => {
-  const { saveSettings } = require('../src/db');
+  const { saveSettings, run } = require('../src/db');
+  run('UPDATE products SET old_price = price + 10000 WHERE priority = 100'); // có 1 sản phẩm giảm giá thật
   assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
   saveSettings({ flash_end: '2099-12-31T23:59' });
   assert.match((await req('GET', '/')).text, /data-end="2099-12-31T16:59:00.000Z"/);
   saveSettings({ flash_end: '2000-01-01T00:00' });
   assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
+});
+
+test('Không hiện số sao giả; "Đã bán" chỉ là đơn thật của Polome', async () => {
+  const home = (await req('GET', '/')).text;
+  assert.doesNotMatch(home, /★/);
+  assert.strictEqual(get('SELECT COUNT(*) n FROM products WHERE old_price > 0 AND old_price = ROUND(price * 1.25 / 1000) * 1000').n, 0, 'không còn giá gạch tự nhân 1,25');
+  const p = get('SELECT * FROM products WHERE priority = 100');
+  assert.doesNotMatch((await req('GET', '/san-pham/' + p.slug)).text, /AggregateRating|★/);
 });

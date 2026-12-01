@@ -1,6 +1,6 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
-<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, aggregateRating: p.sold ? { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: Math.max(1, Math.round(p.sold / 5)) } : undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
 <div class="wrap">
   <nav class="crumbs"><a href="/">Trang chủ</a> / <% if (p.cat_slug) { %><a href="/danh-muc/<%= p.cat_slug %>"><%= p.cat_name %></a> / <% } %><span><%= p.short_desc || p.name %></span></nav>
   <div class="pd">
@@ -10,7 +10,7 @@
     </div>
     <div class="pd-info">
       <h1><%= p.name %></h1>
-      <div class="card-meta">★ <%= p.rating %><% if (p.sold) { %> · Đã bán <%= p.sold %><% } %><% if (p.sku) { %> · Mã: <%= p.sku %><% } %></div>
+      <div class="card-meta"><%= [p.sold >= 10 ? 'Đã bán ' + p.sold : '', p.sku ? 'Mã: ' + p.sku : ''].filter(Boolean).join(' · ') %></div>
       <div class="pd-price">
         <b id="pPrice"><%= money(p.variants.length ? p.variants[0].price : p.price) %></b>
         <s id="pOld"><%= (p.variants.length ? p.variants[0].old_price : p.old_price) > (p.variants.length ? p.variants[0].price : p.price) ? money(p.variants.length ? p.variants[0].old_price : p.old_price) : '' %></s>

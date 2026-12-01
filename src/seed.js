@@ -26,11 +26,11 @@ function seed({ reset = false } = {}) {
 
   const products = JSON.parse(fs.readFileSync(path.join(__dirname, 'sample-products.json'), 'utf8'));
   for (const p of products) {
-    const variants = p.variants.map(v => ({ ...v, old_price: v.old_price || Math.round(v.price * 1.25 / 1000) * 1000 }));
+    const variants = p.variants.map(v => ({ ...v, old_price: v.old_price || 0 }));
     const slug = slugify(p.short || p.name);
     insert('products', {
       name: p.name, slug, category_id: catId[p.cat], price: variants[0] ? variants[0].price : p.price, old_price: variants[0] ? variants[0].old_price : p.old_price,
-      stock: p.stock, sold: p.sold, rating: p.rating, short_desc: p.short || '', description: p.description, usage: p.usage, highlights: p.highlights,
+      stock: p.stock, sold: 0, rating: 0, short_desc: p.short || '', description: p.description, usage: p.usage, highlights: p.highlights,
       images: JSON.stringify(p.images), variants: JSON.stringify(variants), unit: p.unit, origin: p.origin, featured: p.featured, priority: p.priority,
       search: searchText(p.name, p.short, slug),
     });

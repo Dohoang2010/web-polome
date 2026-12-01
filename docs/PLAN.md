@@ -61,7 +61,7 @@ nên **không bê nguyên** được. Quyết định:
 - [x] Kiểm tra tay trên trình duyệt: luồng Mua ngay → thanh toán → áp mã → đặt hàng; dashboard; giao diện mobile.
 
 ### Dữ liệu (01/12/2026)
-- [x] 20 sản phẩm mẫu tạo lúc cài đặt (ảnh trong `public/img/sample/`). **Giá gạch ngang của 20 sản phẩm này là giá tự đặt (+25%)** → cần sửa lại.
+- [x] 20 sản phẩm mẫu tạo lúc cài đặt (ảnh trong `public/img/sample/`). Đã bỏ giá gạch tự đặt (+25%), "Đã bán" chỉ đếm đơn thật, bỏ số sao (chưa có đánh giá) – bản lưu trước khi xoá: `/var/backups/polome/shop-truoc-xoa-gia-gach.db`.
 - [x] Nhập thêm 49 sản phẩm còn lại từ Hương Chất Kids (trừ đồ lưu niệm) bằng `tools/import-products.js`, giữ nguyên giá gốc của shop cũ;
   thêm 3 danh mục *Dành cho mẹ*, *Thời trang*, *Chăm sóc bé* (đứng sau nhóm Food). Ảnh nằm trong `public/uploads/` trên VPS (không có trong git, đã được sao lưu hằng ngày).
   Bản DB trước khi nhập: `/var/backups/polome/shop-truoc-nhap-kids.db`. Tổng: 69 sản phẩm, 10 danh mục.
