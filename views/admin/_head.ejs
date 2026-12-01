@@ -28,6 +28,7 @@
       ['settings', '/admin/settings', '⚙️', 'Cài đặt cửa hàng'],
       ['users', '/admin/users', '🔐', 'Tài khoản & phân quyền'],
       ['affiliate', '/admin/doi-tac', '🤝', 'Đối tác (affiliate)'],
+      ['affiliate', '/admin/mua-kem', '🧺', 'Mua kèm & tương tự'],
     ];
     menu.forEach(m => { if (m.length === 1) { %><div class="nav-group"><%= m[0] %></div><% return; }
       const [area, href, ico, label, badge] = m; if (!can(area)) return;

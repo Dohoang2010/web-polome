@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Phí ship & nhãn lọc – Quản trị Polome</title>
+<link rel="stylesheet" href="/loc-ship/assets/admin-loc-ship.css?v=1">
+</head>
+<body>
+<header class="ad-top"><a href="/admin" class="ad-back">← Quản trị</a><h1>Phí ship &amp; nhãn lọc sản phẩm</h1></header>
+<nav class="ad-tabs" role="tablist" aria-label="Mục">
+  <button type="button" role="tab" aria-selected="true" data-tab="ship">Phí ship</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="meta">Nhãn sản phẩm</button>
+  <button type="button" role="tab" aria-selected="false" data-tab="log">Nhật ký</button>
+</nav>
+<main class="ad-main">
+  <p class="ad-msg" id="msg" role="status" aria-live="polite" hidden></p>
+
+  <section data-panel="ship">
+    <p class="ad-help">Số tiền tính bằng đồng, không gõ dấu chấm. Bấm <b>Lưu</b> là áp dụng ngay cho khách. Mặc định lấy theo shop cũ (bảng giá GHN 07/11/2025).</p>
+    <form id="shipForm" class="ad-card" novalidate>
+      <h2>Mức chính</h2>
+      <div class="ad-grid">
+        <label>Miễn phí ship cho đơn từ (đ)<input name="freeshipFrom" type="number" min="0" step="1000" inputmode="numeric"><small>Tính trên tiền hàng sau giảm giá. Để 0 = tắt miễn phí ship.</small></label>
+        <label>Phí cố định ở Hà Nội (đ)<input name="homeFixedFee" type="number" min="0" step="1000" inputmode="numeric"></label>
+        <label>Phí tối thiểu tỉnh khác (đ)<input name="minFee" type="number" min="0" step="1000" inputmode="numeric"><small>Bảng giá hãng thấp hơn mức này thì thu mức này.</small></label>
+        <label>Tên hãng vận chuyển<input name="carrier" maxlength="30"></label>
+      </div>
+      <h2>Giao hoả tốc</h2>
+      <div class="ad-grid">
+        <label class="ad-check"><input name="express.enabled" type="checkbox"> Đang nhận giao hoả tốc</label>
+        <label>Phí hoả tốc (đ)<input name="express.fee" type="number" min="0" step="1000" inputmode="numeric"><small>Không được miễn phí ship.</small></label>
+        <label class="ad-wide">Tỉnh có hoả tốc (cách nhau dấu phẩy)<input name="express.provinces"></label>
+        <label>Tên hiển thị<input name="express.label" maxlength="60"></label>
+        <label>Ghi chú cho khách<input name="express.note" maxlength="120"></label>
+        <label>Tên giao tiêu chuẩn<input name="standardLabel" maxlength="60"></label>
+        <label>Ghi chú giao tiêu chuẩn<input name="standardNote" maxlength="120"></label>
+      </div>
+      <details class="ad-more"><summary>Bảng giá hãng, vùng, cân nặng (ít khi sửa)</summary>
+        <div class="ad-table-wrap"><table class="ad-table"><thead><tr><th>Vùng</th><th>Gói đầu (đ)</th><th>Mỗi 500g thêm, dưới mốc nặng</th><th>Mỗi 500g thêm, từ mốc nặng</th></tr></thead><tbody id="rateRows"></tbody></table></div>
+        <div class="ad-grid">
+          <label>Gram trong gói đầu<input name="firstWeight" type="number" min="0"></label>
+          <label>Mốc nặng (gram)<input name="heavyFrom" type="number" min="0"></label>
+          <label>Gram đóng gói mỗi đơn<input name="packaging" type="number" min="0"></label>
+          <label>Gram mặc định 1 sản phẩm<input name="defaultGrams" type="number" min="1"></label>
+          <label class="ad-wide">Tỉnh "nội tỉnh" (nơi gửi hàng)<input name="homeProvinces"></label>
+          <label class="ad-wide">Tỉnh "nội vùng" (miền Bắc)<textarea name="regionProvinces" rows="2"></textarea></label>
+          <label class="ad-wide">Gram 1 sản phẩm theo danh mục (mỗi dòng: danh-muc=gram)<textarea name="gramsByCategory" rows="5"></textarea></label>
+        </div>
+      </details>
+      <div class="ad-actions"><button class="ad-btn" type="submit">Lưu</button><button class="ad-btn ad-btn--ghost" type="button" id="resetCfg">Về mặc định</button></div>
+    </form>
+  </section>
+
+  <section data-panel="meta" hidden>
+    <p class="ad-help">Nhãn quyết định sản phẩm hiện ở bộ lọc "Độ tuổi / Nhu cầu / Thương hiệu" và khối "Chọn sản phẩm theo tuổi bé". Dòng màu vàng: sản phẩm shop cũ không có, máy tự gợi ý – chủ shop xem lại rồi bấm Lưu.</p>
+    <div class="ad-filter"><label class="ad-check"><input type="checkbox" id="onlyTodo" checked> Chỉ hiện dòng cần xem lại</label><span id="metaCount"></span></div>
+    <div id="metaList" class="ad-meta"></div>
+  </section>
+
+  <section data-panel="log" hidden><ol id="logList" class="ad-log"></ol></section>
+</main>
+<script src="/loc-ship/assets/admin-loc-ship.js?v=1" defer></script>
+</body>
+</html>

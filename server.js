@@ -52,6 +52,8 @@ app.use(aff.router({
     adminName: req => (adminUser(req) || {}).username,
   },
 }));
+const mk = require('./src/mua-kem');
+app.use(mk.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
 app.use('/do-chi-so', express.static(path.join(__dirname, 'modules/do-chi-so/public/do-chi-so'), { index: false, redirect: false, maxAge: '7d' }));
 

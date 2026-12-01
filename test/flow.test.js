@@ -26,7 +26,8 @@ async function req(method, url, { body, json, who = 'guest', form } = {}) {
 }
 
 test.before(() => new Promise(ok => { server = app.listen(0, () => { base = 'http://localhost:' + server.address().port; ok(); }); }));
-test.after(() => { server.close(); require('../src/db').db.close(); for (const s of ['', '-wal', '-shm']) fs.rmSync(process.env.DB_FILE + s, { force: true }); });
+test.after(() => { server.close(); require('../src/db').db.close(); for (const s of ['', '-wal', '-shm']) fs.rmSync(process.env.DB_FILE + s, { force: true });
+  const base = path.basename(process.env.DB_FILE, '.db'); for (const f of fs.readdirSync(os.tmpdir())) if (f.startsWith(base + '-') && f.endsWith('.json')) fs.rmSync(path.join(os.tmpdir(), f), { force: true }); });
 
 test('Trang cửa hàng mở được, miến đứng đầu', async () => {
   for (const u of ['/', '/san-pham', '/danh-muc/food', '/san-pham?q=mien ga&sort=price_asc', '/gio-hang', '/thanh-toan', '/tra-cuu-don', '/trang/gioi-thieu', '/sitemap.xml', '/robots.txt']) {
@@ -257,4 +258,16 @@ test('Trang chủ gọn: ảnh có số phiên bản, không có khối Bán ch�
   const home = (await req('GET', '/')).text;
   assert.match(home, /\/img\/sample\/[^"]+\.jpg\?v=2"/);
   assert.doesNotMatch(home, /Bán chạy nhất|Món ngon được chọn nhiều/);
+});
+
+test('Gói 14: Mua kèm tiết kiệm + Sản phẩm tương tự', async () => {
+  const kid = (await req('GET', '/san-pham/vitamin-d3k2-pure-vitality-30ml')).text;
+  assert.match(kid, /Mua kèm tiết kiệm/);
+  assert.match(kid, /Sản phẩm tương tự/);
+  assert.match(kid, /mua-kem\.js/);
+  const mien = (await req('GET', '/san-pham/mien-ga-say-thang-hoa-masterchef-pham-tuan-hai')).text;
+  assert.doesNotMatch(mien, /Mua kèm tiết kiệm/, 'miến không có độ tuổi → không có bộ tự động');
+  assert.ok(JSON.parse((await req('GET', '/api/mua-kem/san-pham/vitamin-d3k2-pure-vitality-30ml')).text).ok);
+  assert.strictEqual((await req('GET', '/admin/mua-kem')).location, '/admin/login');
+  assert.strictEqual((await req('GET', '/admin/mua-kem', { who: 'adm' })).status, 200);
 });

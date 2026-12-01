@@ -1,0 +1,61 @@
+/* Gói "Lọc theo tuổi – Địa chỉ 2 cấp – Phí ship" cho Polome. Dùng biến màu của Polome (--primary, --line…), có giá trị dự phòng.
+   Mọi class bắt đầu bằng lc- để không đụng CSS sẵn có. Mobile trước. */
+.lc-groups { display: contents; }
+.lc-group { width: 100%; }
+.lc-group h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 15px; margin: 18px 0 8px; }
+.lc-clear { display: inline !important; padding: 0 !important; font: 600 12px/1.4 var(--font, system-ui); color: var(--primary, #E8552B) !important; background: none !important; }
+.lc-opt { display: flex !important; align-items: center; gap: 8px; min-height: 40px; }
+.lc-box { flex: none; width: 18px; height: 18px; border: 1.5px solid var(--line, #EFE4DA); border-radius: 5px; background: #fff; display: grid; place-items: center; transition: background-color .1s, border-color .1s; }
+.lc-opt.on .lc-box { background: var(--primary, #E8552B); border-color: var(--primary, #E8552B); }
+.lc-opt.on .lc-box::after { content: ''; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg); }
+.lc-opt:focus-visible, .lc-chip:focus-visible, .lc-age:focus-visible, .lc-ship-opt:focus-within { outline: 2px solid var(--primary, #E8552B); outline-offset: 2px; }
+.lc-emo { font-size: 18px; line-height: 1; }
+@media (max-width: 1024px) {
+  /* Polome đổi .filters thành hàng ngang trên màn nhỏ: nhóm lọc thành hàng chip cuộn ngang */
+  .lc-group { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .lc-group h3 { flex: none; width: auto; margin: 0 4px 0 0 !important; align-self: center; flex-direction: column; gap: 0; }
+  .lc-opt { flex: none; border: 1.5px solid var(--line, #EFE4DA); white-space: nowrap; }
+  .lc-opt.on { border-color: var(--primary, #E8552B); }
+}
+
+.lc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.lc-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 999px; background: var(--primary-l, #FCE9E3); color: var(--primary-d, #BE4623); font-size: 14px; font-weight: 600; }
+.lc-chip span { font-size: 18px; line-height: 1; }
+.lc-chip--clear { background: transparent; border: 1.5px solid var(--line, #EFE4DA); color: var(--ink-2, #5B4A40); }
+
+.lc-callout { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin: 0 0 16px; padding: 14px 16px; border-radius: var(--r, 14px); background: #FFF6E5; border: 1.5px solid #F6D9A8; color: var(--ink, #2A1E17); font-size: 14px; }
+.lc-callout > div:first-child { flex: 1 1 280px; }
+.lc-callout p { margin: 6px 0 0; color: var(--ink-2, #5B4A40); }
+.lc-callout .lc-legal { font-weight: 600; color: var(--ink, #2A1E17); }
+.lc-callout__act { display: flex; flex-wrap: wrap; gap: 8px; }
+.lc-btn-ghost { background: #fff !important; color: var(--primary-d, #BE4623) !important; border: 1.5px solid var(--primary, #E8552B) !important; }
+
+.lc-agechip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #EAF0FF; color: #34406B; font-size: 12px; font-weight: 600; }
+
+/* Trang chủ: Chọn sản phẩm theo tuổi bé */
+.lc-ages-sub { margin: -4px 0 14px; }
+.lc-ages { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.lc-age { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; min-height: 44px; padding: 16px 10px 14px; border-radius: var(--r, 14px); background: var(--lc-age-bg, #fff); box-shadow: var(--shadow, 0 2px 10px rgba(42, 30, 23, .06)); color: var(--ink, #2A1E17); transition: transform .15s, box-shadow .15s; }
+a.lc-age:hover { transform: translateY(-2px); box-shadow: var(--shadow-h, 0 10px 28px rgba(42, 30, 23, .12)); color: var(--ink, #2A1E17); }
+.lc-age--mom { --lc-age-bg: #F3E9FF; }
+.lc-age--off { opacity: .6; }
+.lc-age__ico { font-size: 34px; line-height: 1.1; margin-bottom: 4px; }
+.lc-age b { font-family: var(--display, Georgia, serif); font-size: 17px; }
+.lc-age__desc { font-size: 13px; color: var(--ink-2, #5B4A40); }
+.lc-age small { margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--primary-d, #BE4623); }
+@media (max-width: 760px) { .lc-ages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; } .lc-age { flex: 0 0 132px; scroll-snap-align: start; } }
+@media (prefers-reduced-motion: reduce) { .lc-age, .lc-box { transition: none; } a.lc-age:hover { transform: none; } }
+
+/* Trang thanh toán: phường/xã + cách giao */
+.lc-ship { margin: 6px 0 18px; display: grid; gap: 10px; }
+.lc-ship h2 { margin: 8px 0 4px; }
+.lc-ship-opt { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 14px; border: 1.5px solid var(--line, #EFE4DA); border-radius: var(--r-sm, 10px); background: #fff; cursor: pointer; font-size: 14px; font-weight: 400; color: var(--ink, #2A1E17); }
+.lc-ship-opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--primary, #E8552B); }
+.lc-ship-opt b { display: block; font-weight: 700; }
+.lc-ship-opt small { display: block; color: var(--muted, #6F6058); font-size: 13px; }
+.lc-ship-opt .lc-fee { font-weight: 700; white-space: nowrap; }
+.lc-ship-opt:has(input:checked) { border-color: var(--primary, #E8552B); background: var(--primary-l, #FCE9E3); }
+.lc-ship-opt.is-off { opacity: .55; cursor: not-allowed; }
+.lc-ship-msg { margin: 0; font-size: 13px; color: var(--ink-2, #5B4A40); }
+.lc-field-err { display: block; margin-top: 4px; color: var(--red, #D93A3A); font-size: 13px; font-weight: 600; }
+select.lc-invalid, input.lc-invalid { border-color: var(--red, #D93A3A) !important; }

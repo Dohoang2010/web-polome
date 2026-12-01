@@ -1,0 +1,43 @@
+/* Polome – khối "Mua kèm tiết kiệm" (gói 14). Dùng biến màu của Polome (--primary), mobile trước. */
+.mk-bundle { --mk-line: #eadfd8; --mk-soft: #fff7f3; --mk-muted: #6b625d; margin: 24px 0; padding: 16px; border: 1px solid var(--mk-line); border-radius: 12px; background: var(--mk-soft); }
+.mk-head h2 { margin: 0 0 4px; font-family: Lora, Georgia, serif; font-size: 1.25rem; }
+.mk-head p { margin: 0 0 12px; color: var(--mk-muted); font-size: 0.875rem; }
+.mk-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mk-item { position: relative; }
+.mk-label { display: grid; grid-template-columns: 24px 64px 1fr; gap: 12px; align-items: center; padding: 8px; border-radius: 8px; background: #fff; border: 1px solid var(--mk-line); cursor: pointer; min-height: 44px; }
+.mk-item.is-main .mk-label { cursor: default; }
+.mk-label input { width: 22px; height: 22px; accent-color: var(--primary, #E8552B); margin: 0; }
+.mk-label img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; background: #f4efeb; }
+.mk-text { display: grid; gap: 4px; min-width: 0; }
+.mk-n { font-size: 0.9375rem; line-height: 1.35; overflow-wrap: anywhere; }
+.mk-n a { color: inherit; text-decoration: underline; text-decoration-color: var(--mk-line); text-underline-offset: 2px; }
+.mk-n a:hover, .mk-n a:focus-visible { text-decoration-color: currentColor; }
+.mk-n small, .mk-var { color: var(--mk-muted); font-size: 0.8125rem; }
+.mk-p b { color: var(--primary, #E8552B); }
+.mk-item.is-off .mk-label { opacity: 0.6; }
+.mk-plus { display: none; }
+.mk-foot { display: grid; gap: 12px; margin-top: 12px; }
+.mk-tot { font-size: 1rem; }
+.mk-tot b { font-size: 1.25rem; color: var(--primary, #E8552B); }
+.mk-tot s { color: var(--mk-muted); font-size: 0.875rem; }
+.mk-save { display: block; color: #1d7a4f; font-weight: 600; font-size: 0.875rem; }
+.mk-save[hidden], .mk-tot s[hidden] { display: none; }
+.mk-ship { display: block; color: var(--mk-muted); font-size: 0.8125rem; }
+.mk-ship:empty { display: none; }
+.mk-add { min-height: 44px; width: 100%; }
+.mk-msg { margin: 8px 0 0; font-size: 0.875rem; }
+.mk-msg:empty { display: none; }
+.mk-msg a { color: var(--primary, #E8552B); font-weight: 600; }
+.mk-note, .mk-similar .mk-note { margin: 12px 0 0; color: var(--mk-muted, #6b625d); font-size: 0.8125rem; font-style: italic; }
+.mk-label:focus-within { outline: 2px solid var(--primary, #E8552B); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .mk-items { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; }
+  .mk-label { grid-template-columns: 24px 1fr; grid-template-rows: auto auto; height: 100%; align-content: start; }
+  .mk-label img { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 1; }
+  .mk-label input { grid-row: 2; align-self: start; }
+  .mk-plus { display: block; position: absolute; right: -18px; top: 40%; font-size: 1.25rem; color: var(--mk-muted); }
+  .mk-foot { grid-template-columns: 1fr auto; align-items: center; }
+  .mk-add { width: auto; padding-inline: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) { .mk-label { transition: opacity 0.15s ease; } }

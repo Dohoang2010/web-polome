@@ -9,6 +9,8 @@ const searchText = (...a) => unaccent(a.join(' ')).toLowerCase();
 // Gắn số phiên bản vào link ảnh: thay ảnh cùng tên thì tăng IMG_V để trình duyệt tải ảnh mới
 const IMG_V = 2;
 const imgV = u => (u && /^\/(img|uploads)\//.test(u) && !u.includes('?') ? u + '?v=' + IMG_V : u);
+// File dữ liệu JSON của các gói rời (cạnh shop.db; khi kiểm thử thì cạnh DB tạm)
+const dataFile = name => process.env.DB_FILE ? process.env.DB_FILE.replace(/\.db$/, '') + '-' + name + '.json' : path.join(__dirname, '..', 'data', name + '.json');
 const money = n => (Number(n) || 0).toLocaleString('vi-VN') + '₫';
 const int = (v, d = 0) => { const n = parseInt(String(v ?? '').replace(/[^\d-]/g, ''), 10); return Number.isFinite(n) ? n : d; };
 const phoneOk = p => /^0\d{9}$/.test(String(p || '').replace(/\s/g, ''));
@@ -66,4 +68,4 @@ const tooMany = ip => { const f = fails.get(ip); return f && f.n >= 8 && Date.no
 const addFail = ip => { const f = fails.get(ip) || { n: 0, t: Date.now() }; if (Date.now() - f.t > 15 * 60e3) { f.n = 0; f.t = Date.now(); } f.n++; fails.set(ip, f); };
 const clearFail = ip => fails.delete(ip);
 
-module.exports = { imgV, unaccent, slugify, searchText, money, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, readSession, tooMany, addFail, clearFail };
+module.exports = { dataFile, imgV, unaccent, slugify, searchText, money, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, readSession, tooMany, addFail, clearFail };

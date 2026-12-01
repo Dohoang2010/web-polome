@@ -1,0 +1,13 @@
+{
+  "name": "polome-loc-dia-chi-ship",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gói cho Polome: chọn sản phẩm theo tuổi bé, lọc theo nhu cầu/thương hiệu/độ tuổi, địa chỉ 2 cấp tỉnh → xã, phí ship theo tỉnh + freeship + hoả tốc Hà Nội. Chuyển từ Hương Chất Kids. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "test": "node --test"
+  }
+}

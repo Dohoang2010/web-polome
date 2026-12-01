@@ -39,6 +39,7 @@
       <dl class="specs"><% if (p.unit) { %><dt>Quy cách</dt><dd><%= p.unit %></dd><% } %><% if (p.origin) { %><dt>Xuất xứ</dt><dd><%= p.origin %></dd><% } %><% if (p.brand) { %><dt>Thương hiệu</dt><dd><%= p.brand %></dd><% } %></dl>
     </div>
   </div>
+  <%- mk.bundle %>
   <div class="pd-tabs">
     <section><h2>Mô tả sản phẩm</h2><div class="rich"><%- /<[a-z][\s\S]*>/i.test(p.description) ? p.description : String(p.description).split('\n').filter(Boolean).map(l => '<p>' + l.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</p>').join('') %></div></section>
     <section><h2>Thông tin sản phẩm</h2>
@@ -65,7 +66,7 @@
     <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</p><% } %>
     <% if (p.usage) { %><section><h2>Cách dùng</h2><div class="rich"><% String(p.usage).split('\n').filter(Boolean).forEach(l => { %><p><%= l %></p><% }) %></div></section><% } %>
   </div>
-  <% if (related.length) { %>
+  <% if (mk.similar) { %><%- mk.similar %><% } else if (related.length) { %>
   <section class="block"><div class="block-hd"><h2>Sản phẩm cùng loại</h2></div><div class="grid g5"><% related.forEach(x => { %><%- include('partials/card', { p: x }) %><% }) %></div></section>
   <% } %>
 </div>

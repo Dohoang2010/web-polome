@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mua kèm & tương tự – Quản trị Polome</title>
+<link rel="stylesheet" href="/mua-kem/assets/admin-mua-kem.css">
+</head>
+<body>
+<header class="ah">
+  <a href="/admin" class="ah-back">← Quản trị</a>
+  <h1>Mua kèm tiết kiệm & Sản phẩm tương tự</h1>
+  <p class="muted">Đặt bộ mua kèm riêng cho từng sản phẩm, ghim sản phẩm tương tự. Sản phẩm chưa đặt thì web tự gợi ý theo độ tuổi, danh mục, nhu cầu (như web cũ).</p>
+</header>
+<main class="aw">
+  <p id="msg" class="msg" role="status" aria-live="polite" hidden></p>
+
+  <section class="card-a" aria-labelledby="hCfg">
+    <h2 id="hCfg">Cấu hình</h2>
+    <form id="cfg" class="cfg">
+      <label class="chk"><input type="checkbox" name="bundleEnabled"> Hiện khối "Mua kèm tiết kiệm"</label>
+      <label>Số món đi kèm (1–4)<input type="number" name="bundleSize" min="1" max="4"></label>
+      <label class="chk"><input type="checkbox" name="useCombos"> Chưa đặt bộ riêng thì dùng combo đang bán (Khuyến mãi › Combo)</label>
+      <label>Tiêu đề khối mua kèm<input name="bundleTitle" maxlength="80"></label>
+      <label>Dòng giới thiệu<input name="bundleSub" maxlength="200"></label>
+      <label>Freeship từ (đồng, 0 = không nhắc)<input type="number" name="freeshipFrom" min="0" step="1000"></label>
+      <label class="chk"><input type="checkbox" name="similarEnabled"> Hiện khối "Sản phẩm tương tự"</label>
+      <label>Số sản phẩm tương tự tối đa (1–12)<input type="number" name="similarMax" min="1" max="12"></label>
+      <label class="chk"><input type="checkbox" name="similarFillByAge"> Thiếu thì bù bằng món cùng độ tuổi</label>
+      <label>Tiêu đề khối tương tự<input name="similarTitle" maxlength="80"></label>
+      <div class="row"><button class="btn" type="submit">Lưu cấu hình</button><button class="btn ghost" type="button" id="cfgReset">Về mặc định</button></div>
+    </form>
+  </section>
+
+  <section class="card-a" aria-labelledby="hList">
+    <h2 id="hList">Sản phẩm</h2>
+    <div class="row">
+      <label class="grow">Tìm<input id="q" type="search" placeholder="Tên hoặc mã sản phẩm"></label>
+      <label>Hiện<select id="only"><option value="">Tất cả</option><option value="own">Đã đặt riêng</option><option value="none">Chưa có bộ mua kèm</option></select></label>
+    </div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Sản phẩm</th><th>Bộ mua kèm đang hiện</th><th>Tương tự đang hiện</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </section>
+
+  <section class="card-a" id="edit" hidden aria-labelledby="hEdit">
+    <h2 id="hEdit">Sửa</h2>
+    <form id="ef">
+      <fieldset><legend>Món mua kèm (để trống = web tự gợi ý)</legend><div id="comp"></div></fieldset>
+      <label class="chk"><input type="checkbox" name="bundleOff"> Không hiện khối mua kèm cho sản phẩm này</label>
+      <fieldset><legend>Ghim lên đầu "Sản phẩm tương tự"</legend><div id="pins"></div></fieldset>
+      <label>Ghi chú nội bộ<input name="note" maxlength="200"></label>
+      <div class="row"><button class="btn" type="submit">Lưu</button><button class="btn ghost" type="button" id="eReset">Bỏ thiết lập riêng</button><button class="btn ghost" type="button" id="eClose">Đóng</button></div>
+    </form>
+  </section>
+
+  <section class="card-a" aria-labelledby="hLog">
+    <h2 id="hLog">Nhật ký sửa</h2>
+    <ul id="log" class="log"></ul>
+  </section>
+</main>
+<script src="/mua-kem/assets/admin-mua-kem.js" defer></script>
+</body>
+</html>

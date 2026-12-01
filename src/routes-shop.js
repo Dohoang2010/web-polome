@@ -49,10 +49,11 @@ r.get('/danh-muc/:slug', (req, res, next) => {
 });
 
 // Chi tiết sản phẩm
-r.get('/san-pham/:slug', (req, res, next) => {
+r.get('/san-pham/:slug', async (req, res, next) => {
   const p = shop.productBySlug(req.params.slug); if (!p) return next();
+  const mk = (await require('./mua-kem').productBlocks(p.id)).html; // gói 14: Mua kèm + Sản phẩm tương tự
   const related = all('SELECT * FROM products WHERE category_id = ? AND id != ? AND active = 1 ORDER BY priority DESC, sold DESC LIMIT 5', p.category_id, p.id).map(shop.prep);
-  res.render('product', { p, related, title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
+  res.render('product', { p, related, mk, extraCss: ['/mua-kem/assets/mua-kem.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image });
 });
 
 r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true }));
