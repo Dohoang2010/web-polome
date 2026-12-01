@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <% const _t = (typeof title !== 'undefined' && title) ? title + ' | ' + site.name : (site.seo_title || site.name + ' – ' + site.slogan); const _d = (typeof desc !== 'undefined' && desc) ? desc : site.seo_desc; %>
+<% const _seo = typeof seo !== 'undefined' && seo && seo.overridden && (typeof seoDone === 'undefined'); if (_seo) { %><%- seo.headHtml %><% } else if (typeof seoDone === 'undefined') { %>
 <title><%= _t %></title>
 <meta name="description" content="<%= _d %>">
 <link rel="canonical" href="<%= baseUrl + path %>">
@@ -11,13 +12,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="<%= _t %>">
 <meta property="og:description" content="<%= _d %>">
-<meta property="og:url" content="<%= baseUrl + path %>">
+<meta property="og:url" content="<%= baseUrl + path %>"><% } %>
 <% if (typeof ogImage !== 'undefined' && ogImage) { %><meta property="og:image" content="<%= baseUrl + ogImage %>"><% } %>
 <meta name="theme-color" content="<%= site.primary %>">
 <link rel="icon" href="<%= site.favicon || '/img/favicon.svg' %>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=7">
+<link rel="stylesheet" href="/css/style.css?v=8">
 <% (typeof extraCss !== 'undefined' ? extraCss : []).forEach(h => { %><link rel="stylesheet" href="<%= h %>"><% }) %>
 <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
 <style>:root{--primary:<%= site.primary %>}</style>

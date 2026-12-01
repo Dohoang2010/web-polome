@@ -3,10 +3,11 @@ try { process.loadEnvFile(); } catch {}
 const path = require('path');
 const express = require('express');
 const compression = require('compression');
-const { get, settings } = require('./src/db');
+const { get, all, settings } = require('./src/db');
 const { money, readSession, imgV } = require('./src/util');
 // Chỉ Quản trị viên mới vào được mục Đối tác (xem CCCD, số tài khoản, bấm "Đã trả")
 const adminUser = req => { const id = readSession(req, 'adm'); return id ? get("SELECT username FROM users WHERE id = ? AND active = 1 AND role = 'admin'", id) : null; };
+const staffUser = req => { const id = readSession(req, 'adm'); return id ? get('SELECT username FROM users WHERE id = ? AND active = 1', id) : null; };
 const shop = require('./src/shop');
 require('./src/seed')();
 
@@ -46,6 +47,21 @@ app.use(async (req, res, next) => {
 
 app.use('/admin', require('./src/routes-admin'));
 
+// Trang khách: danh mục, trang chân trang, menu & SEO do quản trị sửa (gói 12)
+const ndReady = require('./src/noi-dung');
+app.use(async (req, res, next) => {
+  if (req.path.startsWith('/api/') || req.path.startsWith('/admin')) return next();
+  res.locals.cats = shop.categories();
+  res.locals.footerPages = all('SELECT slug, title FROM pages WHERE in_footer = 1 ORDER BY sort, id');
+  try { const nd = await ndReady; res.locals.ndMenu = await nd.publicMenu(req.path); res.locals.seo = await nd.seoFor(req.path); } catch (e) { console.error('[noi-dung]', e.message); }
+  next();
+});
+let ndRouter; // router gói 12: /cam-nang, /admin/noi-dung, API
+app.use((req, res, next) => ndReady.then(nd => (ndRouter ||= nd.router({ express, hooks: {
+  isAdmin: r => !!staffUser(r), adminName: r => (staffUser(r) || {}).username,
+  renderLayout: ({ req: r, status, title, headHtml, bodyHtml }) => new Promise((ok, no) => r.app.render('raw-page', { ...r.res.locals, title, extraHead: headHtml, body: bodyHtml, seoDone: true }, (e, h) => { if (e) return no(e); r.res.status(status || 200); ok(h); })),
+} }))(req, res, next)).catch(next));
+
 // Đối tác (affiliate) + Đo chỉ số cho bé – gói rời trong modules/
 const aff = require('./src/aff');
 app.use(aff.router({
@@ -59,7 +75,6 @@ app.use(aff.router({
 const loc = require('./src/loc-ship');
 app.use(loc.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
 // Gói 08: đánh giá + gọi lại – nhân viên cũng xử lý được
-const staffUser = req => { const id = readSession(req, 'adm'); return id ? get('SELECT username FROM users WHERE id = ? AND active = 1', id) : null; };
 app.use(require('./src/cskh').router({ express, hooks: {
   getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name } : null,
   isAdmin: req => !!staffUser(req), adminName: req => (staffUser(req) || {}).username,

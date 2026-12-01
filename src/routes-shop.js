@@ -12,11 +12,6 @@ const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => {
   if (k === 'ship_fee' || k === 'freeship_min') return Number(s[k]).toLocaleString('vi-VN') + '₫';
   return s[k] === '' ? '<em>(đang cập nhật)</em>' : s[k];
 });
-r.use((req, res, next) => {
-  res.locals.cats = shop.categories();
-  res.locals.footerPages = all('SELECT slug, title FROM pages WHERE in_footer = 1 ORDER BY sort, id');
-  next();
-});
 
 // Trang chủ
 r.get('/', async (req, res) => {
@@ -165,7 +160,8 @@ r.get('/sitemap.xml', async (req, res) => {
   const b = res.locals.baseUrl;
   const ev = (await require('./khuyen-mai').sitemap()).map(e => e.loc.replace(/^https?:\/\/[^/]+/, ''));
   const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug), ...ev];
-  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`);
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`;
+  res.type('application/xml').send((await (await require('./noi-dung')).sitemap({ existingXml: xml })).xml); // + bài Cẩm nang (gói 12)
 });
 
 module.exports = r;

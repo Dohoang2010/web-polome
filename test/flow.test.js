@@ -398,3 +398,21 @@ test('Gói 10: thống kê + thành viên; CRM đẩy chi tiêu cũ của khách
   const kh = JSON.parse((await req('GET', '/api/admin-bao-cao/khach-hang?q=0977000999', { who: 'adm' })).text);
   assert.match(JSON.stringify(kh), /6000000|6\.000\.000/);
 });
+
+test('Gói 12: Cẩm nang (lọc mã độc), SEO từng trang, Menu, sitemap', async () => {
+  const j = (u, body) => req('POST', u, { json: body, who: 'adm' }).then(r => JSON.parse(r.text));
+  assert.strictEqual((await req('GET', '/cam-nang')).status, 200);
+  const p = await j('/api/noi-dung/admin/posts', { title: 'Bữa tối 15 phút với miến gà', html: '<p>Nấu nhanh.</p><script>alert(1)</script>', status: 'published' });
+  assert.ok(p.ok, JSON.stringify(p));
+  const page = (await req('GET', '/cam-nang/bua-toi-15-phut-voi-mien-ga')).text;
+  assert.match(page, /Nấu nhanh/); assert.doesNotMatch(page, /alert\(1\)/); assert.match(page, /class="nav"/, 'có header Polome');
+  assert.match((await req('GET', '/sitemap.xml')).text, /cam-nang\/bua-toi-15-phut-voi-mien-ga/);
+  assert.ok((await j('/api/noi-dung/admin/seo', { path: '/san-pham', title: 'Mua đặc sản online – Polome', description: 'Mô tả thử cho trang tất cả sản phẩm của Polome, đủ dài để kiểm tra thẻ mô tả hiện đúng trên Google và mạng xã hội.' })).ok);
+  const list = (await req('GET', '/san-pham')).text;
+  assert.match(list, /<title>Mua đặc sản online – Polome<\/title>/); assert.strictEqual((list.match(/<title>/g) || []).length, 1, 'chỉ một thẻ title');
+  assert.ok((await j('/api/noi-dung/admin/menu', { menu: [{ label: 'Food – đồ ăn vặt', link: '/danh-muc/food' }, { label: 'Cẩm nang', link: '/cam-nang' }] })).ok);
+  const home = (await req('GET', '/')).text;
+  assert.match(home, /href="\/cam-nang"/);
+  await j('/api/noi-dung/admin/menu', { menu: [] }); // trả về menu cũ cho các bài sau
+  assert.match((await req('GET', '/admin/seo', { who: 'adm' })).text, /noi-dung\?raw=1#seo/);
+});
