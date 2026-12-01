@@ -225,3 +225,12 @@ test('Sản phẩm nhóm Sữa hiện câu bắt buộc về sữa mẹ, miến 
   const m = get('SELECT slug FROM products WHERE priority = 100');
   assert.doesNotMatch((await req('GET', '/san-pham/' + m.slug)).text, /Sữa mẹ là thức ăn tốt nhất/);
 });
+
+test('Đồng hồ giá sốc chỉ hiện khi admin đặt ngày kết thúc thật', async () => {
+  const { saveSettings } = require('../src/db');
+  assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
+  saveSettings({ flash_end: '2099-12-31T23:59' });
+  assert.match((await req('GET', '/')).text, /data-end="2099-12-31T16:59:00.000Z"/);
+  saveSettings({ flash_end: '2000-01-01T00:00' });
+  assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
+});

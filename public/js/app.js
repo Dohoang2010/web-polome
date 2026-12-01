@@ -43,11 +43,13 @@
     auto();
   });
 
-  // ===== Đếm ngược flash sale (đến hết ngày) =====
+  // ===== Đếm ngược giá sốc: chỉ khi admin đặt ngày kết thúc thật (data-end), hết giờ thì ẩn =====
   $$('[data-countdown]').forEach(el => {
-    const b = $$('b', el);
-    const tick = () => { const now = new Date(), end = new Date(now); end.setHours(23, 59, 59, 999); let s = Math.floor((end - now) / 1000); [3600, 60, 1].forEach((u, k) => { b[k].textContent = String(Math.floor(s / u)).padStart(2, '0'); s %= u; }); };
-    tick(); setInterval(tick, 1000);
+    const b = $$('b', el), end = new Date(el.dataset.end || '');
+    if (isNaN(end) || b.length < 3) { el.hidden = true; return; }
+    let timer;
+    const tick = () => { let s = Math.floor((end - Date.now()) / 1000); if (s <= 0) { clearInterval(timer); el.hidden = true; return; } [3600, 60, 1].forEach((u, k) => { b[k].textContent = String(Math.floor(s / u)).padStart(2, '0'); s %= u; }); };
+    tick(); timer = setInterval(tick, 1000);
   });
 
   // ===== Gợi ý tìm kiếm =====
