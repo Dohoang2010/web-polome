@@ -59,6 +59,11 @@ CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
 `);
 
+// Nâng cấp DB cũ: thêm cột mới nếu chưa có
+const addCol = (t, c, def) => { if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`); };
+addCol('categories', 'tpcn', 'INTEGER DEFAULT 0'); // 1 = cả danh mục là thực phẩm bảo vệ sức khoẻ
+addCol('products', 'tpcn', 'INTEGER DEFAULT 0');
+
 // Hàm tiện dụng
 const all = (sql, ...p) => db.prepare(sql).all(...p);
 const get = (sql, ...p) => db.prepare(sql).get(...p);

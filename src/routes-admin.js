@@ -104,7 +104,7 @@ r.post('/products/save', need('products'), upload.array('files', 20), (req, res)
     stock: int(b.stock), sold: int(b.sold), rating: Math.min(5, Math.max(0, parseFloat(b.rating) || 5)),
     short_desc: b.short_desc || '', description: b.description || '', usage: b.usage || '', highlights: b.highlights || '',
     images: JSON.stringify(images), variants: JSON.stringify(variants), unit: b.unit || '', origin: b.origin || '',
-    featured: b.featured ? 1 : 0, priority: int(b.priority), active: b.active ? 1 : 0, seo_title: b.seo_title || '', seo_desc: b.seo_desc || '',
+    featured: b.featured ? 1 : 0, tpcn: b.tpcn ? 1 : 0, priority: int(b.priority), active: b.active ? 1 : 0, seo_title: b.seo_title || '', seo_desc: b.seo_desc || '',
   };
   data.search = searchText(data.name, data.short_desc, data.brand, data.sku);
   if (id) { update('products', id, { ...data, updated_at: new Date().toLocaleString('sv-SE') }); return flash(res, '/admin/products/' + id, 'Đã lưu sản phẩm'); }
@@ -126,7 +126,7 @@ r.post('/categories/save', need('categories'), upload.single('file'), (req, res)
   const b = req.body, id = int(b.id);
   let slug = slugify(b.slug || b.name);
   if (get('SELECT 1 FROM categories WHERE slug = ? AND id != ?', slug, id)) slug += '-' + Date.now().toString(36).slice(-3);
-  const data = { name: b.name || 'Danh mục', slug, icon: b.icon || '', description: b.description || '', sort: int(b.sort), active: b.active ? 1 : 0, image: req.file ? saveMedia([req.file])[0] : (b.image || '') };
+  const data = { name: b.name || 'Danh mục', slug, icon: b.icon || '', description: b.description || '', sort: int(b.sort), tpcn: b.tpcn ? 1 : 0, active: b.active ? 1 : 0, image: req.file ? saveMedia([req.file])[0] : (b.image || '') };
   id ? update('categories', id, data) : insert('categories', data);
   flash(res, '/admin/categories', 'Đã lưu danh mục');
 });

@@ -15,6 +15,7 @@
         <b id="pPrice"><%= money(p.variants.length ? p.variants[0].price : p.price) %></b>
         <s id="pOld"><%= (p.variants.length ? p.variants[0].old_price : p.old_price) > (p.variants.length ? p.variants[0].price : p.price) ? money(p.variants.length ? p.variants[0].old_price : p.old_price) : '' %></s>
       </div>
+      <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">⚠️ <b>Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</b> Đọc kỹ hướng dẫn sử dụng trước khi dùng.</p><% } %>
       <% if (p.highlightList.length) { %><ul class="ticks"><% p.highlightList.forEach(h => { %><li><%= h %></li><% }) %></ul><% } %>
       <% if (p.variants.length) { %>
       <div class="field"><label>Phân loại</label><div class="variants">
@@ -39,6 +40,7 @@
   </div>
   <div class="pd-tabs">
     <section><h2>Mô tả sản phẩm</h2><div class="rich"><%- /<[a-z][\s\S]*>/i.test(p.description) ? p.description : String(p.description).split('\n').filter(Boolean).map(l => '<p>' + l.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</p>').join('') %></div></section>
+    <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</p><% } %>
     <% if (p.usage) { %><section><h2>Cách dùng</h2><div class="rich"><% String(p.usage).split('\n').filter(Boolean).forEach(l => { %><p><%= l %></p><% }) %></div></section><% } %>
   </div>
   <% if (related.length) { %>

@@ -22,7 +22,7 @@ function seed({ reset = false } = {}) {
     ['Vitamin & bổ sung', 'vitamin', '💊', 'Vitamin, khoáng chất, hồng sâm'],
   ];
   const catId = {};
-  CATS.forEach(([name, slug, icon, description], i) => { catId[slug] = insert('categories', { name, slug, icon, description, sort: i + 1 }); });
+  CATS.forEach(([name, slug, icon, description], i) => { catId[slug] = insert('categories', { name, slug, icon, description, sort: i + 1, tpcn: slug === 'vitamin' ? 1 : 0 }); });
 
   const products = JSON.parse(fs.readFileSync(path.join(__dirname, 'sample-products.json'), 'utf8'));
   for (const p of products) {

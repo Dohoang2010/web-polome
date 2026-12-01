@@ -7,7 +7,7 @@
       <thead><tr><th>Thứ tự</th><th>Danh mục</th><th class="r">Sản phẩm</th><th>Trạng thái</th><th></th></tr></thead>
       <tbody><% items.forEach(c => { %><tr class="<%= c.active ? '' : 'dim' %>">
         <td><%= c.sort %></td>
-        <td><% if (c.image) { %><img src="<%= c.image %>" class="thumb sm" alt=""><% } else { %><span class="ico"><%= c.icon %></span><% } %> <b><%= c.name %></b><br><small class="muted">/danh-muc/<%= c.slug %></small></td>
+        <td><% if (c.image) { %><img src="<%= c.image %>" class="thumb sm" alt=""><% } else { %><span class="ico"><%= c.icon %></span><% } %> <b><%= c.name %></b><br><small class="muted">/danh-muc/<%= c.slug %><%= c.tpcn ? ' · 💊 TPBVSK' : '' %></small></td>
         <td class="r"><%= c.n %></td>
         <td><span class="badge <%= c.active ? 'st-done' : 'st-cancelled' %>"><%= c.active ? 'Hiện' : 'Ẩn' %></span></td>
         <td class="nowrap"><a class="btn btn-sm btn-light" href="?edit=<%= c.id %>">Sửa</a>
@@ -25,6 +25,7 @@
     <label>Ảnh đại diện (không bắt buộc)<input type="file" name="file" accept="image/*"></label>
     <% if (e.image) { %><div class="row-btns"><img src="<%= e.image %>" class="thumb" alt=""><label class="check"><input type="checkbox" onchange="this.form.image.value = this.checked ? '' : '<%= e.image %>'"> Bỏ ảnh</label></div><% } %>
     <input type="hidden" name="image" value="<%= e.image || '' %>">
+    <label class="check"><input type="checkbox" name="tpcn" <%= e.tpcn ? 'checked' : '' %>> 💊 Cả danh mục là thực phẩm bảo vệ sức khoẻ</label>
     <label class="check"><input type="checkbox" name="active" <%= e.active ? 'checked' : '' %>> Hiển thị</label>
     <button class="btn btn-block">💾 Lưu</button>
     <% if (edit) { %><a href="/admin/categories" class="btn btn-block btn-light mt">Huỷ / thêm mới</a><% } %>

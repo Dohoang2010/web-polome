@@ -46,7 +46,7 @@ function listProducts({ q = '', cat = '', min = 0, max = 0, sort = 'pop', page =
   return { items: rows.map(prep), total, page, pages: Math.max(1, Math.ceil(total / per)) };
 }
 
-const productBySlug = slug => prep(get('SELECT p.*, c.name cat_name, c.slug cat_slug FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.slug = ? AND p.active = 1', slug));
+const productBySlug = slug => prep(get('SELECT p.*, c.name cat_name, c.slug cat_slug, c.tpcn cat_tpcn FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.slug = ? AND p.active = 1', slug));
 const categories = () => all('SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.active = 1) n FROM categories c WHERE c.active = 1 ORDER BY c.sort, c.id');
 
 // Kiểm tra mã giảm giá

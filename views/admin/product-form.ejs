@@ -59,6 +59,8 @@
       <label>Độ ưu tiên hiển thị<input name="priority" type="number" value="<%= p.priority || 0 %>"></label>
       <p class="hint">Số càng lớn càng lên đầu. Sản phẩm ưu tiên cao nhất (≥100) được làm <b>sản phẩm chủ lực</b> trên trang chủ.</p>
       <label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> ⭐ Sản phẩm nổi bật</label>
+      <label class="check"><input type="checkbox" name="tpcn" <%= p.tpcn ? 'checked' : '' %>> 💊 Thực phẩm bảo vệ sức khoẻ</label>
+      <p class="hint">Tick → trang sản phẩm hiện cảnh báo bắt buộc “Thực phẩm này không phải là thuốc…”. Danh mục đã đánh dấu TPBVSK thì mọi sản phẩm trong đó đều hiện.</p>
       <label class="check"><input type="checkbox" name="active" <%= p.active ? 'checked' : '' %>> Hiển thị trên web</label>
       <button class="btn btn-block">💾 Lưu sản phẩm</button>
       <% if (p.id) { %><button class="btn btn-block btn-danger mt" formaction="/admin/products/<%= p.id %>/delete" formnovalidate data-confirm="Xoá vĩnh viễn sản phẩm này?">Xoá sản phẩm</button><% } %>

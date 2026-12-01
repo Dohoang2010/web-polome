@@ -157,3 +157,10 @@ test('Trang pháp lý: đủ 9 trang, tự điền thông tin người bán, có
   assert.match((await req('GET', '/')).text, /Mã số thuế/);
   assert.match((await req('GET', '/thanh-toan')).text, /Chính sách bảo mật/);
 });
+
+test('Cảnh báo TPBVSK: hiện ở sản phẩm nhóm vitamin, không hiện ở miến', async () => {
+  const vit = get("SELECT p.slug FROM products p JOIN categories c ON c.id = p.category_id WHERE c.slug = 'vitamin' LIMIT 1");
+  const mien = get('SELECT slug FROM products WHERE priority = 100');
+  assert.match((await req('GET', '/san-pham/' + vit.slug)).text, /không phải là thuốc/);
+  assert.doesNotMatch((await req('GET', '/san-pham/' + mien.slug)).text, /không phải là thuốc/);
+});
