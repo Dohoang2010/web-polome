@@ -65,7 +65,9 @@ nên **không bê nguyên** được. Quyết định:
 - [x] Nhập thêm 49 sản phẩm còn lại từ Hương Chất Kids (trừ đồ lưu niệm) bằng `tools/import-products.js`, giữ nguyên giá gốc của shop cũ;
   thêm 3 danh mục *Dành cho mẹ*, *Thời trang*, *Chăm sóc bé* (đứng sau nhóm Food). Ảnh nằm trong `public/uploads/` trên VPS (không có trong git, đã được sao lưu hằng ngày).
   Bản DB trước khi nhập: `/var/backups/polome/shop-truoc-nhap-kids.db`. Tổng: 69 sản phẩm, 10 danh mục.
-- [ ] Ảnh của cả 69 sản phẩm còn logo Hương Chất Kids → thay ảnh Polome.
+- [x] Ảnh còn logo Hương Chất Kids: đã thay 106 file (36 trong `public/img/sample/`, 70 trong `uploads/` trên VPS, bản cũ ở `/var/backups/polome/anh-truoc-sua-logo.tgz`) theo gói sửa lỗi 01/12/2026.
+- [ ] 17 ảnh phụ cần xem tay (gói sửa lỗi, `danh-sach-anh.csv`); huy hiệu "Giao hàng hoả tốc" vẫn còn trên ảnh; lâu dài làm bộ ảnh Polome riêng.
+- [x] Đồng hồ "Giá sốc" chỉ chạy khi Admin › Cài đặt có "Giá sốc kết thúc lúc".
 - [x] 9 trang chính sách theo Luật TMĐT 2025, Luật BVQLNTD 2023, Luật BVDLCN 2025 (`src/policies.js`, cập nhật DB bằng `tools/update-pages.js`); thông tin pháp lý người bán ở Admin › Cài đặt + chân trang.
 - [x] Bảng "Thông tin sản phẩm" + giấy tờ: 69 sản phẩm có đơn vị chịu trách nhiệm, thương hiệu, độ tuổi, nhu cầu; 61 sản phẩm có giấy tờ công bố / kiểm nghiệm (123 file, `public/uploads/giay-to/` trên VPS) – nhập bằng `tools/import-info.js` từ bộ giấy tờ Hương Chất Kids 01/12/2026.
 - [ ] Giấy tờ đứng tên nhà sản xuất / nhập khẩu: chỉ đúng khi Polome lấy hàng từ đúng đơn vị đó, đúng lô; phiếu kiểm nghiệm cần cập nhật theo lô mới.
