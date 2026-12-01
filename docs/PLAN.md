@@ -67,6 +67,8 @@ nên **không bê nguyên** được. Quyết định:
   Bản DB trước khi nhập: `/var/backups/polome/shop-truoc-nhap-kids.db`. Tổng: 69 sản phẩm, 10 danh mục.
 - [ ] Ảnh của cả 69 sản phẩm còn logo Hương Chất Kids → thay ảnh Polome.
 - [x] 9 trang chính sách theo Luật TMĐT 2025, Luật BVQLNTD 2023, Luật BVDLCN 2025 (`src/policies.js`, cập nhật DB bằng `tools/update-pages.js`); thông tin pháp lý người bán ở Admin › Cài đặt + chân trang.
+- [x] Bảng "Thông tin sản phẩm" + giấy tờ: 69 sản phẩm có đơn vị chịu trách nhiệm, thương hiệu, độ tuổi, nhu cầu; 61 sản phẩm có giấy tờ công bố / kiểm nghiệm (123 file, `public/uploads/giay-to/` trên VPS) – nhập bằng `tools/import-info.js` từ bộ giấy tờ Hương Chất Kids 01/12/2026.
+- [ ] Giấy tờ đứng tên nhà sản xuất / nhập khẩu: chỉ đúng khi Polome lấy hàng từ đúng đơn vị đó, đúng lô; phiếu kiểm nghiệm cần cập nhật theo lô mới.
 - [ ] Chủ shop nhập tên DN / MST / ngày cấp / người đại diện; thông báo website với Bộ Công Thương (online.gov.vn) rồi dán link vào Cài đặt; luật sư xem lại nội dung chính sách.
 
 ## 5. Việc tiếp theo (đề xuất)

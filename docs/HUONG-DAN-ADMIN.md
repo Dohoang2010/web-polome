@@ -25,6 +25,10 @@ biểu đồ doanh thu 30 ngày (rê chuột vào cột để xem số), sản p
 - **Hiển thị trên web**: bỏ tick để ẩn tạm (hoặc gạt công tắc ở danh sách).
 - Danh sách sản phẩm: sửa nhanh **giá & tồn kho** ngay trên bảng rồi bấm 💾.
 - Phần SEO có thể bỏ trống – web tự lấy theo tên và mô tả.
+- **Thông tin sản phẩm** (bảng trên trang chi tiết): tổ chức chịu trách nhiệm về hàng hoá (ghi **đúng tên trên giấy tờ công bố / nhà nhập khẩu**),
+  độ tuổi, nhu cầu, hạn sử dụng (trống = câu mặc định trong Cài đặt). Bấm **⬆ Thêm giấy tờ** để tải PDF / ảnh / Word công bố, kiểm nghiệm
+  (tối đa 40MB/file); sửa được tên hiển thị, bấm × để bỏ. Lô hàng mới có phiếu kiểm nghiệm mới thì thay file.
+- **💊 Thực phẩm bảo vệ sức khoẻ**: tick để hiện cảnh báo bắt buộc “không phải là thuốc…”.
 
 ## 4. Danh mục
 Thêm / sửa ở khung bên phải. **Thứ tự** nhỏ hiện trước trên menu và trang chủ. Biểu tượng là emoji (🍜 🥓 🥣…) hoặc tải ảnh đại diện.

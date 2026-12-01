@@ -26,7 +26,7 @@ async function req(method, url, { body, json, who = 'guest', form } = {}) {
 }
 
 test.before(() => new Promise(ok => { server = app.listen(0, () => { base = 'http://localhost:' + server.address().port; ok(); }); }));
-test.after(() => { server.close(); });
+test.after(() => { server.close(); require('../src/db').db.close(); for (const s of ['', '-wal', '-shm']) fs.rmSync(process.env.DB_FILE + s, { force: true }); });
 
 test('Trang cửa hàng mở được, miến đứng đầu', async () => {
   for (const u of ['/', '/san-pham', '/danh-muc/mien', '/san-pham?q=mien ga&sort=price_asc', '/gio-hang', '/thanh-toan', '/tra-cuu-don', '/trang/gioi-thieu', '/sitemap.xml', '/robots.txt']) {
