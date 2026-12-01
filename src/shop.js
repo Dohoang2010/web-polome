@@ -169,6 +169,7 @@ function setOrderStatus(id, status, note, by) {
     insert('order_logs', { order_id: id, status, note: note || '', by_user: by || '' });
   });
   if (o.status !== status) require('./aff').statusChanged(o.code, status);
+  if (by !== 'CRM') require('./crm').notify('order.status', o.code); // báo CRM, trừ khi chính CRM đổi
   if (status === 'cancelled' && o.status !== 'cancelled') require('./khuyen-mai').orderStatusChanged(o.code, 'cancelled'); // trả lượt mã
 }
 

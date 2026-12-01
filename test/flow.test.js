@@ -317,3 +317,30 @@ test('Gói 09: mã cũ đã chuyển sang, flash sale có giờ thật áp vào 
   assert.ok(q.subtotal < p.price, 'giỏ tính giá flash sale');
   assert.match((await req('GET', '/')).text, /Giờ vàng thử/);
 });
+
+test('Cổng CRM: đóng khi chưa có khoá, lấy đơn bằng khoá, CRM đổi trạng thái, webhook có chữ ký', async () => {
+  const crypto = require('crypto'), http = require('http');
+  assert.strictEqual((await req('GET', '/api/crm/orders')).status, 503);
+  assert.strictEqual((await req('GET', '/admin/crm')).location, '/admin/login');
+  const page = (await req('POST', '/admin/crm/key', { body: {}, who: 'adm' })).text;
+  const key = page.match(/plm_[\w-]+/)[0];
+  const get2 = (u, k = key) => fetch(base + u, { headers: { 'x-api-key': k } });
+  assert.strictEqual((await get2('/api/crm/orders', 'sai')).status, 401);
+  const list = await (await get2('/api/crm/orders?limit=500')).json();
+  assert.ok(list.ok && list.count > 0 && list.orders[0].items.length);
+  // webhook: dựng máy nhận thử
+  const got = [];
+  const srv = http.createServer((rq, rs) => { let b = ''; rq.on('data', d => (b += d)); rq.on('end', () => { got.push({ b, sig: rq.headers['x-polome-signature'], ev: rq.headers['x-polome-event'] }); rs.end('ok'); }); });
+  await new Promise(ok => srv.listen(0, ok));
+  await req('POST', '/admin/crm/webhook', { body: { webhook: 'http://127.0.0.1:' + srv.address().port + '/hook' }, who: 'adm' });
+  const secret = JSON.parse(fs.readFileSync(process.env.DB_FILE.replace(/\.db$/, '') + '-crm.json', 'utf8')).secret;
+  const code = list.orders.find(o => o.status !== 'cancelled').code;
+  const r = await fetch(base + '/api/crm/orders/' + code + '/status', { method: 'POST', headers: { 'x-api-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ status: 'shipping', note: 'GHN123' }) });
+  assert.strictEqual((await r.json()).order.status, 'shipping');
+  await req('POST', '/admin/crm/test', { body: {}, who: 'adm' });
+  await new Promise(ok => setTimeout(ok, 200));
+  srv.close();
+  assert.ok(got.length >= 1 && got.every(g => g.ev !== 'order.status'), 'CRM tự đổi thì không báo ngược');
+  const g = got[0];
+  assert.strictEqual(g.sig, 'sha256=' + crypto.createHmac('sha256', secret).update(g.b).digest('hex'));
+});

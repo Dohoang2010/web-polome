@@ -171,12 +171,15 @@ r.post('/orders/:id/status', need('orders'), (req, res) => {
 r.post('/orders/:id/info', need('orders'), (req, res) => {
   const b = req.body;
   update('orders', int(req.params.id), { name: b.name || '', phone: cleanPhone(b.phone), address: b.address || '', province: b.province || '', admin_note: b.admin_note || '' });
+  run("UPDATE orders SET updated_at = datetime('now','localtime') WHERE id = ?", int(req.params.id));
+  const o = get('SELECT code FROM orders WHERE id = ?', int(req.params.id)); if (o) crm.notify('order.updated', o.code);
   flash(res, '/admin/orders/' + req.params.id, 'Đã lưu thông tin giao hàng');
 });
 r.post('/orders/:id/delete', need('orders'), (req, res) => {
-  const o = get('SELECT status FROM orders WHERE id = ?', req.params.id);
+  const o = get('SELECT status, code FROM orders WHERE id = ?', req.params.id);
   if (o && o.status !== 'cancelled') shop.setOrderStatus(int(req.params.id), 'cancelled', 'Xoá đơn', req.user.username); // hoàn kho trước khi xoá
   run('DELETE FROM orders WHERE id = ?', req.params.id);
+  if (o) crm.notify('order.deleted', o.code);
   flash(res, '/admin/orders', 'Đã xoá đơn hàng');
 });
 
@@ -246,6 +249,17 @@ r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FRO
 // ===== Cài đặt cửa hàng =====
 const SETTING_KEYS = ['distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'flash_end', 'food_title'];
 r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', { title: 'Đối tác (affiliate)' }));
+// Kết nối CRM
+const crm = require('./crm');
+r.get('/crm', need('settings'), (req, res) => res.render('admin/crm', { title: 'Kết nối CRM', c: crm.admin.info(), newKey: '' }));
+r.post('/crm/key', need('settings'), (req, res) => res.render('admin/crm', { title: 'Kết nối CRM', newKey: crm.admin.newKey(), c: crm.admin.info() }));
+r.post('/crm/off', need('settings'), (req, res) => { crm.admin.off(); flash(res, '/admin/crm', 'Đã đóng cổng CRM (khoá cũ không dùng được nữa)'); });
+r.post('/crm/webhook', need('settings'), (req, res) => {
+  try { crm.admin.setWebhook(req.body.webhook); } catch (e) { return flash(res, '/admin/crm', e.message); }
+  flash(res, '/admin/crm', 'Đã lưu địa chỉ webhook');
+});
+r.post('/crm/secret', need('settings'), (req, res) => { crm.admin.newSecret(); flash(res, '/admin/crm', 'Đã đổi mã ký – nhớ báo bên CRM'); });
+r.post('/crm/test', need('settings'), async (req, res) => { await crm.admin.test(); flash(res, '/admin/crm', 'Đã gửi thử – xem kết quả ở dòng "Lần gửi gần nhất"'); });
 r.get('/settings', need('settings'), (req, res) => res.render('admin/settings', { title: 'Cài đặt cửa hàng' }));
 r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), (req, res) => {
   const b = req.body, s = {};

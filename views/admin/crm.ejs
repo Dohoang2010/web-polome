@@ -1,0 +1,40 @@
+<%- include('_head') %>
+<div class="form-2col">
+  <div>
+    <div class="card">
+      <h3>Cổng kết nối CRM <small class="muted">– <%= c.on ? '🟢 đang mở' : '⚪ đang đóng' %></small></h3>
+      <p>Đơn hàng trên web được tổng hợp sẵn để phần mềm CRM / quản lý bán hàng lấy về, theo 2 cách:</p>
+      <ol>
+        <li><b>CRM tự lấy</b> (API): đơn mới và đơn đã đổi, khách hàng, sản phẩm & tồn kho. CRM cũng cập nhật được trạng thái đơn và tồn kho về web.</li>
+        <li><b>Web tự báo</b> (webhook): có đơn mới, đổi trạng thái, sửa hoặc xoá đơn → web gửi ngay sang địa chỉ của CRM.</li>
+      </ol>
+      <p class="hint">Tài liệu kỹ thuật để gửi bên làm CRM: <code>docs/CRM-API.md</code> trong mã nguồn web.</p>
+      <% if (newKey) { %>
+        <div class="flash-msg">🔑 Khoá API mới (chỉ hiện <b>1 lần</b>, chép gửi bên CRM ngay):<br><code style="user-select:all;word-break:break-all"><%= newKey %></code></div>
+      <% } %>
+      <p>Khoá API: <% if (c.on) { %><b>…<%= c.keyHint %></b> <small class="muted">(tạo lúc <%= c.keyAt.slice(0, 16).replace('T', ' ') %> UTC)</small><% } else { %><span class="muted">chưa có – cổng đang đóng</span><% } %></p>
+      <div class="row-btns">
+        <form method="post" action="/admin/crm/key"><button class="btn" data-confirm="<%= c.on ? 'Tạo khoá mới? Khoá cũ sẽ không dùng được nữa.' : 'Mở cổng và tạo khoá API?' %>"><%= c.on ? '🔄 Đổi khoá mới' : '🔑 Mở cổng, tạo khoá API' %></button></form>
+        <% if (c.on) { %><form method="post" action="/admin/crm/off"><button class="btn btn-light" data-confirm="Đóng cổng? CRM sẽ không lấy được đơn nữa.">Đóng cổng</button></form><% } %>
+      </div>
+      <p class="hint">⚠️ Web chưa có HTTPS: khoá đi qua mạng không mã hoá. Nên chỉ mở cổng khi đã có tên miền + HTTPS, hoặc đổi khoá ngay sau khi bật HTTPS.</p>
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <h3>Webhook – web tự báo sang CRM</h3>
+      <form method="post" action="/admin/crm/webhook">
+        <label>Địa chỉ nhận của CRM (để trống = không gửi)<input name="webhook" value="<%= c.webhook %>" placeholder="https://crm.example.com/webhook/polome"></label>
+        <button class="btn btn-block">💾 Lưu</button>
+      </form>
+      <p class="hint">Mã ký (để CRM kiểm tin thật từ Polome): <code style="user-select:all;word-break:break-all"><%= c.secret || '(tạo khi lưu địa chỉ)' %></code></p>
+      <div class="row-btns">
+        <form method="post" action="/admin/crm/test"><button class="btn btn-light btn-sm" <%= c.webhook ? '' : 'disabled' %>>📨 Gửi thử</button></form>
+        <form method="post" action="/admin/crm/secret"><button class="btn btn-light btn-sm" data-confirm="Đổi mã ký? Bên CRM phải cập nhật mã mới.">Đổi mã ký</button></form>
+      </div>
+      <p>Lần gửi gần nhất: <% if (c.last) { %><b><%= c.last.ok ? '✅ thành công' : '❌ lỗi' %></b> – <%= c.last.event %> <%= c.last.code %> (mã HTTP <%= c.last.status || 'không kết nối được' %>, lần thử <%= c.last.attempt %>)<% } else { %><span class="muted">chưa có</span><% } %></p>
+      <p class="hint">Gửi lỗi thì web tự gửi lại 3 lần (sau 5 giây, 1 phút, 10 phút). CRM vẫn lấy bù được bằng API nên không mất đơn.</p>
+    </div>
+  </div>
+</div>
+<%- include('_foot') %>

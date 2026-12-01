@@ -69,6 +69,7 @@ app.use(km.router({ express, hooks: {
   renderPage: ({ title, head, body, req }) => new Promise((ok, no) => req.app.render('raw-page', { ...req.res.locals, title, extraHead: head, body }, (e, h) => (e ? no(e) : ok(h)))),
 } }));
 app.use(async (req, res, next) => { res.locals.fp = req.path.startsWith('/admin') || req.path.startsWith('/api') ? {} : await km.flashMap(); next(); });
+app.use('/api/crm', require('./src/crm').api); // cổng kết nối CRM (khoá API)
 const mk = require('./src/mua-kem');
 app.use(mk.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
