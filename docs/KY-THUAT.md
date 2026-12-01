@@ -31,6 +31,10 @@ test/flow.test.js      Kiểm thử toàn luồng (node --test)
   - `modules/cskh/` (gói 08) ← `src/cskh.js`: đánh giá (`/admin/danh-gia`), gọi lại (`/admin/goi-lai`). Chat chưa bật cho khách (chờ HTTPS).
   - `modules/khuyen-mai/` (gói 09) ← `src/khuyen-mai.js`: `/api/quote` và đặt đơn tính tiền qua gói (shop.quoteFull), cột `orders.promo` lưu tóm tắt; mã giảm giá cũ đã chuyển sang, bảng `coupons` không còn dùng.
   - `modules/mua-kem/` (gói 14) ← `src/mua-kem.js`: 2 khối ở trang sản phẩm, `/admin/mua-kem`.
+  - `modules/bao-cao/` (gói 10) ← `src/bao-cao.js`: Thống kê (`/admin/thong-ke`), Thành viên (`/admin/thanh-vien`); khách & chi tiêu cũ từ CRM ở bảng `crm_customers`.
+  - `modules/noi-dung/` (gói 12) ← `src/noi-dung.js`: `/cam-nang`, Menu, SEO theo đường dẫn, Ảnh bìa; ảnh bài viết ở `public/uploads/noi-dung`.
+  - `modules/giao-dien/` (gói 13) ← `src/giao-dien.js`: theme.css chỉ nạp sau lần Xuất bản đầu; trang chủ chia khối `views/home/*.ejs` theo thứ tự trong giao diện; ngày lễ.
+- Trang quản trị của gói hiện trong khung chung: route trong `src/routes-admin.js` (EMBED, *_TABS) → `views/admin/embed.ejs` (iframe `?raw=1`).
 - `npm test` chạy cả kiểm thử của các gói.
 
 ## Database (SQLite – 1 file `data/shop.db`)

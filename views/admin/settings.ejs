@@ -48,6 +48,7 @@
       <% if (site.logo) { %><div class="row-btns"><img src="<%= site.logo %>" class="logo-prev" alt=""><label class="check"><input type="checkbox" name="remove_logo"> Bỏ logo</label></div><% } %>
       <label>Favicon (biểu tượng tab)<input type="file" name="favicon_file" accept="image/*"></label>
       <label>Màu chủ đạo<input type="color" name="primary" value="<%= site.primary %>"></label>
+      <p class="hint">Màu, phông chữ, bố cục trang chủ chỉnh đầy đủ ở <a href="/admin/trinh-chinh-giao-dien">🎨 Trình chỉnh sửa giao diện</a> – sau khi bấm Xuất bản ở đó, màu ở ô trên không còn tác dụng.</p>
       <button class="btn btn-block">💾 Lưu cài đặt</button>
     </div>
   </div>

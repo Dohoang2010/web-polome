@@ -20,6 +20,7 @@ r.get('/', async (req, res) => {
   const flashHtml = await require('./khuyen-mai').flashBlockHtml(); // gói 09: flash sale có giờ thật
   const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
   res.render('home', {
+    blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'theo-tuoi', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
     hero, ageHtml, flashHtml, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),

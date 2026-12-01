@@ -1,0 +1,16 @@
+<% if (hero) { %>
+<section class="wrap spotlight">
+  <a href="/san-pham/<%= hero.slug %>" class="spot-img"><img src="<%= hero.image %>" alt="<%= hero.name %>" loading="lazy"><% if (hero.off) { %><span class="tag-off big">-<%= hero.off %>%</span><% } %></a>
+  <div class="spot-txt">
+    <span class="eyebrow">🍜 <%= site.food_title %></span>
+    <h2><a href="/san-pham/<%= hero.slug %>"><%= hero.short_desc || hero.name %></a></h2>
+    <div class="card-meta"><% if (hero.sold >= 10) { %>Đã bán <%= hero.sold %> · <% } %><%= hero.cat_name %></div>
+    <ul class="ticks"><% hero.highlightList.slice(0, 4).forEach(h => { %><li><%= h %></li><% }) %></ul>
+    <div class="price big"><b><%= money(hero.minPrice) %></b><% if (hero.minOld > hero.minPrice) { %><s><%= money(hero.minOld) %></s><% } %></div>
+    <div class="row-btns">
+      <button class="btn btn-lg add-cart" data-id="<%= hero.id %>" data-go="1">Mua ngay</button>
+      <a class="btn btn-lg btn-ghost" href="/san-pham/<%= hero.slug %>">Xem chi tiết</a>
+    </div>
+  </div>
+</section>
+<% } %>

@@ -1,0 +1,26 @@
+<section class="wrap hero">
+  <div class="slider" data-slider>
+    <% banners.forEach((b, i) => { %>
+    <a href="<%= b.link || '#' %>" class="slide <%= i === 0 ? 'on' : '' %>" style="--bg:<%= b.color || '#FFE3C2' %>">
+      <% if (b.title) { %>
+      <div class="slide-txt">
+        <span class="eyebrow"><%= i === 0 ? '⭐ Sản phẩm chủ lực' : 'Ưu đãi' %></span>
+        <h2><%= b.title %></h2>
+        <p><%= b.subtitle %></p>
+        <% if (b.button) { %><span class="btn"><%= b.button %> →</span><% } %>
+      </div>
+      <% } %>
+      <img src="<%= imgV(b.image) %>" alt="<%= b.title %>" class="<%= b.title ? '' : 'full' %>" <%= i ? 'loading=lazy' : 'fetchpriority=high' %>>
+    </a>
+    <% }) %>
+    <% if (banners.length > 1) { %><div class="dots"><% banners.forEach((b, i) => { %><button aria-label="Banner <%= i + 1 %>" class="<%= i === 0 ? 'on' : '' %>"></button><% }) %></div><% } %>
+  </div>
+  <div class="hero-side">
+    <% sides.forEach(b => { %>
+    <a href="<%= b.link || '#' %>" class="side-card" style="--bg:<%= b.color || '#FFF1D6' %>">
+      <div><b><%= b.title %></b><span><%= b.subtitle %></span><% if (b.button) { %><em><%= b.button %> →</em><% } %></div>
+      <img src="<%= imgV(b.image) %>" alt="<%= b.title %>" loading="lazy">
+    </a>
+    <% }) %>
+  </div>
+</section>

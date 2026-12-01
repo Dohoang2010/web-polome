@@ -416,3 +416,29 @@ test('Gói 12: Cẩm nang (lọc mã độc), SEO từng trang, Menu, sitemap', 
   await j('/api/noi-dung/admin/menu', { menu: [] }); // trả về menu cũ cho các bài sau
   assert.match((await req('GET', '/admin/seo', { who: 'adm' })).text, /noi-dung\?raw=1#seo/);
 });
+
+test('Gói 13: chưa xuất bản thì web giữ nguyên; xuất bản đổi màu + thứ tự khối; ngày lễ, xem thử', async () => {
+  const j = (u, body) => req(body ? 'POST' : 'GET', u, { json: body, who: 'adm' }).then(r => JSON.parse(r.text));
+  let home = (await req('GET', '/')).text;
+  assert.doesNotMatch(home, /giao-dien\/theme\.css/, 'chưa xuất bản → không nạp file màu');
+  assert.match(home, /le-hoi\.js/);
+  assert.ok(home.indexOf('class="wrap hero"') < home.indexOf('cats-strip'));
+  const cur = await j('/api/giao-dien/admin/cai-dat/giao-dien');
+  const data = structuredClone(cur.draft ? cur.draft.data : cur.published.data);
+  data.mau.primary = '#2E9E5B';
+  const k = data.boCuc.khoi; k.unshift(k.splice(k.findIndex(b => b.key === 'danh-muc'), 1)[0]); // danh mục lên đầu
+  assert.ok((await j('/api/giao-dien/admin/cai-dat/giao-dien/nhap', { data })).ok);
+  home = (await req('GET', '/')).text;
+  assert.doesNotMatch(home, /theme\.css\?v=/, 'nháp chưa xuất bản → khách chưa thấy');
+  assert.ok((await j('/api/giao-dien/admin/cai-dat/giao-dien/xuat-ban', { note: 'thử' })).ok);
+  home = (await req('GET', '/')).text;
+  const css = home.match(/\/giao-dien\/theme\.css\?v=[\w]+/)[0];
+  assert.match((await req('GET', css)).text, /--primary: #2E9E5B/);
+  assert.ok(home.indexOf('cats-strip') < home.indexOf('class="wrap hero"'), 'danh mục đứng trước banner');
+  assert.strictEqual((await req('GET', '/admin/trinh-chinh-giao-dien')).location, '/admin/login');
+  assert.ok(JSON.parse((await req('GET', '/api/giao-dien/le-hoi?path=/')).text));
+  // trả lại mặc định cho các bài sau
+  const def = (await j('/api/giao-dien/admin/cai-dat/giao-dien/mac-dinh'));
+  await j('/api/giao-dien/admin/cai-dat/giao-dien/nhap', { data: def.data || def.defaults || def });
+  await j('/api/giao-dien/admin/cai-dat/giao-dien/xuat-ban', { note: 'về mặc định' });
+});

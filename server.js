@@ -56,6 +56,17 @@ app.use(async (req, res, next) => {
   try { const nd = await ndReady; res.locals.ndMenu = await nd.publicMenu(req.path); res.locals.seo = await nd.seoFor(req.path); } catch (e) { console.error('[noi-dung]', e.message); }
   next();
 });
+const gd = require('./src/giao-dien'); // gói 13: giao diện, ngày lễ, phiên bản
+app.use(gd.router({ express }));
+app.use(async (req, res, next) => {
+  if (req.path.startsWith('/api/') || req.path.startsWith('/admin')) return next();
+  try {
+    res.set(await gd.pageHeaders(req));
+    res.locals.gdHead = await gd.polomeHead(req); res.locals.gdClass = await gd.htmlClass(req); res.locals.gdTop = await gd.bodyTop(req);
+    res.locals.gdBlocks = await gd.homeBlocks(req);
+  } catch (e) { console.error('[giao-dien]', e.message); }
+  next();
+});
 let ndRouter; // router gói 12: /cam-nang, /admin/noi-dung, API
 app.use((req, res, next) => ndReady.then(nd => (ndRouter ||= nd.router({ express, hooks: {
   isAdmin: r => !!staffUser(r), adminName: r => (staffUser(r) || {}).username,
@@ -108,5 +119,6 @@ if (require.main === module) {
   app.listen(PORT, () => console.log('Web chạy tại http://localhost:' + PORT));
   setInterval(() => aff.runScheduled().catch(console.error), 30 * 60 * 1000); // tự chốt kỳ hoa hồng ngày 10
   setInterval(() => Promise.resolve(reports.runScheduled()).catch(console.error), 24 * 3600e3); // dọn số liệu truy cập cũ
+  setInterval(() => Promise.resolve(gd.runScheduled()).catch(console.error), 24 * 3600e3); // dọn link xem thử hết hạn
 }
 module.exports = app;

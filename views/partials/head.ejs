@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi"<% if (typeof gdClass !== 'undefined' && gdClass) { %> class="<%= gdClass %>"<% } %>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,5 +23,7 @@
 <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
 <style>:root{--primary:<%= site.primary %>}</style>
 <%- include('pixel') %>
+<%- typeof gdHead !== 'undefined' ? gdHead : '' %>
 </head>
 <body>
+<%- typeof gdTop !== 'undefined' ? gdTop : '' %>

@@ -1,0 +1,9 @@
+<% if (flashHtml) { %><section class="flash"><div class="wrap"><%- flashHtml %></div></section>
+<% } else if (sale.length >= 3) { %>
+<section class="flash">
+  <div class="wrap">
+    <div class="block-hd"><h2>⚡ <%= site.flash_title %></h2><% const _end = site.flash_end ? new Date(site.flash_end + ':00+07:00') : null; if (_end && _end > Date.now()) { %><div class="countdown" data-countdown data-end="<%= _end.toISOString() %>">Kết thúc sau <b>00</b>:<b>00</b>:<b>00</b></div><% } %></div>
+    <div class="scroller"><% sale.forEach(p => { %><%- include('../partials/card', { p }) %><% }) %></div>
+  </div>
+</section>
+<% } %>

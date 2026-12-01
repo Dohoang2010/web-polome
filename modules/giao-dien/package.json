@@ -1,0 +1,15 @@
+{
+  "name": "polome-giao-dien-phien-ban-sao-luu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gói Giao diện (màu, phông, bố cục, ngày lễ) + Bản nháp/xem thử/phiên bản + Sao lưu tự động cho Polome. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "demo:reset": "node demo/server.mjs --reset",
+    "test": "node --test",
+    "check:sh": "bash -n sao-luu/chung.sh && bash -n sao-luu/sao-luu.sh && bash -n sao-luu/sao-luu-thang.sh && bash -n sao-luu/khoi-phuc.sh && bash -n sao-luu/thu-khoi-phuc.sh && bash -n sao-luu/cai-dat.sh"
+  }
+}

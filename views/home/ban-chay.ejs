@@ -1,0 +1,6 @@
+<% if (best.length >= 4) { %>
+<section class="wrap block">
+  <div class="block-hd"><h2>🏆 Bán chạy nhất</h2><a href="/san-pham?sort=best">Xem thêm →</a></div>
+  <div class="scroller"><% best.forEach(p => { %><%- include('../partials/card', { p }) %><% }) %></div>
+</section>
+<% } %>

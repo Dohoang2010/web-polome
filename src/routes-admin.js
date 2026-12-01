@@ -284,7 +284,7 @@ r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', {
 const EMBED = {
   '/mua-kem': ['affiliate', 'Mua kèm & tương tự'], '/loc-ship': ['affiliate', 'Phí ship & nhãn lọc'],
   '/danh-gia': ['orders', 'Đánh giá sản phẩm'], '/goi-lai': ['orders', 'Yêu cầu gọi lại'],
-  '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'], '/noi-dung': ['pages', 'Nội dung'],
+  '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'], '/noi-dung': ['pages', 'Nội dung'], '/giao-dien': ['settings', 'Giao diện'],
 };
 const KM_TABS = { '/flash-sale': ['flash', 'Flash Sale'], '/combo': ['combo', 'Combo'], '/qua-tang': ['gift', 'Quà tặng & hạng'], '/ma-giam-gia': ['coupon', 'Mã giảm giá'], '/su-kien': ['event', 'Trang sự kiện'] };
 r.get(Object.keys(EMBED), (req, res, next) => {
@@ -299,6 +299,11 @@ r.get(Object.keys(ND_TABS), (req, res) => {
   const [tab, title, area] = ND_TABS[req.path];
   const hide = tab === 'bai' ? '.nd-top__in,#ndTitle,#ndTabs a[href="#banner"],#ndTabs a[href="#menu"],#ndTabs a[href="#seo"],#ndTabs a[href="#bia"]{display:none!important} .nd-top{position:static!important;background:none!important;box-shadow:none!important}' : '.nd-top,#ndTitle{display:none!important}';
   need(area)(req, res, () => res.render('admin/embed', { title, src: '/admin/noi-dung?raw=1#' + tab, hide }));
+});
+const GD_TABS = { '/trinh-chinh-giao-dien': ['giao-dien', 'Trình chỉnh sửa giao diện'], '/giao-dien-ngay-le': ['le-hoi', 'Giao diện ngày lễ'], '/phien-ban': ['phien-ban', 'Phiên bản & xem thử'] };
+r.get(Object.keys(GD_TABS), need('settings'), (req, res) => {
+  const [tab, title] = GD_TABS[req.path];
+  res.render('admin/embed', { title, src: '/admin/giao-dien?raw=1#' + tab, hide: 'body>header.top,nav.tabs{display:none!important}' });
 });
 r.get(Object.keys(KM_TABS), need('coupons'), (req, res) => {
   const [tab, title] = KM_TABS[req.path];

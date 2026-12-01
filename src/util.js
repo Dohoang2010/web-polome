@@ -68,4 +68,4 @@ const tooMany = ip => { const f = fails.get(ip); return f && f.n >= 8 && Date.no
 const addFail = ip => { const f = fails.get(ip) || { n: 0, t: Date.now() }; if (Date.now() - f.t > 15 * 60e3) { f.n = 0; f.t = Date.now(); } f.n++; fails.set(ip, f); };
 const clearFail = ip => fails.delete(ip);
 
-module.exports = { dataFile, imgV, unaccent, slugify, searchText, money, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, readSession, tooMany, addFail, clearFail };
+module.exports = { secret, dataFile, imgV, unaccent, slugify, searchText, money, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, readSession, tooMany, addFail, clearFail };

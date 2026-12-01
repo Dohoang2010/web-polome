@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Giao diện & phiên bản – Quản trị Polome</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/giao-dien/assets/admin-giao-dien.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="top__back" href="/admin">← Quản trị</a>
+  <h1>Giao diện &amp; phiên bản</h1>
+  <span class="top__who" id="who"></span>
+</header>
+<nav class="tabs" role="tablist" aria-label="Các mục">
+  <button role="tab" id="t-giao-dien" aria-controls="p-giao-dien" data-tab="giao-dien">Màu, phông, bố cục</button>
+  <button role="tab" id="t-le-hoi" aria-controls="p-le-hoi" data-tab="le-hoi">Ngày lễ</button>
+  <button role="tab" id="t-phien-ban" aria-controls="p-phien-ban" data-tab="phien-ban">Phiên bản &amp; xem thử</button>
+</nav>
+
+<div class="draftbar" id="draftbar" hidden>
+  <span class="draftbar__st" id="draftSt" role="status" aria-live="polite"></span>
+  <span class="grow"></span>
+  <button class="btn btn--ghost" id="btnBoNhap" type="button">Bỏ bản nháp</button>
+  <label class="sr" for="ghiChu">Ghi chú cho lần xuất bản</label>
+  <input id="ghiChu" maxlength="200" placeholder="Ghi chú (tuỳ chọn)">
+  <button class="btn" id="btnXuatBan" type="button">Xuất bản</button>
+</div>
+<div class="warn" id="warn" hidden></div>
+
+<main class="layout">
+  <section class="pane" id="p-giao-dien" role="tabpanel" aria-labelledby="t-giao-dien" hidden></section>
+  <section class="pane" id="p-le-hoi" role="tabpanel" aria-labelledby="t-le-hoi" hidden></section>
+  <section class="pane pane--wide" id="p-phien-ban" role="tabpanel" aria-labelledby="t-phien-ban" hidden></section>
+  <aside class="pv" id="pv" aria-label="Xem trước">
+    <div class="pv__bar">
+      <b>Xem trước bản nháp</b>
+      <span class="grow"></span>
+      <label class="sr" for="pvTrang">Trang</label>
+      <select id="pvTrang"><option value="/">Trang chủ</option><option value="/san-pham">Sản phẩm</option><option value="/gio-hang">Giỏ hàng</option></select>
+      <button class="icobtn is-on" data-may="390" type="button" aria-label="Điện thoại 390px">ĐT</button>
+      <button class="icobtn" data-may="768" type="button" aria-label="Máy tính bảng 768px">TB</button>
+      <button class="icobtn" data-may="1280" type="button" aria-label="Máy tính 1280px">MT</button>
+      <button class="icobtn" id="pvTai" type="button" aria-label="Tải lại khung xem trước">↻</button>
+      <a class="icobtn" id="pvTab" href="/?nhap=1" target="_blank" rel="noopener" aria-label="Mở bản nháp trong tab mới">↗</a>
+    </div>
+    <div class="pv__khung" id="pvKhung"><div class="pv__box" id="pvBox"><iframe id="pvFrame" title="Xem trước bản nháp của website"></iframe></div></div>
+    <p class="pv__note">Khung này hiện <b>bản nháp</b>. Khách chỉ thấy sau khi bấm <b>Xuất bản</b>.</p>
+  </aside>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/giao-dien/assets/admin-core.js?v=1"></script>
+<script src="/giao-dien/assets/admin-theme.js?v=1"></script>
+<script src="/giao-dien/assets/admin-le-hoi.js?v=1"></script>
+<script src="/giao-dien/assets/admin-phien-ban.js?v=1"></script>
+</body>
+</html>
