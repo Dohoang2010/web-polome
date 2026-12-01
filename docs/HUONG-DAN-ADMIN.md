@@ -44,6 +44,11 @@ Xoá danh mục không xoá sản phẩm – sản phẩm chuyển thành "chưa
 - **Quà tặng** (theo tiền / theo thùng, khách chọn vị), **Trang sự kiện** `/su-kien/...`, **Hạng khách** (đang TẮT), **Tính thử** để thử giỏ trước khi chạy.
 - Đơn có quà: xem dòng 🎁 trong trang đơn hàng để đóng gói kèm.
 
+## 5d. Người dùng, vai trò, bảo mật, nhật ký (mục Hệ thống)
+- **Người dùng**: mỗi người một tài khoản, chọn 1 trong 6 vai trò (Quản trị cao nhất, Quản lý, NV đơn hàng, NV sản phẩm, NV nội dung, Nhân viên cũ). Quyền từng vai trò xem ở **Vai trò & phân quyền**.
+- **Bảo mật hệ thống**: bật **đăng nhập 2 lớp** bằng ứng dụng Google Authenticator (nhập khoá → nhập mã 6 số). Mất điện thoại: Quản trị cao nhất bấm "Gỡ 2 lớp" ở Người dùng.
+- **Nhật ký hoạt động**: ai làm gì, lúc nào, máy nào (đăng nhập, sửa sản phẩm, đổi trạng thái đơn, sửa cài đặt…). Không sửa / xoá được; bấm **Kiểm toàn vẹn** để chắc chắn không ai can thiệp.
+
 ## 5c. Meta Pixel & Kết nối CRM (chỉ Quản trị viên)
 - **📈 Meta Pixel**: bấm vào ô "+ Thêm pixel", dán cả đoạn mã Meta đưa (hoặc chỉ dãy số Pixel ID) → **Lưu & gắn lên web**. Gắn được nhiều pixel; bấm nút trạng thái để tạm tắt, "Gỡ" để bỏ.
   Web tự gửi PageView, ViewContent, AddToCart, InitiateCheckout, Purchase (kèm số tiền đơn).

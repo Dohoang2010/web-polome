@@ -195,3 +195,4 @@ body { font-size: 13.5px; }
 .p-name { min-width: 240px; } .p-name small { display: block; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .quick input { width: 84px; }
 .kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } a.kpi { display: block; } a.kpi:hover { box-shadow: 0 0 0 1px var(--p); }
+.role-row { padding: 12px 0; border-bottom: 1px solid var(--line); } .role-row:last-child { border: 0; } .role-row p { margin: 2px 0 6px; } .role-row .pill { margin: 2px 2px 0 0; }

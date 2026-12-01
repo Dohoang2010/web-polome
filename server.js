@@ -6,8 +6,9 @@ const compression = require('compression');
 const { get, all, settings } = require('./src/db');
 const { money, readSession, imgV } = require('./src/util');
 // Chỉ Quản trị viên mới vào được mục Đối tác (xem CCCD, số tài khoản, bấm "Đã trả")
-const adminUser = req => { const id = readSession(req, 'adm'); return id ? get("SELECT username FROM users WHERE id = ? AND active = 1 AND role = 'admin'", id) : null; };
-const staffUser = req => { const id = readSession(req, 'adm'); return id ? get('SELECT username FROM users WHERE id = ? AND active = 1', id) : null; };
+// Quyền vào trang quản trị của các gói rời theo vai trò (Admin › Vai trò & phân quyền)
+const { userCan, adminOf } = require('./src/bao-mat');
+const by = area => ({ isAdmin: req => userCan(req, area), adminName: req => (adminOf(req) || {}).username });
 const shop = require('./src/shop');
 require('./src/seed')();
 
@@ -69,7 +70,7 @@ app.use(async (req, res, next) => {
 });
 let ndRouter; // router gói 12: /cam-nang, /admin/noi-dung, API
 app.use((req, res, next) => ndReady.then(nd => (ndRouter ||= nd.router({ express, hooks: {
-  isAdmin: r => !!staffUser(r), adminName: r => (staffUser(r) || {}).username,
+  ...by('pages'),
   renderLayout: ({ req: r, status, title, headHtml, bodyHtml }) => new Promise((ok, no) => r.app.render('raw-page', { ...r.res.locals, title, extraHead: headHtml, body: bodyHtml, seoDone: true }, (e, h) => { if (e) return no(e); r.res.status(status || 200); ok(h); })),
 } }))(req, res, next)).catch(next));
 
@@ -79,29 +80,28 @@ app.use(aff.router({
   express, pages: false,
   hooks: {
     getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name, email: req.customer.email } : null,
-    isAdmin: req => !!adminUser(req),
-    adminName: req => (adminUser(req) || {}).username,
+    ...by('affiliate'),
   },
 }));
 const loc = require('./src/loc-ship');
-app.use(loc.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
+app.use(loc.router({ express, hooks: by('affiliate') }));
 // Gói 08: đánh giá + gọi lại – nhân viên cũng xử lý được
 app.use(require('./src/cskh').router({ express, hooks: {
   getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name } : null,
-  isAdmin: req => !!staffUser(req), adminName: req => (staffUser(req) || {}).username,
+  ...by('orders'),
 } }));
 const km = require('./src/khuyen-mai');
 app.use(km.router({ express, hooks: {
   getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name } : null,
-  isAdmin: req => !!staffUser(req), adminName: req => (staffUser(req) || {}).username,
+  ...by('coupons'),
   renderPage: ({ title, head, body, req }) => new Promise((ok, no) => req.app.render('raw-page', { ...req.res.locals, title, extraHead: head, body }, (e, h) => (e ? no(e) : ok(h)))),
 } }));
 app.use(async (req, res, next) => { res.locals.fp = req.path.startsWith('/admin') || req.path.startsWith('/api') ? {} : await km.flashMap(); next(); });
 app.use('/api/crm', require('./src/crm').api); // cổng kết nối CRM (khoá API)
 const reports = require('./src/bao-cao'); // gói 10: thống kê, nguồn khách, thành viên
-app.use(reports.router({ express, hooks: { isAdmin: req => !!staffUser(req), adminName: req => (staffUser(req) || {}).username, clientIp: req => req.ip } }));
+app.use(reports.router({ express, hooks: { ...by('dashboard'), clientIp: req => req.ip } }));
 const mk = require('./src/mua-kem');
-app.use(mk.router({ express, hooks: { isAdmin: req => !!adminUser(req), adminName: req => (adminUser(req) || {}).username } }));
+app.use(mk.router({ express, hooks: by('affiliate') }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
 app.use('/do-chi-so', express.static(path.join(__dirname, 'modules/do-chi-so/public/do-chi-so'), { index: false, redirect: false, maxAge: '7d' }));
 

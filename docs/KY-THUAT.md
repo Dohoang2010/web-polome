@@ -34,6 +34,7 @@ test/flow.test.js      Kiểm thử toàn luồng (node --test)
   - `modules/bao-cao/` (gói 10) ← `src/bao-cao.js`: Thống kê (`/admin/thong-ke`), Thành viên (`/admin/thanh-vien`); khách & chi tiêu cũ từ CRM ở bảng `crm_customers`.
   - `modules/noi-dung/` (gói 12) ← `src/noi-dung.js`: `/cam-nang`, Menu, SEO theo đường dẫn, Ảnh bìa; ảnh bài viết ở `public/uploads/noi-dung`.
   - `modules/giao-dien/` (gói 13) ← `src/giao-dien.js`: theme.css chỉ nạp sau lần Xuất bản đầu; trang chủ chia khối `views/home/*.ejs` theo thứ tự trong giao diện; ngày lễ.
+- Gói 11 làm gọn trong `src/bao-mat.js`: 6 vai trò → khu vực (`canRole`), `userCan(req, area)` cho router các gói; nhật ký `admin_log` (trigger chặn UPDATE/DELETE, chuỗi băm sha256), đăng nhập 2 lớp TOTP (`admin_2fa`). Module `11-admin-san-pham-phan-quyen` gốc không chép vào vì trùng trang sản phẩm / đăng nhập của Polome.
 - Trang quản trị của gói hiện trong khung chung: route trong `src/routes-admin.js` (EMBED, *_TABS) → `views/admin/embed.ejs` (iframe `?raw=1`).
 - `npm test` chạy cả kiểm thử của các gói.
 

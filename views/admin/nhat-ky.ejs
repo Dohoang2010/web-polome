@@ -1,0 +1,20 @@
+<% const qs = o => '?' + new URLSearchParams({ q, area, days, ...o }).toString(); %>
+<%- include('_head', { actions: '<a class="btn btn-light" href="/admin/nhat-ky' + qs({ kiem: 1 }) + '">🔎 Kiểm toàn vẹn</a><a class="btn btn-light" href="/admin/nhat-ky/export' + qs({}) + '">⬇ Xuất Excel</a>' }) %>
+<% if (check) { %><div class="card" style="border-left:4px solid <%= check.ok ? 'var(--green)' : 'var(--red)' %>"><%= check.ok ? '✅ Nhật ký nguyên vẹn: ' + check.rows + ' dòng, không dòng nào bị sửa hay xoá lén.' : '❌ Phát hiện nhật ký bị can thiệp từ dòng #' + check.bad + '. Báo kỹ thuật ngay.' %></div><% } %>
+<div class="card">
+  <p class="muted small">Ghi lại mọi thao tác lưu / xoá / đổi trạng thái trong trang quản trị và mọi lần đăng nhập. Nhật ký chỉ được thêm, không sửa hay xoá được; mỗi dòng nối mã kiểm với dòng trước.</p>
+  <form class="toolbar" style="padding:0 0 12px">
+    <input name="q" value="<%= q %>" placeholder="Tìm người thực hiện, việc, mã đơn…" style="flex:3">
+    <select name="area" onchange="this.form.submit()"><option value="">Mọi mục</option><% areas.forEach(a => { %><option <%= area === a ? 'selected' : '' %>><%= a %></option><% }) %></select>
+    <select name="days" onchange="this.form.submit()"><% [['1','Hôm nay'],['7','7 ngày'],['30','30 ngày'],['','Tất cả']].forEach(([v, l]) => { %><option value="<%= v %>" <%= String(days) === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
+  </form>
+  <div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>Thời gian</th><th>Mục</th><th>Nội dung</th><th>Người thực hiện</th><th>IP</th></tr></thead>
+    <tbody>
+    <% if (!rows.length) { %><tr><td colspan="5" class="muted center">Chưa có dòng nào</td></tr><% } %>
+    <% rows.forEach(x => { %><tr><td class="nowrap"><%= x.at %></td><td><span class="pill <%= x.area === 'Bảo mật' ? 'new' : 'gray' %>"><%= x.area %></span></td><td><b><%= x.action %></b><% if (x.detail) { %><br><small class="muted"><%= x.detail %></small><% } %></td><td><%= x.username || '—' %></td><td><small class="muted"><%= x.ip %></small></td></tr><% }) %>
+    </tbody>
+  </table></div>
+  <p class="muted small">Hiện tối đa 500 dòng gần nhất. Thay đổi trong Khuyến mãi, Đối tác, Nội dung, Giao diện có nhật ký riêng trong từng mục đó.</p>
+</div>
+<%- include('_foot') %>

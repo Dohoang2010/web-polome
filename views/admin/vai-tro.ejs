@@ -1,0 +1,12 @@
+<%- include('_head') %>
+<div class="card">
+  <p class="muted">Vai trò quyết định mục nào hiện ra và thao tác nào làm được. <b>Máy chủ cũng kiểm tra quyền này</b> trước khi trả dữ liệu – không chỉ ẩn nút trên giao diện. Gán vai trò cho từng người ở <a href="/admin/users">Người dùng</a>.</p>
+  <% Object.entries(ROLES).forEach(([key, r]) => { %>
+  <div class="role-row">
+    <b><%= r.name %></b> <code><%= key.toUpperCase() %></code>
+    <p class="muted small"><%= r.desc %></p>
+    <div><% if (key === 'admin') { %><span class="pill no">Toàn quyền</span><% } else { r.areas.forEach(a => { %><span class="pill gray"><%= AREAS[a] %></span> <% }) } %></div>
+  </div>
+  <% }) %>
+</div>
+<%- include('_foot') %>

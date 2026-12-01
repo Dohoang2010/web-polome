@@ -1,0 +1,43 @@
+<%- include('_head') %>
+<div class="form-2col">
+  <div>
+    <div class="card">
+      <h3>🔐 Đăng nhập 2 lớp – tài khoản <%= user.username %></h3>
+      <p>Trạng thái: <b><%= on2fa ? '🟢 Đang bật' : '⚪ Chưa bật' %></b></p>
+      <p class="muted small">Sau mật khẩu, phải nhập thêm mã 6 số đổi mỗi 30 giây trong ứng dụng <b>Google Authenticator</b> hoặc <b>Microsoft Authenticator</b> trên điện thoại. Lộ mật khẩu cũng không vào được. Nên bật cho chủ shop và quản lý.</p>
+      <% if (pending) { %>
+        <ol>
+          <li>Mở ứng dụng xác thực → <b>Thêm tài khoản</b> → <b>Nhập khoá thiết lập</b> (hoặc mở link bên dưới trên điện thoại).</li>
+          <li>Tên: <b><%= site.name %></b> · Khoá: <code style="user-select:all;font-size:14px"><%= pending.secret.replace(/(.{4})/g, '$1 ').trim() %></code></li>
+          <li>Nhập mã 6 số ứng dụng hiện ra để xác nhận:</li>
+        </ol>
+        <p class="small"><a href="<%= pending.uri %>">Mở bằng ứng dụng xác thực trên điện thoại</a></p>
+        <form method="post" action="/admin/bao-mat/2fa/on" class="row-btns"><input name="code" required inputmode="numeric" maxlength="6" placeholder="Mã 6 số" style="max-width:140px"><button class="btn">Bật đăng nhập 2 lớp</button></form>
+      <% } else if (on2fa) { %>
+        <form method="post" action="/admin/bao-mat/2fa/off" class="row-btns"><input name="code" required inputmode="numeric" maxlength="6" placeholder="Mã 6 số hiện tại" style="max-width:160px"><button class="btn btn-light" data-confirm="Tắt đăng nhập 2 lớp?">Tắt</button></form>
+        <p class="hint">Mất điện thoại: nhờ Quản trị cao nhất vào Người dùng → bấm "Gỡ 2 lớp" cho tài khoản của bạn.</p>
+      <% } else { %>
+        <form method="post" action="/admin/bao-mat/2fa/start"><button class="btn">🔐 Bật đăng nhập 2 lớp</button></form>
+      <% } %>
+    </div>
+    <div class="card">
+      <h3>🛡️ Đang áp dụng</h3>
+      <ul class="small">
+        <li>Mật khẩu băm một chiều (scrypt) – không ai đọc được mật khẩu gốc, kể cả chủ shop.</li>
+        <li>Sai mật khẩu / mã 8 lần → khoá 15 phút theo máy.</li>
+        <li>Phiên đăng nhập tự hết sau 7 ngày; cookie không đọc được bằng JavaScript.</li>
+        <li>Mọi lần đăng nhập, đăng nhập sai, bật/tắt 2 lớp đều ghi vào Nhật ký hoạt động (mục Bảo mật).</li>
+        <li><b>Chưa có HTTPS</b>: mật khẩu đi qua mạng không mã hoá – cần tên miền + HTTPS.</li>
+      </ul>
+    </div>
+  </div>
+  <div>
+    <% if (events.length) { %>
+    <div class="card">
+      <h3>🔔 Sự kiện đăng nhập gần đây</h3>
+      <table class="tbl"><tbody><% events.forEach(x => { %><tr><td class="nowrap small"><%= x.at.slice(5, 16) %></td><td class="<%= /sai/i.test(x.action) ? 'red' : '' %>"><b><%= x.action %></b> <small class="muted"><%= x.username %> <%= x.detail %> · <%= x.ip %></small></td></tr><% }) %></tbody></table>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('_foot') %>

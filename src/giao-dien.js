@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const { createGiaoDien, createJsonStore } = require('../modules/giao-dien/server/index.js');
 const { dataFile, secret, readSession } = require('./util');
 const { get } = require('./db');
-const isAdmin = req => { const id = readSession(req, 'adm'); return !!(id && get("SELECT 1 FROM users WHERE id = ? AND active = 1 AND role = 'admin'", id)); };
+const isAdmin = req => require('./bao-mat').userCan(req, 'settings');
 const adminName = req => (get('SELECT username FROM users WHERE id = ?', readSession(req, 'adm') || 0) || {}).username || 'quản trị';
 
 process.env.POLOME_HT_SITE_URL ||= process.env.SITE_URL || 'http://160.250.4.124';

@@ -442,3 +442,27 @@ test('Gói 13: chưa xuất bản thì web giữ nguyên; xuất bản đổi m�
   await j('/api/giao-dien/admin/cai-dat/giao-dien/nhap', { data: def.data || def.defaults || def });
   await j('/api/giao-dien/admin/cai-dat/giao-dien/xuat-ban', { note: 'về mặc định' });
 });
+
+test('Gói 11: vai trò, nhật ký chống sửa lén, đăng nhập 2 lớp', async () => {
+  const bm = require('../src/bao-mat');
+  await req('POST', '/admin/users/save', { body: { username: 'nvdon', name: 'NV đơn', role: 'order_staff', password: 'nvdon12345', active: 'on' }, who: 'adm' });
+  await req('POST', '/admin/login', { body: { username: 'nvdon', password: 'nvdon12345' }, who: 'nvd' });
+  assert.strictEqual((await req('GET', '/admin/orders', { who: 'nvd' })).status, 200);
+  assert.strictEqual((await req('GET', '/admin/products', { who: 'nvd' })).status, 403, 'nhân viên đơn không vào sản phẩm');
+  assert.strictEqual((await req('GET', '/api/khuyen-mai/admin/all', { who: 'nvd' })).status, 403, 'gói rời cũng chặn theo vai trò');
+  assert.match((await req('GET', '/admin/vai-tro', { who: 'adm' })).text, /Nhân viên đơn hàng/);
+  // nhật ký
+  const log = (await req('GET', '/admin/nhat-ky?days=&kiem=1', { who: 'adm' })).text;
+  assert.match(log, /Đăng nhập/); assert.match(log, /Nhật ký nguyên vẹn/);
+  assert.throws(() => require('../src/db').run("UPDATE admin_log SET action = 'sửa lén'"), /chỉ được thêm/);
+  // 2 lớp: bật cho nvdon rồi đăng nhập lại
+  const page = (await req('POST', '/admin/bao-mat/2fa/start', { body: {}, who: 'nvd' })).text;
+  const secret = page.match(/secret=([A-Z2-7]{32})/)[1];
+  const now = () => bm.totp(secret, Math.floor(Date.now() / 30000));
+  assert.match((await req('POST', '/admin/bao-mat/2fa/on', { body: { code: now() }, who: 'nvd' })).location, /%C4%90%C3%A3%20b%E1%BA%ADt/);
+  const s1 = await req('POST', '/admin/login', { body: { username: 'nvdon', password: 'nvdon12345' }, who: 'nvd2' });
+  assert.match(s1.text, /Mã đăng nhập 2 lớp/); assert.strictEqual((await req('GET', '/admin/orders', { who: 'nvd2' })).location, '/admin/login', 'chưa nhập mã thì chưa vào được');
+  assert.match((await req('POST', '/admin/login', { body: { code: '000000' }, who: 'nvd2' })).text, /Mã không đúng/);
+  assert.strictEqual((await req('POST', '/admin/login', { body: { code: now() }, who: 'nvd2' })).location, '/admin');
+  assert.strictEqual((await req('GET', '/admin/orders', { who: 'nvd2' })).status, 200);
+});

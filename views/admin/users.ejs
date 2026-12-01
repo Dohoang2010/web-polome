@@ -1,24 +1,29 @@
 <%- include('_head') %>
-<% const e = edit || { active: 1, role: 'staff' }; %>
+<% const e = edit || { active: 1, role: 'order_staff' }; %>
 <div class="form-2col">
   <div class="card">
+    <p class="muted small">Mỗi người một tài khoản riêng. Mật khẩu được băm một chiều trước khi lưu – không ai đọc được mật khẩu gốc, kể cả chủ shop.</p>
     <table class="tbl">
-      <thead><tr><th>Tài khoản</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+      <thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập cuối</th><th></th></tr></thead>
       <tbody><% items.forEach(u => { %><tr class="<%= u.active ? '' : 'dim' %>">
-        <td><b><%= u.username %></b><br><small class="muted"><%= u.name %></small></td>
-        <td><%= u.role === 'admin' ? '👑 Quản trị viên' : '🧑‍💼 Nhân viên' %></td>
-        <td><%= u.active ? 'Hoạt động' : 'Đã khoá' %></td>
-        <td class="nowrap"><a class="btn btn-sm btn-light" href="?edit=<%= u.id %>">Sửa</a><% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/delete" class="inline"><button class="btn btn-sm btn-light" data-confirm="Xoá tài khoản <%= u.username %>?">Xoá</button></form><% } %></td>
+        <td><code><%= u.username %></code><% if (twofa.includes(u.id)) { %> <span class="pill ok" title="Đã bật đăng nhập 2 lớp">2 lớp</span><% } %></td>
+        <td><b><%= u.name %></b></td>
+        <td><span class="pill <%= u.role === 'admin' ? 'no' : 'gray' %>"><%= (ROLES[u.role] || {}).name || u.role %></span></td>
+        <td><span class="pill <%= u.active ? 'ok' : 'gray' %>"><%= u.active ? 'Hoạt động' : 'Đã khoá' %></span></td>
+        <td class="small"><%= last[u.username] || 'chưa đăng nhập' %></td>
+        <td><div class="acts"><a class="btn btn-sm btn-light" href="?edit=<%= u.id %>">Sửa</a>
+          <% if (twofa.includes(u.id)) { %><form method="post" action="/admin/users/<%= u.id %>/reset-2fa"><button class="btn btn-sm btn-light" data-confirm="Gỡ đăng nhập 2 lớp của <%= u.username %> (khi người đó mất điện thoại)?">Gỡ 2 lớp</button></form><% } %>
+          <% if (u.id !== user.id) { %><form method="post" action="/admin/users/<%= u.id %>/delete"><button class="btn btn-sm btn-danger" data-confirm="Xoá tài khoản <%= u.username %>?">Xoá</button></form><% } %></div></td>
       </tr><% }) %></tbody>
     </table>
-    <div class="hint mt"><b>Quản trị viên</b>: toàn quyền. <b>Nhân viên</b>: xử lý đơn hàng, khách hàng, sản phẩm, danh mục, mã giảm giá, thư viện ảnh – không vào được Cài đặt, Banner, Trang nội dung, Tài khoản.</div>
+    <p class="hint mt">Quyền của từng vai trò: xem <a href="/admin/vai-tro">Vai trò & phân quyền</a>. Người nghỉ việc: bỏ tick "Cho phép đăng nhập" thay vì xoá (giữ nhật ký).</p>
   </div>
   <form method="post" action="/admin/users/save" class="card sticky">
-    <h3><%= edit ? 'Sửa tài khoản' : 'Thêm tài khoản' %></h3>
+    <h3><%= edit ? 'Sửa tài khoản' : '+ Thêm tài khoản' %></h3>
     <input type="hidden" name="id" value="<%= e.id || '' %>">
     <label>Tên đăng nhập *<input name="username" required value="<%= e.username || '' %>" autocomplete="off"></label>
     <label>Họ tên<input name="name" value="<%= e.name || '' %>"></label>
-    <label>Vai trò<select name="role"><option value="staff" <%= e.role === 'staff' ? 'selected' : '' %>>Nhân viên</option><option value="admin" <%= e.role === 'admin' ? 'selected' : '' %>>Quản trị viên</option></select></label>
+    <label>Vai trò<select name="role"><% Object.entries(ROLES).forEach(([k, r]) => { %><option value="<%= k %>" <%= e.role === k ? 'selected' : '' %>><%= r.name %> – <%= r.desc %></option><% }) %></select></label>
     <label><%= edit ? 'Mật khẩu mới (bỏ trống nếu không đổi)' : 'Mật khẩu *' %><input name="password" type="password" minlength="8" autocomplete="new-password"></label>
     <label class="check"><input type="checkbox" name="active" <%= e.active ? 'checked' : '' %>> Cho phép đăng nhập</label>
     <button class="btn btn-block">💾 Lưu</button>

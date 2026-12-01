@@ -5,7 +5,7 @@
 <title><%= title %> · Quản trị <%= site.name %></title>
 <link rel="icon" href="<%= site.favicon || '/img/favicon.svg' %>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/admin.css?v=5">
+<link rel="stylesheet" href="/css/admin.css?v=6">
 </head>
 <body>
 <%
@@ -26,9 +26,9 @@
     ['affiliate', '/admin/mua-kem', '🧺', 'Mua kèm & tương tự', 'Bộ mua kèm tiết kiệm, sản phẩm tương tự'],
     ['Website'],
     ['banners', '/admin/banners', '🖼️', 'Banner', 'Khung lớn đầu trang chủ'],
-    ['settings', '/admin/menu', '🧭', 'Menu', 'Thanh menu chính của website'],
+    ['pages', '/admin/menu', '🧭', 'Menu', 'Thanh menu chính của website'],
     ['pages', '/admin/cam-nang-admin', '📖', 'Nội dung (Cẩm nang)', 'Bài viết Cẩm nang, ảnh cho bài viết'],
-    ['settings', '/admin/seo', '🔍', 'SEO', 'Tiêu đề và mô tả hiện trên Google cho từng trang'],
+    ['pages', '/admin/seo', '🔍', 'SEO', 'Tiêu đề và mô tả hiện trên Google cho từng trang'],
     ['pages', '/admin/pages', '📝', 'Trang nội dung', 'Giới thiệu, chính sách, liên hệ'],
     ['coupons', '/admin/su-kien', '🎉', 'Trang sự kiện', 'Trang khuyến mãi / landing riêng'],
     ['media', '/admin/media', '🗃️', 'Thư viện ảnh', 'Ảnh dùng cho sản phẩm, banner, bài viết'],
@@ -43,7 +43,10 @@
     ['orders', '/admin/goi-lai', '📞', 'Yêu cầu gọi lại', 'Khách để lại số nhờ shop gọi tư vấn'],
     ['contacts', '/admin/contacts', '💬', 'Tin nhắn liên hệ', 'Tin khách gửi từ trang Liên hệ'],
     ['Hệ thống'],
-    ['users', '/admin/users', '🔐', 'Tài khoản & phân quyền', 'Tài khoản quản trị cho từng người'],
+    ['profile', '/admin/bao-mat', '🛡️', 'Bảo mật hệ thống', 'Đăng nhập 2 lớp, cảnh báo đăng nhập'],
+    ['users', '/admin/users', '🧑‍💼', 'Người dùng', 'Tài khoản quản trị cho từng người'],
+    ['users', '/admin/vai-tro', '🔐', 'Vai trò & phân quyền', 'Ai được làm gì'],
+    ['users', '/admin/nhat-ky', '📜', 'Nhật ký hoạt động', 'Thao tác trên đơn hàng, sản phẩm, cài đặt, tài khoản'],
     ['settings', '/admin/crm', '🔌', 'Kết nối CRM', 'Cổng API và webhook cho phần mềm CRM'],
     ['settings', '/admin/phien-ban', '🕘', 'Phiên bản & xem thử', 'Bản nháp, lịch sử, khôi phục, link xem thử giao diện'],
     ['Cấu hình'],
@@ -70,7 +73,7 @@
     <div class="tb-r">
       <% if (newOrders) { %><a href="/admin/orders?st=pending" class="tb-bell" title="Đơn chờ xác nhận">🔔<i><%= newOrders %></i></a><% } %>
       <details class="tb-user"><summary>👤 <%= user.name || user.username %></summary>
-        <div><small class="muted"><%= user.role === 'admin' ? 'Quản trị viên' : 'Nhân viên' %></small><a href="/" target="_blank">🌐 Xem website</a><a href="/admin/profile">🔑 Đổi mật khẩu</a><a href="/admin/logout">↩ Đăng xuất</a></div>
+        <div><small class="muted"><%= roleName %></small><a href="/admin/bao-mat">🛡️ Bảo mật, đăng nhập 2 lớp</a><a href="/" target="_blank">🌐 Xem website</a><a href="/admin/profile">🔑 Đổi mật khẩu</a><a href="/admin/logout">↩ Đăng xuất</a></div>
       </details>
     </div>
   </header>
