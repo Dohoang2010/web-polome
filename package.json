@@ -7,7 +7,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "seed": "node src/seed.js --reset",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js modules/*/test/*.test.mjs"
   },
   "engines": { "node": ">=22.13" },
   "dependencies": {

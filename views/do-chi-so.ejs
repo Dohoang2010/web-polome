@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<link rel="stylesheet" href="/do-chi-so/do-chi-so.css?v=20261201">
+<%- include('partials/header') %>
+<div class="wrap">
+  <nav class="crumbs"><a href="/">Trang chủ</a> / <span>Đo chỉ số cho bé</span></nav>
+  <h1>Đo chỉ số cho bé theo chuẩn WHO</h1>
+  <p class="muted">So chiều cao, cân nặng và BMI của bé từ 0 đến 19 tuổi với chuẩn tăng trưởng của Tổ chức Y tế Thế giới (WHO 2006 cho bé dưới 5 tuổi, WHO 2007 cho bé 5–19 tuổi). Kết quả chỉ để tham khảo, không thay thế tư vấn của bác sĩ.</p>
+  <div data-do-chi-so><noscript><p>Công cụ cần bật JavaScript để tính. Mẹ có thể gọi hotline <%= site.hotline %> để được hỗ trợ.</p></noscript></div>
+</div>
+<script>window.POLOME_DCS_CAU_HINH = <%- JSON.stringify({ apiTuVan: '', shop: { ten: site.name, hotline: site.hotline, hotlineTel: site.hotline.replace(/\D/g, ''), zalo: site.zalo ? 'https://zalo.me/' + site.zalo.replace(/\D/g, '') : '' } }).replace(/</g, '\u003c') %>;</script>
+<script src="/do-chi-so/do-chi-so.js?v=20261201" defer></script>
+<%- include('partials/footer') %>

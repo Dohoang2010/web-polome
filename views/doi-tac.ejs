@@ -1,0 +1,36 @@
+<%- include('partials/head') %>
+<link rel="stylesheet" href="/doi-tac/assets/doi-tac.css?v=1">
+<%- include('partials/header') %>
+<div class="aff-page"><div class="aff-wrap" id="affMain">
+  <nav class="aff-crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <span>Đối tác bán hàng</span></nav>
+  <section class="aff-hero" id="affHero">
+    <div>
+      <h1 class="aff-h1">Trở thành đối tác bán hàng của <%= site.name %></h1>
+      <p class="aff-lead" id="affIntro">Chia sẻ link sản phẩm <%= site.name %>, nhận hoa hồng cho mỗi đơn giao thành công.</p>
+      <ul class="aff-hero-facts" aria-label="Điểm chính"><li>Không cần ôm hàng</li><li>Hoa hồng theo từng sản phẩm</li><li id="affFactPay">Thanh toán ngày 10 hằng tháng</li></ul>
+    </div>
+  </section>
+  <div class="aff-grid" id="affView">
+    <div class="aff-stack">
+      <section class="aff-card" aria-labelledby="affMechH">
+        <h2 id="affMechH">Cơ chế hoa hồng</h2>
+        <dl class="aff-rates" id="affRates" hidden></dl>
+        <ul class="aff-rules" id="affRules"><li>Đang tải…</li></ul>
+      </section>
+      <section class="aff-card" aria-labelledby="affHowH">
+        <h2 id="affHowH">Bắt đầu thế nào?</h2>
+        <ol class="aff-steps">
+          <li><span>Đăng nhập tài khoản <%= site.name %> và gửi đăng ký đối tác. Shop duyệt và báo cho bạn.</span></li>
+          <li><span>Chọn sản phẩm, bấm <b>Copy link</b> và đăng lên Facebook, TikTok, Zalo hoặc nhóm của bạn.</span></li>
+          <li><span>Theo dõi lượt bấm, đơn hàng và hoa hồng ngay tại trang này.</span></li>
+        </ol>
+      </section>
+    </div>
+    <aside class="aff-stack" id="affSide" aria-live="polite"><div class="aff-card"><div class="aff-skel" aria-hidden="true"></div><p class="aff-muted aff-small">Đang tải…</p></div></aside>
+  </div>
+  <noscript><p class="aff-card">Trang đối tác cần bật JavaScript để đăng ký và xem hoa hồng.</p></noscript>
+</div></div>
+<div class="aff-toast" id="affToast" role="status" hidden></div>
+<script src="/doi-tac/assets/doi-tac-dash.js?v=1" defer></script>
+<script src="/doi-tac/assets/doi-tac.js?v=1" defer data-login="/dang-nhap?back=/doi-tac" data-signup="/dang-ky?back=/doi-tac" data-hotline="<%= site.hotline %>" data-email="<%= site.email %>"></script>
+<%- include('partials/footer') %>

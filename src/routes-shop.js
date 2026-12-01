@@ -63,6 +63,9 @@ r.post('/api/quote', (req, res) => res.json(shop.quote(req.body.items, req.body.
 r.post('/api/orders', (req, res) => {
   try {
     const o = shop.createOrder(req.body, req.customer && req.customer.id);
+    const cat = id => (get('SELECT c.slug FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.id = ?', id) || {}).slug || '';
+    require('./aff').orderCreated(req, { code: o.code, phone: o.phone, userId: req.customer && req.customer.id, orderTotal: o.q.total,
+      goodsTotal: o.q.subtotal - o.q.discount, items: o.q.lines.map(l => ({ productId: l.id, qty: l.qty, price: l.price, name: l.name, category: cat(l.id) })) });
     res.json({ ok: true, code: o.code, url: `/don-hang/${o.code}?sdt=${cleanPhone(req.body.phone)}` });
   } catch (e) { res.status(400).json({ error: e.message }); }
 });
@@ -142,10 +145,12 @@ r.post('/lien-he', (req, res) => {
 });
 
 // SEO
+r.get('/doi-tac', (req, res) => res.render('doi-tac', { title: 'Đối tác bán hàng', desc: `Trở thành đối tác ${res.locals.site.name}: chia sẻ link sản phẩm, nhận hoa hồng cho mỗi đơn giao thành công.` }));
+r.get('/do-chi-so', (req, res) => res.render('do-chi-so', { title: 'Đo chỉ số cho bé theo chuẩn WHO', desc: 'Đo chiều cao, cân nặng, BMI của bé từ 0 đến 19 tuổi theo chuẩn tăng trưởng WHO. Miễn phí, kết quả hiện ngay, số đo chỉ lưu trên máy của mẹ.' }));
 r.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /gio-hang\nDisallow: /thanh-toan\nDisallow: /tai-khoan\nSitemap: ${res.locals.baseUrl}/sitemap.xml\n`));
 r.get('/sitemap.xml', (req, res) => {
   const b = res.locals.baseUrl;
-  const urls = ['/', '/san-pham', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug)];
+  const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug)];
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`);
 });
 

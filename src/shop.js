@@ -122,7 +122,7 @@ function createOrder(body, customerId) {
     }
     if (q.coupon) run('UPDATE coupons SET used = used + 1 WHERE code = ?', q.coupon);
     insert('order_logs', { order_id: orderId, status: 'pending', note: 'Khách đặt hàng', by_user: 'Khách' });
-    return { code, total: q.total };
+    return { code, total: q.total, q, phone };
   });
 }
 
@@ -138,6 +138,7 @@ function setOrderStatus(id, status, note, by) {
     run("UPDATE orders SET status = ?, updated_at = datetime('now','localtime') WHERE id = ?", status, id);
     insert('order_logs', { order_id: id, status, note: note || '', by_user: by || '' });
   });
+  if (o.status !== status) require('./aff').statusChanged(o.code, status);
 }
 
 module.exports = { STATUS, prep, listProducts, productBySlug, categories, checkCoupon, quote, createOrder, setOrderStatus };

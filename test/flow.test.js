@@ -181,3 +181,40 @@ test('Bảng Thông tin sản phẩm + upload giấy tờ PDF trong Admin', asyn
   assert.match(page, /Công ty CP Thực phẩm và Thương mại CF/); assert.match(page, /tu cong bo mien/);
   fs.rmSync(path.join(__dirname, '..', 'public', docs[0].url), { force: true });
 });
+
+test('Đối tác (affiliate): đăng ký → duyệt → bấm link → đặt đơn → giao → có hoa hồng', async () => {
+  const aff = require('../src/aff');
+  assert.strictEqual((await req('GET', '/doi-tac')).status, 200);
+  assert.strictEqual((await req('GET', '/admin/doi-tac')).location, '/admin/login');
+  assert.match((await req('GET', '/admin/doi-tac', { who: 'adm' })).text, /aaTabs/);
+  assert.strictEqual((await req('GET', '/api/doi-tac/admin/partners')).status, 403);
+  // Mặc định đang TẮT → bật, đặt 10% cho miến
+  assert.strictEqual((await aff.service.adminConfig()).config.enabled, false);
+  const p = get('SELECT * FROM products WHERE priority = 100');
+  await req('POST', '/api/doi-tac/admin/config', { json: { enabled: true }, who: 'adm' });
+  assert.strictEqual((await req('POST', '/api/doi-tac/admin/rates/products', { json: { ids: [p.id], action: 'set', rate: 10 }, who: 'adm' })).status, 200);
+  // Khách 'cus' đăng ký đối tác
+  const reg = JSON.parse((await req('POST', '/api/doi-tac/register', { who: 'cus', json: { name: 'Đối Tác Thử', email: 'dt@example.com', code: 'TESTDT', bankName: 'VCB', bankAccount: '0123456789', idNumber: '001200000000', agree: true, consent: true } })).text);
+  assert.ok(reg.ok, reg.msg);
+  assert.ok(JSON.parse((await req('POST', '/api/doi-tac/admin/partners/TESTDT', { json: { action: 'approve' }, who: 'adm' })).text).ok);
+  // Khách mới bấm link rồi đặt hàng
+  assert.strictEqual((await req('GET', '/r/TESTDT/' + p.slug)).location, `/san-pham/${p.slug}?aff=TESTDT`);
+  assert.ok(JSON.parse((await req('POST', '/api/doi-tac/click', { json: { code: 'TESTDT', vid: 'v1', page: '/' }, who: 'k2' })).text).ok);
+  const o = JSON.parse((await req('POST', '/api/orders', { who: 'k2', json: { name: 'Khách 2', phone: '0987000111', address: '1 Phố A', province: 'Hà Nội', items: [{ id: p.id, q: 2 }] } })).text);
+  await new Promise(r => setTimeout(r, 50));
+  let ao = (await aff.service.adminOrders({})).list.find(x => x.code === o.code);
+  assert.ok(ao, 'đơn phải được ghi nhận cho đối tác');
+  const id = get('SELECT id FROM orders WHERE code = ?', o.code).id;
+  await req('POST', `/admin/orders/${id}/status`, { body: { status: 'done' }, who: 'adm' });
+  await new Promise(r => setTimeout(r, 50));
+  ao = (await aff.service.adminOrders({})).list.find(x => x.code === o.code);
+  assert.strictEqual(ao.status, 'delivered');
+  assert.strictEqual(ao.commission, Math.round(p.price * 2 * 0.1));
+});
+
+test('Đo chỉ số cho bé: trang, file JS, menu, sitemap', async () => {
+  assert.match((await req('GET', '/do-chi-so')).text, /data-do-chi-so/);
+  for (const f of ['do-chi-so.js', 'who-growth.js', 'do-chi-so.css']) assert.strictEqual((await req('GET', '/do-chi-so/' + f)).status, 200, f);
+  assert.match((await req('GET', '/')).text, /dcs-teaser/);
+  assert.match((await req('GET', '/sitemap.xml')).text, /do-chi-so/);
+});

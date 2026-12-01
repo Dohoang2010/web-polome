@@ -254,6 +254,7 @@ r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FRO
 
 // ===== Cài đặt cửa hàng =====
 const SETTING_KEYS = ['distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'food_title'];
+r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', { title: 'Đối tác (affiliate)' }));
 r.get('/settings', need('settings'), (req, res) => res.render('admin/settings', { title: 'Cài đặt cửa hàng' }));
 r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), (req, res) => {
   const b = req.body, s = {};

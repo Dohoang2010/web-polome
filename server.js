@@ -5,6 +5,8 @@ const express = require('express');
 const compression = require('compression');
 const { get, settings } = require('./src/db');
 const { money, readSession } = require('./src/util');
+// Chỉ Quản trị viên mới vào được mục Đối tác (xem CCCD, số tài khoản, bấm "Đã trả")
+const adminUser = req => { const id = readSession(req, 'adm'); return id ? get("SELECT username FROM users WHERE id = ? AND active = 1 AND role = 'admin'", id) : null; };
 const shop = require('./src/shop');
 require('./src/seed')();
 
@@ -39,6 +41,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Đối tác (affiliate) + Đo chỉ số cho bé – gói rời trong modules/
+const aff = require('./src/aff');
+app.use(aff.router({
+  express, pages: false,
+  hooks: {
+    getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name, email: req.customer.email } : null,
+    isAdmin: req => !!adminUser(req),
+    adminName: req => (adminUser(req) || {}).username,
+  },
+}));
+app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
+app.use('/do-chi-so', express.static(path.join(__dirname, 'modules/do-chi-so/public/do-chi-so'), { index: false, redirect: false, maxAge: '7d' }));
+
 app.use('/admin', require('./src/routes-admin'));
 app.use('/', require('./src/routes-shop'));
 
@@ -50,5 +65,8 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-if (require.main === module) app.listen(PORT, () => console.log('Web chạy tại http://localhost:' + PORT));
+if (require.main === module) {
+  app.listen(PORT, () => console.log('Web chạy tại http://localhost:' + PORT));
+  setInterval(() => aff.runScheduled().catch(console.error), 30 * 60 * 1000); // tự chốt kỳ hoa hồng ngày 10
+}
 module.exports = app;

@@ -1,0 +1,229 @@
+/* =====================================================================
+   ĐO CHỈ SỐ CHO BÉ – GIAO DIỆN (Polome)
+   Dùng lại biến màu/phông của Polome (--primary, --ink, --line, --font, --display…) nếu trang đã có,
+   không có thì dùng giá trị mặc định bên dưới. Mọi lớp đều bắt đầu bằng .dcs nên không đụng CSS của shop.
+   Mobile-first: điện thoại trước, máy tính từ 760px / 1024px.
+   ===================================================================== */
+.dcs {
+  --dcs-primary: var(--primary, #E8552B);
+  --dcs-cta: var(--primary-d, #BE4623); /* nút chính: cam đậm của Polome, chữ trắng đạt tương phản 5:1 */
+  --dcs-primary-l: var(--primary-l, #FDEDE7);
+  --dcs-ink: var(--ink, #2A1E17); --dcs-ink-2: var(--ink-2, #5B4A40); --dcs-muted: var(--muted, #7A6A60);
+  --dcs-line: var(--line, #EFE4DA); --dcs-bg: var(--bg, #FFF9F3); --dcs-card: var(--card, #fff);
+  --dcs-r: var(--r, 14px); --dcs-r-sm: var(--r-sm, 10px); --dcs-shadow: var(--shadow, 0 2px 10px rgba(42, 30, 23, .06));
+  --dcs-font: var(--font, 'Be Vietnam Pro', system-ui, sans-serif); --dcs-display: var(--display, 'Lora', Georgia, serif);
+  --dcs-good: #3E9E66; --dcs-warn: #F39C33; --dcs-bad: #D93A3A; --dcs-info: #F6C85F;
+  font-family: var(--dcs-font); color: var(--dcs-ink); font-size: 16px; line-height: 1.55;
+  max-width: 1100px; margin: 0 auto;
+}
+.dcs *, .dcs *::before, .dcs *::after { box-sizing: border-box; }
+.dcs h2, .dcs h3, .dcs h4 { font-family: var(--dcs-display); line-height: 1.25; margin: 0; color: var(--dcs-ink); }
+.dcs p { margin: 0; }
+.dcs a { color: var(--dcs-cta); }
+.dcs :focus-visible { outline: 3px solid var(--dcs-primary); outline-offset: 2px; border-radius: 6px; }
+.dcs-loading { padding: 24px 16px; color: var(--dcs-muted); }
+
+/* Màu theo mức (tone) */
+.dcs-tone--good { --tone-bg: #E5F3EA; --tone-ink: #1F6B40; }
+.dcs-tone--warn { --tone-bg: #FFEBD6; --tone-ink: #8F4500; }
+.dcs-tone--bad { --tone-bg: #FDE8E7; --tone-ink: #B3261E; }
+.dcs-tone--info { --tone-bg: #FFF3CF; --tone-ink: #6E4E00; }
+
+/* Nút (cùng dáng nút tròn của Polome) */
+.dcs-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 10px 20px; border: 0; border-radius: 999px; background: var(--dcs-cta); color: #fff; font: 700 15px/1.2 var(--dcs-font); text-decoration: none; cursor: pointer; transition: background .15s, transform .1s; }
+.dcs a.dcs-btn { color: #fff; }
+.dcs-btn:hover { background: color-mix(in srgb, var(--dcs-cta) 85%, #000); }
+.dcs-btn:active { transform: scale(.97); }
+.dcs-btn:disabled { opacity: .6; cursor: wait; }
+.dcs-btn--lg { min-height: 52px; padding: 14px 26px; font-size: 16px; }
+.dcs-btn--block { width: 100%; }
+.dcs-btn--sm { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+.dcs-btn--ghost, .dcs a.dcs-btn--ghost { background: var(--dcs-primary-l); color: #9A3A1E; }
+.dcs-btn--ghost:hover { background: color-mix(in srgb, var(--dcs-primary) 20%, #fff); }
+.dcs-btn--alt { background: #2F7D4F; }
+.dcs-btn--alt:hover { background: #256640; }
+.dcs-btn--zalo, .dcs a.dcs-btn--zalo { background: #0068FF; color: #fff; }
+.dcs-btn--zalo:hover { background: #0052CC; }
+.dcs-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* Phần đầu */
+.dcs-intro, .dcs-hi { padding: 20px 16px; border-radius: 20px; background: #FFE9D9; }
+.dcs-eyebrow { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #fff; color: #9A3A1E; font-size: 13px; font-weight: 700; }
+.dcs-title { font-size: 26px; margin-top: 10px !important; }
+.dcs-sub { margin-top: 8px !important; color: var(--dcs-ink-2); max-width: 62ch; }
+.dcs-trust { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--dcs-ink-2); }
+.dcs-trust li { position: relative; padding-left: 22px; }
+.dcs-trust li::before { content: ''; position: absolute; left: 2px; top: .35em; width: 12px; height: 7px; border-left: 2.5px solid #2F7D4F; border-bottom: 2.5px solid #2F7D4F; transform: rotate(-45deg); }
+.dcs-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; background: #FFF3CF; color: #6E4E00; font-size: 12.5px; font-weight: 700; }
+.dcs-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.dcs-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--tone-bg); color: var(--tone-ink); font-size: 13px; font-weight: 700; }
+
+/* Form */
+.dcs-form { margin-top: 16px; padding: 18px 16px; border: 1.5px solid var(--dcs-line); border-radius: var(--dcs-r); background: var(--dcs-card); box-shadow: var(--dcs-shadow); }
+.dcs-form__t { font-size: 19px; margin-bottom: 12px !important; }
+.dcs-field { margin: 0 0 14px; padding: 0; border: 0; min-width: 0; }
+.dcs-field > label, .dcs-field > legend { display: block; margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; color: var(--dcs-ink-2); }
+.dcs-input { width: 100%; min-height: 46px; padding: 11px 13px; border: 1.5px solid #D9C9BC; border-radius: var(--dcs-r-sm); background: #fff; color: var(--dcs-ink); font: 16px var(--dcs-font); }
+.dcs-input:focus { border-color: var(--dcs-primary); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dcs-primary) 25%, transparent); }
+.dcs-input[aria-invalid="true"] { border-color: var(--dcs-bad); }
+.dcs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dcs-help { display: block; margin-top: 4px; font-size: 13px; color: var(--dcs-muted); }
+.dcs-err { min-height: 0; margin-top: 4px !important; font-size: 13.5px; font-weight: 600; color: var(--dcs-bad); }
+.dcs-err:empty { display: none; }
+.dcs-sex { display: flex; flex-wrap: wrap; gap: 8px; }
+.dcs-sex > legend { width: 100%; }
+.dcs-chip { position: relative; display: inline-flex; cursor: pointer; }
+.dcs-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.dcs-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px; border: 1.5px solid #D9C9BC; border-radius: 999px; background: #fff; font-weight: 600; }
+.dcs-chip input:checked + span { border-color: var(--dcs-cta); background: var(--dcs-primary-l); color: #9A3A1E; }
+.dcs-chip input:focus-visible + span { outline: 3px solid var(--dcs-primary); outline-offset: 2px; }
+.dcs-check { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 12px; font-size: 14.5px; color: var(--dcs-ink-2); cursor: pointer; }
+.dcs-check input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--dcs-cta); }
+.dcs-check small { display: block; color: var(--dcs-muted); font-size: 13px; }
+.dcs-privacy { margin: 0 0 14px !important; padding: 10px 12px; border-radius: var(--dcs-r-sm); background: #EEF6F1; color: #1F6B40; font-size: 13.5px; font-weight: 600; }
+.dcs-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Kết quả */
+.dcs-kq:not(:empty) { margin-top: 16px; padding: 18px 16px 20px; border: 1.5px solid var(--dcs-line); border-radius: var(--dcs-r); background: var(--dcs-card); }
+@media (prefers-reduced-motion: no-preference) { .dcs-kq:not(:empty) { animation: dcsIn .35s cubic-bezier(.16, 1, .3, 1); } }
+@keyframes dcsIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dcs-res__head h3 { font-size: 22px; }
+.dcs-res__head h3:focus { outline: none; }
+.dcs-res__head p { margin-top: 2px !important; color: var(--dcs-ink-2); font-size: 15px; }
+.dcs-res__head .dcs-note-ref { margin-top: 6px !important; color: var(--dcs-muted); font-size: 13.5px; font-weight: 600; }
+.dcs-verdict { margin-top: 14px !important; padding: 12px 14px; border-radius: var(--dcs-r-sm); background: var(--tone-bg); }
+.dcs-verdict b { color: var(--tone-ink); }
+.dcs-metrics { display: grid; gap: 12px; margin-top: 16px; }
+.dcs-metric { padding: 16px; border: 1.5px solid var(--dcs-line); border-radius: var(--dcs-r); }
+.dcs-metric__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.dcs-metric__top > span { font-size: 14px; font-weight: 600; color: var(--dcs-ink-2); }
+.dcs-metric__val { margin-top: 8px; color: var(--dcs-ink-2); }
+.dcs-metric__val b { font-family: var(--dcs-display); font-size: 30px; color: var(--dcs-ink); }
+.dcs-metric__val small { display: block; color: var(--dcs-muted); font-size: 13px; }
+.dcs-scale { position: relative; height: 10px; margin-top: 16px; border-radius: 999px; }
+.dcs-scale i { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 4px solid var(--dcs-ink); transform: translate(-50%, -50%); box-shadow: 0 2px 6px rgba(42, 30, 23, .25); }
+.dcs-scale__lbl { position: relative; height: 18px; margin-top: 4px; }
+.dcs-scale__lbl span { position: absolute; transform: translateX(-50%); font-size: 12px; color: var(--dcs-muted); }
+.dcs-metric__ref { margin-top: 8px !important; font-size: 13.5px; color: var(--dcs-ink-2); }
+.dcs-note { margin-top: 10px !important; font-size: 13.5px; color: var(--dcs-muted); }
+
+.dcs-block { margin-top: 28px; }
+.dcs-block__head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.dcs-block__head h3 { font-size: 20px; }
+.dcs-block__head p { width: 100%; margin-top: 2px !important; color: var(--dcs-muted); font-size: 14px; }
+.dcs-focus { max-width: 75ch; }
+.dcs-src { margin-top: 10px !important; font-size: 13px; color: var(--dcs-muted); }
+.dcs-src b { color: var(--dcs-ink-2); }
+
+.dcs-eval__tong { padding: 12px 14px; border-radius: var(--dcs-r-sm); background: var(--tone-bg); font-weight: 600; }
+.dcs-eval__ds { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; }
+.dcs-eval__ds li { padding: 12px 14px; border-left: 4px solid var(--tone-ink); border-radius: 0 var(--dcs-r-sm) var(--dcs-r-sm) 0; background: var(--dcs-bg); }
+.dcs-eval__dau { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; }
+.dcs-eval__dau b { color: var(--tone-ink); }
+.dcs-eval__ds p { margin-top: 4px !important; font-size: 14.5px; color: var(--dcs-ink-2); }
+.dcs-eval__so { color: var(--dcs-ink); }
+.dcs-eval__da { margin-top: 12px !important; font-size: 14.5px; }
+.dcs-advice { margin-top: 14px; }
+.dcs-advice > b { font-family: var(--dcs-display); font-size: 17px; }
+.dcs-advice p { margin-top: 8px !important; padding: 12px 14px; border-radius: var(--dcs-r-sm); background: var(--dcs-primary-l); color: var(--dcs-ink-2); font-size: 15px; }
+
+.dcs-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.dcs-tab { min-height: 40px; padding: 8px 14px; border: 1.5px solid var(--dcs-line); border-radius: 999px; background: #fff; color: var(--dcs-ink-2); font: 600 14px var(--dcs-font); cursor: pointer; }
+.dcs-tab[aria-selected="true"] { border-color: var(--dcs-cta); background: var(--dcs-primary-l); color: #9A3A1E; }
+.dcs-chart__body { display: grid; gap: 12px; }
+.dcs-chart__svg { display: block; width: 100%; height: auto; }
+.dcs-grid { stroke: var(--dcs-line); stroke-width: 1; }
+.dcs-ax { font-size: 11px; fill: var(--dcs-muted); font-family: var(--dcs-font); }
+.dcs-band { fill: rgba(62, 158, 102, .16); }
+.dcs-band--out { fill: rgba(246, 185, 59, .12); }
+.dcs-line { fill: none; stroke: #2F7D4F; stroke-width: 2; }
+.dcs-line--sd { stroke: #3E9E66; stroke-width: 1.2; stroke-dasharray: 4 4; }
+.dcs-trail { fill: none; stroke: var(--dcs-primary); stroke-width: 2; }
+.dcs-dot { fill: var(--dcs-primary); stroke: #fff; stroke-width: 2; }
+.dcs-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--dcs-ink-2); }
+.dcs-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dcs-sw { display: inline-block; width: 16px; height: 10px; border-radius: 3px; }
+.dcs-sw--band { background: rgba(62, 158, 102, .3); }
+.dcs-sw--line { height: 2px; background: #2F7D4F; }
+.dcs-sw--dot { width: 10px; border-radius: 50%; background: var(--dcs-primary); }
+.dcs-chart__tip { margin-top: 10px !important; font-size: 14px; color: var(--dcs-ink-2); max-width: 46ch; }
+
+.dcs-nutri { display: grid; gap: 10px; margin-top: 14px; }
+.dcs-nut { padding: 14px; border-radius: var(--dcs-r); background: var(--dcs-bg); }
+.dcs-nut__top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dcs-nut__top b { font-family: var(--dcs-display); font-size: 16px; }
+.dcs-nut__top span { font-weight: 700; font-size: 15px; color: #1F6B40; white-space: nowrap; }
+.dcs-nut p { margin-top: 4px !important; font-size: 14px; color: var(--dcs-ink-2); }
+.dcs-nut small { display: block; margin-top: 4px; font-size: 13px; color: var(--dcs-muted); }
+.dcs-chi { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-top: 12px; }
+.dcs-chi > div { padding: 10px 12px; border-radius: var(--dcs-r-sm); background: var(--dcs-bg); }
+.dcs-chi small { display: block; font-size: 12.5px; color: var(--dcs-muted); }
+.dcs-chi b { font-size: 14.5px; }
+.dcs-them p { margin-top: 10px !important; padding: 10px 12px; border-radius: var(--dcs-r-sm); background: #FFF3CF; color: #5A4000; font-size: 14.5px; }
+.dcs-h4 { margin-top: 16px !important; font-size: 16px; }
+.dcs-list { display: grid; gap: 8px; margin-top: 8px; }
+.dcs-list__o { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--dcs-line); border-radius: var(--dcs-r-sm); }
+.dcs-list__ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--dcs-bg); font-size: 22px; }
+.dcs-list__o p { font-size: 14px; color: var(--dcs-ink-2); }
+.dcs-menu { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.dcs-menu li { display: flex; gap: 12px; font-size: 14.5px; }
+.dcs-menu span { flex: none; min-width: 64px; font-weight: 700; color: #9A3A1E; }
+.dcs-tranh { margin: 8px 0 0; padding-left: 20px; font-size: 14.5px; color: var(--dcs-ink-2); }
+.dcs-luu { margin-top: 10px !important; font-size: 14.5px; font-style: italic; color: var(--dcs-ink-2); }
+
+/* Gợi ý sản phẩm */
+.dcs-milk { margin-top: 24px !important; padding: 10px 14px; border-radius: var(--dcs-r-sm); background: #FFF3CF; color: #5A4000; font-size: 14.5px; font-weight: 600; }
+.dcs-sps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dcs-sps--scroll { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 180px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+.dcs-sps--scroll > * { scroll-snap-align: start; }
+.dcs-sp { display: flex; flex-direction: column; min-width: 0; border-radius: var(--dcs-r); overflow: hidden; background: var(--dcs-card); box-shadow: var(--dcs-shadow); border: 1px solid var(--dcs-line); }
+.dcs-sp__img { display: block; aspect-ratio: 1; background: var(--dcs-bg); }
+.dcs-sp__img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dcs-sp__body { display: flex; flex-direction: column; gap: 6px; flex: 1; padding: 10px 12px 12px; }
+.dcs-sp__why { align-self: flex-start; padding: 3px 8px; border-radius: 999px; background: #E5F3EA; color: #1F6B40; font-size: 12px; font-weight: 700; }
+.dcs .dcs-sp__name { color: var(--dcs-ink); font-weight: 600; font-size: 14px; line-height: 1.4; text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dcs .dcs-sp__name:hover { color: var(--dcs-cta); }
+.dcs-sp__price b { color: var(--dcs-cta); font-size: 16px; }
+.dcs-sp__price s { margin-left: 6px; color: var(--dcs-muted); font-size: 13px; }
+.dcs-sp__note { font-size: 12px; color: var(--dcs-muted); }
+.dcs-sp .dcs-btn { margin-top: auto; }
+.dcs-dm { margin-top: 10px !important; font-size: 14.5px; }
+
+/* Nhờ tư vấn */
+.dcs-tv { margin-top: 28px; padding: 18px 16px; border-radius: var(--dcs-r); background: var(--dcs-primary-l); }
+.dcs-tv__txt h3 { font-size: 19px; }
+.dcs-tv__txt p { margin-top: 6px !important; color: var(--dcs-ink-2); font-size: 15px; }
+.dcs-tv__o { display: grid; gap: 0 12px; margin-top: 14px; }
+.dcs-tv .dcs-btn { width: 100%; }
+.dcs-tv__xong b { font-size: 17px; color: #1F6B40; }
+.dcs-tv__xong p { margin-top: 4px !important; }
+
+.dcs-foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--dcs-line); font-size: 14px; color: var(--dcs-ink-2); }
+
+/* Máy tính bảng / máy tính */
+@media (min-width: 760px) {
+  .dcs-intro, .dcs-hi { padding: 28px 32px; }
+  .dcs-title { font-size: 32px; }
+  .dcs-trust { grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 24px; }
+  .dcs-form { padding: 24px 28px; }
+  .dcs-kq:not(:empty) { padding: 26px 28px 28px; }
+  .dcs-metrics--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dcs-metrics--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dcs-nutri, .dcs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dcs-sps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dcs-sps--scroll { grid-template-columns: none; grid-auto-columns: 200px; }
+  .dcs-tv { padding: 24px 28px; }
+  .dcs-tv__o { grid-template-columns: 1fr 1fr; }
+  .dcs-tv .dcs-btn { width: auto; }
+}
+@media (min-width: 1024px) {
+  .dcs-chart__body { grid-template-columns: minmax(0, 720px) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .dcs-chart__side .dcs-legend { flex-direction: column; gap: 10px; }
+  .dcs-nutri { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Lối vào ở trang chủ / menu (đoạn HTML trong README) */
+.dcs-teaser { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: #FFE9D9; color: var(--ink, #2A1E17); text-decoration: none; font-family: var(--font, 'Be Vietnam Pro', system-ui, sans-serif); }
+.dcs-teaser b { display: block; font: 700 18px/1.25 var(--display, 'Lora', Georgia, serif); }
+.dcs-teaser span { display: block; font-size: 14px; color: var(--ink-2, #5B4A40); }
+.dcs-teaser em { margin-left: auto; flex: none; padding: 10px 16px; border-radius: 999px; background: var(--primary-d, #BE4623); color: #fff; font-style: normal; font-weight: 700; font-size: 14px; }

@@ -17,6 +17,7 @@
       <a href="/san-pham" class="<%= path === '/san-pham' && !query.sale ? 'on' : '' %>">Tất cả</a>
       <% cats.forEach(c => { %><a href="/danh-muc/<%= c.slug %>" class="<%= path === '/danh-muc/' + c.slug ? 'on' : '' %>"><%= c.icon %> <%= c.name %></a><% }) %>
       <a href="/san-pham?sale=1" class="hot">🔥 Giảm giá</a>
+      <a href="/do-chi-so" class="<%= path === '/do-chi-so' ? 'on' : '' %>">📏 Đo chỉ số cho bé</a>
       <a href="/tra-cuu-don">Tra cứu đơn</a>
     </div>
   </nav>

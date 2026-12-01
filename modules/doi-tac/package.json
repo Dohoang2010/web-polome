@@ -1,0 +1,14 @@
+{
+  "name": "polome-doi-tac-affiliate",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Module Đối tác (affiliate) cho Polome – chuyển từ hệ thống của site cũ. Không có dependency.",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "demo": "node demo/server.mjs",
+    "demo:reset": "node demo/server.mjs --reset",
+    "test": "node --test"
+  }
+}

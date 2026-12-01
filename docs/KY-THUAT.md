@@ -20,6 +20,14 @@ deploy/                Script cài VPS, nginx, systemd, cập nhật, sao lưu
 test/flow.test.js      Kiểm thử toàn luồng (node --test)
 ```
 
+## Gói rời (`modules/`)
+- `modules/doi-tac/` – Đối tác (affiliate), ESM, không thư viện ngoài. Nối với Polome ở `src/aff.js` (kho `store-sqlite.js` → bảng `aff_kv`, `aff_log` trong shop.db).
+  Hook: tạo đơn (`/api/orders` → `aff.orderCreated`), đổi trạng thái (`shop.setOrderStatus` → `aff.statusChanged`: done = delivered, cancelled).
+  Chốt kỳ: `aff.runScheduled()` mỗi 30 phút trong server.js. Chỉ Quản trị viên vào `/admin/doi-tac`. Script `ref-capture.js` ở footer. Chi tiết: `modules/doi-tac/README.md`.
+- `modules/do-chi-so/` – Đo chỉ số cho bé, chỉ chạy trên trình duyệt. Tệp tĩnh phục vụ ở `/do-chi-so/*`, trang `views/do-chi-so.ejs`
+  (hotline / Zalo lấy từ Cài đặt, `apiTuVan: ''` = tắt form tư vấn). Sản phẩm gợi ý sửa ở `public/do-chi-so/cau-hinh.js`.
+- `npm test` chạy cả kiểm thử của 2 gói.
+
 ## Database (SQLite – 1 file `data/shop.db`)
 | Bảng | Nội dung |
 |---|---|

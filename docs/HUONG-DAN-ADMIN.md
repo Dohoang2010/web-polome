@@ -61,7 +61,18 @@ Tin nhắn từ form Liên hệ xem ở mục **Tin nhắn liên hệ**.
 Tên shop, khẩu hiệu, **logo**, favicon, **màu chủ đạo** (đổi màu toàn web), hotline, email, địa chỉ, giờ làm việc,
 Zalo / Facebook / TikTok / YouTube / Instagram, **phí giao hàng & ngưỡng freeship**, dòng thông báo đầu trang, tiêu đề & mô tả SEO.
 
-## 11. Tài khoản & phân quyền (chỉ Quản trị viên)
+## 11. Đối tác – affiliate (chỉ Quản trị viên)
+Người khác giới thiệu sản phẩm bằng link riêng, đơn giao thành công thì shop trả hoa hồng. **Đang tắt** – bật ở tab **Cấu hình**.
+- **Đối tác**: duyệt / từ chối / khoá người đăng ký (khách đăng ký ở trang `/doi-tac`, cần có tài khoản trên web).
+- **Hoa hồng sản phẩm**: đặt % cho từng sản phẩm hoặc cả nhóm hàng. Chưa đặt = không có hoa hồng.
+- **Đơn & nguồn**: đơn nào đến từ đối tác nào; gán tay đơn đặt qua Zalo / điện thoại.
+- **Hoa hồng & thuế**: ngày 10 hằng tháng web tự chốt kỳ; shop chuyển khoản rồi bấm **Đã trả**. Thuế TNCN 10% khi một lần trả từ 2 triệu – **hỏi kế toán trước kỳ đầu**.
+- Đơn chuyển "Giao thành công" → hoa hồng chờ hết 7 ngày đổi trả. Huỷ đơn → không tính hoa hồng.
+
+## 12. Đo chỉ số cho bé
+Trang `/do-chi-so` không cần quản trị: hotline / Zalo tự lấy theo Cài đặt. Số đo chỉ lưu trên máy của mẹ, web không thu.
+
+## 13. Tài khoản & phân quyền (chỉ Quản trị viên)
 | Vai trò | Được làm |
 |---|---|
 | Quản trị viên | Tất cả |

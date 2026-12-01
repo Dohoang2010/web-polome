@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối tác bán hàng – Polome</title>
+<meta name="description" content="Trở thành đối tác Polome: chia sẻ link sản phẩm đặc sản, thực phẩm sạch, nhận hoa hồng cho mỗi đơn giao thành công, thanh toán ngày 10 hằng tháng.">
+<link rel="canonical" href="/doi-tac">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Đối tác bán hàng – Polome">
+<meta property="og:description" content="Chia sẻ link sản phẩm Polome, nhận hoa hồng cho mỗi đơn giao thành công.">
+<meta name="theme-color" content="#E8552B">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/doi-tac/assets/doi-tac.css?v=1">
+</head>
+<body class="aff-page">
+<!-- HEADER TẠM: khi gắn vào Polome, thay khối này bằng header thật (partial của Polome). -->
+<header class="aff-hdr"><div class="aff-wrap">
+  <a class="aff-logo" href="/"><span class="aff-logo-mark" aria-hidden="true">🍜</span><span><b>Polome</b><small>Đặc sản ngon – thực phẩm sạch cho cả nhà</small></span></a>
+  <nav aria-label="Tài khoản"><a class="aff-btn aff-btn--ghost aff-btn--sm" href="/">Về cửa hàng</a></nav>
+</div></header>
+
+<main class="aff-wrap" id="affMain">
+  <nav class="aff-crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> › <span>Đối tác bán hàng</span></nav>
+
+  <!-- Phần giới thiệu có sẵn trong HTML (máy tìm kiếm đọc được, không cần chờ JavaScript) -->
+  <section class="aff-hero" id="affHero">
+    <div>
+      <h1 class="aff-h1">Trở thành đối tác bán hàng của Polome</h1>
+      <p class="aff-lead" id="affIntro">Chia sẻ link sản phẩm Polome, nhận hoa hồng cho mỗi đơn giao thành công.</p>
+      <ul class="aff-hero-facts" aria-label="Điểm chính">
+        <li>Không cần ôm hàng</li><li>Hoa hồng theo từng sản phẩm</li><li id="affFactPay">Thanh toán ngày 10 hằng tháng</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="aff-grid" id="affView">
+    <div class="aff-stack">
+      <section class="aff-card" aria-labelledby="affMechH">
+        <h2 id="affMechH">Cơ chế hoa hồng</h2>
+        <dl class="aff-rates" id="affRates" hidden></dl>
+        <ul class="aff-rules" id="affRules">
+          <li>Bạn nhận hoa hồng cho mỗi đơn khách mua qua link của bạn và <b>giao thành công</b>.</li>
+          <li>Đơn được ghi nhận cho bạn nếu khách đặt trong <b>7 ngày</b> kể từ lần bấm link gần nhất.</li>
+          <li>Hoa hồng tính trên tiền hàng khách thực trả (sau giảm giá, không gồm phí ship). Đơn huỷ hoặc hoàn hàng không có hoa hồng.</li>
+          <li>Sau khi giao 7 ngày (hết hạn đổi trả), hoa hồng được cộng vào kỳ thanh toán <b>ngày 10 hằng tháng</b>.</li>
+          <li>Shop khấu trừ thuế TNCN theo quy định trước khi chuyển khoản.</li>
+        </ul>
+      </section>
+      <section class="aff-card" aria-labelledby="affHowH">
+        <h2 id="affHowH">Bắt đầu thế nào?</h2>
+        <ol class="aff-steps">
+          <li><span>Đăng nhập tài khoản Polome và gửi đăng ký đối tác. Shop duyệt và báo qua email.</span></li>
+          <li><span>Chọn sản phẩm, bấm <b>Copy link</b> và đăng lên Facebook, TikTok, Zalo hoặc nhóm của bạn.</span></li>
+          <li><span>Theo dõi lượt bấm, đơn hàng và hoa hồng ngay tại trang này.</span></li>
+        </ol>
+      </section>
+    </div>
+    <aside class="aff-stack" id="affSide" aria-live="polite">
+      <div class="aff-card"><div class="aff-skel" aria-hidden="true"></div><p class="aff-muted aff-small">Đang tải…</p></div>
+    </aside>
+  </div>
+  <noscript><p class="aff-card">Trang đối tác cần bật JavaScript để đăng ký và xem hoa hồng.</p></noscript>
+</main>
+
+<!-- FOOTER TẠM: thay bằng footer thật của Polome. -->
+<footer class="aff-ftr"><div class="aff-wrap">
+  <b>Polome</b> · Hotline <a href="tel:0900000000">0900 000 000</a> · <a href="mailto:hotro@polome.vn">hotro@polome.vn</a>
+</div></footer>
+
+<div class="aff-toast" id="affToast" role="status" hidden></div>
+<script src="/doi-tac/assets/ref-capture.js?v=1" defer></script>
+<script src="/doi-tac/assets/doi-tac-dash.js?v=1" defer></script>
+<script src="/doi-tac/assets/doi-tac.js?v=1" defer
+  data-login="/dang-nhap?next=/doi-tac" data-signup="/dang-ky?next=/doi-tac"
+  data-hotline="0900 000 000" data-email="hotro@polome.vn"></script>
+</body>
+</html>

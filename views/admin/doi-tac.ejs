@@ -1,0 +1,14 @@
+<%- include('_head', { actions: '<a class="btn btn-light" target="_blank" href="/doi-tac">Trang đối tác ↗</a>' }) %>
+<link rel="stylesheet" href="/doi-tac/assets/admin-doi-tac.css?v=1">
+<div class="aa">
+  <p class="aa-muted aa-small" style="margin:0">Duyệt đối tác, đơn theo nguồn, hoa hồng theo sản phẩm, kỳ thanh toán và thuế TNCN.</p>
+  <nav class="aa-tabs" id="aaTabs" aria-label="Mục đối tác"></nav>
+  <div id="aaBody" aria-live="polite"><p class="aa-muted">Đang tải…</p></div>
+  <dialog class="aa-dlg" id="aaDlg"><form method="dialog" id="aaDlgForm"></form></dialog>
+  <div class="aa-toast" id="aaToast" role="status" hidden></div>
+</div>
+<script src="/doi-tac/assets/admin-core.js?v=1" defer></script>
+<script src="/doi-tac/assets/admin-partners.js?v=1" defer></script>
+<script src="/doi-tac/assets/admin-rates.js?v=1" defer></script>
+<script src="/doi-tac/assets/admin-payouts.js?v=1" defer></script>
+<%- include('_foot') %>

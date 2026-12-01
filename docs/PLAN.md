@@ -70,6 +70,10 @@ nên **không bê nguyên** được. Quyết định:
 - [x] Bảng "Thông tin sản phẩm" + giấy tờ: 69 sản phẩm có đơn vị chịu trách nhiệm, thương hiệu, độ tuổi, nhu cầu; 61 sản phẩm có giấy tờ công bố / kiểm nghiệm (123 file, `public/uploads/giay-to/` trên VPS) – nhập bằng `tools/import-info.js` từ bộ giấy tờ Hương Chất Kids 01/12/2026.
 - [ ] Giấy tờ đứng tên nhà sản xuất / nhập khẩu: chỉ đúng khi Polome lấy hàng từ đúng đơn vị đó, đúng lô; phiếu kiểm nghiệm cần cập nhật theo lô mới.
 - [ ] Chủ shop nhập tên DN / MST / ngày cấp / người đại diện; thông báo website với Bộ Công Thương (online.gov.vn) rồi dán link vào Cài đặt; luật sư xem lại nội dung chính sách.
+- [x] **Đối tác (affiliate)** – gói `modules/doi-tac` (chuyển từ Hương Chất Kids): trang `/doi-tac`, link `?aff=MÃ` / `/r/MÃ/<slug>`, ghi nhận đơn 7 ngày, hoa hồng theo sản phẩm / nhóm hàng / chiến dịch, chốt kỳ ngày 10, thuế TNCN, Admin › Đối tác. **Đang TẮT** (bật ở tab Cấu hình).
+- [ ] Đối tác: chốt % hoa hồng, kế toán xác nhận thuế TNCN, có tên miền + HTTPS **trước khi** bật và phát link (form gửi CCCD + số tài khoản); thêm đoạn dữ liệu đối tác vào Chính sách bảo mật; chưa gửi email được (duyệt / đã trả phải báo tay).
+- [x] **Đo chỉ số cho bé** (chuẩn WHO 0–19 tuổi) – gói `modules/do-chi-so`: trang `/do-chi-so`, menu, khối trên trang chủ, gợi ý sản phẩm. Số đo chỉ lưu trên máy khách. Form "Nhờ tư vấn" đang tắt.
+- [ ] Đo chỉ số: chủ shop xác nhận tuổi / nhu cầu của 3 sản phẩm chỉ Polome có và việc ưu tiên Váng sữa Calciumore (`modules/do-chi-so/public/do-chi-so/cau-hinh.js`).
 
 ## 5. Việc tiếp theo (đề xuất)
 1. **Thay dữ liệu thật**: sản phẩm, ảnh (ảnh mẫu hiện còn logo shop cũ), giá, mô tả, thông tin thương hiệu – làm trong Admin.
