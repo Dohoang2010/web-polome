@@ -14,9 +14,13 @@ const SELLER = `<div class="seller-box">
 <li>Điện thoại / Zalo: {hotline} – Email: {email} – Giờ làm việc: {hours}</li>
 </ul></div>`;
 
+// Banner miến gà ở đầu trang Giới thiệu (ảnh không còn dấu shop cũ)
+const BANNER = `<a class="about-banner" href="/san-pham/mien-ga-say-thang-hoa-masterchef-pham-tuan-hai"><span class="ab-txt"><span class="ab-tag">🔥 CTKM Foods tháng 12</span><h2>Miến gà sấy thăng hoa – Masterchef Phạm Tuấn Hải</h2><ul class="ab-deals"><li><b>2 thùng</b> chỉ 390.000₫/thùng · ship 20k</li><li><b>3 thùng</b> 390.000₫/thùng · <b>FREESHIP</b></li><li><b>5 thùng</b> tặng thêm 1 hộp</li><li><b>Combo khởi đầu</b> 1 Bò xuyên tiêu + 1 thùng Miến = <b>729.000₫</b></li><li>Bò xuyên tiêu: 2 gói −5% · 3 gói −8% · 5 gói −10%</li></ul><span class="ab-btn">Mua ngay →</span></span><img src="/img/sample/mien-ga-cf-2.jpg" alt="Miến gà sấy thăng hoa Masterchef Phạm Tuấn Hải" loading="lazy"></a>`;
+
 module.exports = [
   {
     slug: 'gioi-thieu', title: 'Giới thiệu', content: `
+${BANNER}
 <p><b>{name}</b> là cửa hàng trực tuyến chuyên các món ngon tiện lợi và thực phẩm cho gia đình: miến gà sấy thăng hoa, đặc sản vùng miền, đồ ăn vặt, ngũ cốc, sữa, đồ uống, cùng một số sản phẩm chăm sóc mẹ và bé.</p>
 <h2>Cam kết của chúng tôi</h2>
 <ul>
@@ -229,3 +233,4 @@ ${SELLER}
 <p>Cửa hàng cam kết không gây khó khăn, không trả đũa khách hàng khi khiếu nại, và bảo mật thông tin trong quá trình giải quyết.</p>
 ${SELLER}` },
 ];
+module.exports.BANNER = BANNER;

@@ -109,3 +109,10 @@ Trang `/do-chi-so` không cần quản trị: hotline / Zalo tự lấy theo Cà
 
 Mật khẩu tối thiểu 8 ký tự. Bỏ tick "Cho phép đăng nhập" để khoá tài khoản nghỉ việc.
 Đổi mật khẩu của mình: bấm tên ở góc dưới menu trái. Sai mật khẩu 8 lần → khoá 15 phút.
+
+## CTKM Foods (Admin › Bán hàng › CTKM Foods)
+- Miến gà tính theo thùng: từ 2 thùng 390.000₫/thùng, ship theo số thùng (1:30000, 2:20000, 3:0), 5 thùng tặng 1 hộp.
+- Bò giảm theo số gói (2:5, 3:8, 5:10 = số gói:% giảm). Combo Bò + Miến: 1 Bò + 1 thùng = Bò giá gốc + Miến 390k (729k); 3 món −8%, 4 món −10%.
+- Tick **Hôm nay là ngày sale** để tặng thêm lọ muối (ghi trong đơn, shop tự gửi kèm).
+- Các chương trình **không chạy song song**: web so CTKM với mã giảm giá / flash sale / điểm và chỉ áp bên lợi hơn cho khách.
+- Đổi banner trang Giới thiệu: sửa ở Trang nội dung › Giới thiệu.

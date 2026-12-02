@@ -88,7 +88,8 @@
     const left = q.freeshipMin - (q.subtotal - q.discount);
     return (q.shipping && left > 0 ? `<div class="ship-hint">🚚 Mua thêm <b>${money(left)}</b> để được miễn phí giao hàng</div>` : '') +
       `<div><span>Tạm tính</span><span>${money(q.subtotal)}</span></div>` +
-      (q.discount ? `<div><span>Giảm giá (${esc(q.coupon)})</span><span>−${money(q.discount)}</span></div>` : '') +
+      (q.ctkm ? `<div class="ctkm-row">🎁 ${esc(q.ctkm.name)}: ${esc(q.ctkm.text)}</div>` : '') +
+      (q.discount ? `<div><span>Giảm giá (${esc(q.ctkm ? 'CTKM' : q.coupon)})</span><span>−${money(q.discount)}</span></div>` : '') +
       `<div><span>Phí giao hàng</span><span>${q.shippingText || (q.shipping ? money(q.shipping) : 'Miễn phí')}</span></div>` +
       `<div class="total"><span>Tổng cộng</span><span>${money(q.total)}</span></div>`;
   }

@@ -1,0 +1,35 @@
+<%- include('_head') %>
+<% const fmt = l => l.map(x => x.join(':')).join(', '); %>
+<form method="post" action="/admin/ctkm" class="form-2col">
+  <div>
+    <div class="card">
+      <h3>Chương trình <%= on ? '🟢 đang chạy' : '⚪ đang tắt / ngoài thời gian' %></h3>
+      <label><input type="checkbox" name="on" <%= c.on ? 'checked' : '' %>> Bật chương trình</label>
+      <label>Tên hiện cho khách<input name="name" value="<%= c.name %>"></label>
+      <label>Từ ngày<input type="date" name="from" value="<%= c.from %>"></label>
+      <label>Đến ngày<input type="date" name="to" value="<%= c.to %>"></label>
+      <label><input type="checkbox" name="saleDay" <%= c.saleDay ? 'checked' : '' %>> <b>Hôm nay là ngày sale</b> – tặng thêm:</label>
+      <input name="saleGift" value="<%= c.saleGift %>">
+      <p class="hint">Các chương trình <b>không chạy song song</b>: khi giỏ có Miến / Bò, web tự so CTKM với mã giảm giá, flash sale, điểm… và chỉ áp bên lợi hơn cho khách.</p>
+    </div>
+    <div class="card">
+      <h3>Miến gà (tính theo thùng)</h3>
+      <label>Đường dẫn sản phẩm Miến<input name="mienSlug" value="<%= c.mienSlug %>"></label>
+      <label>Giá/thùng khi mua từ 2 thùng hoặc trong combo (₫)<input type="number" name="mienPrice2" value="<%= c.mienPrice2 %>"></label>
+      <label>Phí ship theo số thùng <small>(số thùng:phí)</small><input name="mienShip" value="<%= fmt(c.mienShip) %>"></label>
+      <label>Tặng quà từ (thùng)<input type="number" name="mienGiftFrom" value="<%= c.mienGiftFrom %>"></label>
+      <label>Quà<input name="mienGift" value="<%= c.mienGift %>"></label>
+    </div>
+  </div>
+  <div>
+    <div class="card sticky">
+      <h3>Bò & combo</h3>
+      <label>Đường dẫn các sản phẩm Bò <small>(cách nhau dấu phẩy)</small><input name="boSlugs" value="<%= c.boSlugs %>"></label>
+      <label>Bò giảm theo số gói <small>(số gói:% giảm)</small><input name="bo" value="<%= fmt(c.bo) %>"></label>
+      <label>Combo Bò + Miến giảm theo tổng số món <small>(số món:% giảm)</small><input name="combo" value="<%= fmt(c.combo) %>"></label>
+      <p class="hint">Combo khởi đầu 1 Bò + 1 thùng Miến: Bò giá gốc + Miến giá thùng ở trên (339.000 + 390.000 = 729.000₫). Web tự chọn mức lợi nhất, không cộng các mức với nhau.</p>
+      <button class="btn btn-block">💾 Lưu</button>
+    </div>
+  </div>
+</form>
+<%- include('_foot') %>

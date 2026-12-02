@@ -332,3 +332,18 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .nav-col { display: flex; flex-direction: column; gap: 2px; } .nav-col b { font-size: 12px; color: #8A7A70; margin-bottom: 4px; }
 .nav-col a { padding: 4px 0 !important; border: 0 !important; white-space: nowrap; }
 @media (max-width: 760px) { .nav-has-drop { display: block; } .nav-drop { position: static; display: block; box-shadow: none; padding: 0 0 0 16px; } }
+
+/* Banner miến ở trang Giới thiệu */
+.about-banner { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 10px; margin: 6px 0 22px; border-radius: 20px; overflow: hidden; background: radial-gradient(circle at 75% 45%, #E6F2DA 0, #B9D79F 70%); text-decoration: none !important; color: var(--ink) !important; }
+.about-banner .ab-txt { padding: 26px 0 26px 30px; }
+.about-banner .ab-tag { display: inline-block; background: #fff; color: var(--primary-d); font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+.about-banner h2 { font: 700 clamp(22px, 3vw, 34px)/1.2 var(--display); margin: 10px 0 8px; color: #2B3A1F; }
+.about-banner p { margin: 0 0 16px; color: #3F4F33; }
+.about-banner .ab-tag { background: #D7261E; color: #fff; }
+.about-banner .ab-deals { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.about-banner .ab-deals li { background: rgba(255,255,255,.75); border-left: 4px solid #F4B400; padding: 6px 12px; border-radius: 8px; font-size: 14px; color: #2B3A1F; }
+.about-banner .ab-deals b { color: #C0201A; }
+.ctkm-row { background: #FFF6E0; border: 1px dashed #F4B400; border-radius: 8px; padding: 6px 10px; font-size: 13px; color: #8A4B00; display: block !important; }
+.about-banner .ab-btn { display: inline-block; background: var(--primary); color: #fff; font-weight: 700; padding: 10px 20px; border-radius: 99px; }
+.about-banner img { width: 100%; height: 100%; max-height: 340px; object-fit: cover; object-position: center 60%; display: block; margin: 0 !important; border-radius: 0 !important; }
+@media (max-width: 640px) { .about-banner { grid-template-columns: 1fr; } .about-banner .ab-txt { padding: 20px 20px 0; } .about-banner img { max-height: 240px; } }

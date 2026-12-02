@@ -114,6 +114,21 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
     lines: base.lines.map(l => ({ slug: l.slug, qty: l.qty, price: l.price, basePrice: l.basePrice })) });
   if (ship.method === 'express') { q.shipping = ship.fee; q.freeshipMin = 0; } // hoả tốc: phí cố định, không freeship
   q.ship = ship; q.shippingText = ship.fee === null && q.shipping ? ship.text : '';
+  // CTKM Foods: các chương trình KHÔNG chạy song song → chọn bên lợi hơn cho khách (CTKM hoặc mã/flash sale/điểm)
+  const baseShip = ship.fee === null ? q.shipping : ship.fee;
+  const ck = require('./ctkm').apply({ shipping: ship.method === 'express' ? 0 : baseShip }, base.lines);
+  if (ck) {
+    const ckShip = ck.ship === null ? baseShip : ck.ship;
+    const other = (base.subtotal - q.subtotal) + q.discount + Math.max(0, baseShip - q.shipping);
+    if (ck.discount + (baseShip - ckShip) > other || (!other && ck.gifts.length)) {
+      if (orderCode) { await km.orderStatusChanged(orderCode, 'cancelled'); if (q.loyaltyDiscount) await require('./tich-diem').release(orderCode); summary = {}; }
+      const had = q.coupon || q.loyaltyDiscount;
+      q.lines = base.lines; q.subtotal = base.subtotal; q.discount = ck.discount; q.shipping = ship.method === 'express' ? q.shipping : ckShip;
+      q.coupon = ''; q.loyaltyDiscount = 0; q.km = {}; q.ctkm = ck;
+      q.couponMsg = had ? `Đang áp dụng ${ck.name} (lợi hơn) – không dùng chung mã/ưu đãi khác` : '';
+      if (summary) summary.ctkm = ck;
+    }
+  }
   q.total = Math.max(0, q.subtotal - q.discount) + q.shipping;
   return orderCode ? { q, summary } : q;
 }

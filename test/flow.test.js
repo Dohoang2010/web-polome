@@ -10,6 +10,7 @@ process.env.ADMIN_USER = 'admin';
 process.env.ADMIN_PASS = 'test-pass-123';
 const app = require('../server');
 const { get } = require('../src/db');
+require('../src/db').saveSettings({ ctkm_foods: { on: false } }); // các bài cũ không tính CTKM Foods; bài CTKM tự bật
 
 let base, server;
 const jar = {};
@@ -527,4 +528,39 @@ test('Mã FREESHIP không tự áp – khách phải nhập mã như trước', 
   assert.strictEqual(q.shipping, 30000, 'không nhập mã → vẫn tính ship');
   const q2 = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], province: 'Hà Nội', coupon: 'FREESHIP' } })).text);
   assert.strictEqual(q2.shipping, 0, 'nhập FREESHIP → miễn ship');
+});
+
+test('Trang Giới thiệu có banner miến dẫn tới sản phẩm', async () => {
+  const t = (await req('GET', '/trang/gioi-thieu')).text;
+  assert.match(t, /class="about-banner" href="\/san-pham\/mien-ga-say-thang-hoa/); assert.match(t, /mien-ga-cf-2\.jpg/);
+});
+
+test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song song với mã giảm giá', async () => {
+  const ctkm = require('../src/ctkm'), { saveSettings } = require('../src/db');
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '' } });
+  const B = 'bo-xuyen-tieu-chef-hai-200g', M = 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai';
+  const bo = (variant, price, qty = 1) => ({ slug: B, variant, price, qty }), mien = (qty, variant = '1 thùng miến', price = 435000) => ({ slug: M, variant, price, qty });
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói 200g', 339000), mien(1)]).discount, 45000, '1 Bò + 1 Miến = 729k');
+  const m3 = ctkm.apply({ shipping: 30000 }, [mien(3)]);
+  assert.strictEqual(m3.discount, 135000); assert.strictEqual(m3.ship, 0, '3 thùng freeship');
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [mien(1, '2 thùng miến', 780000)]).ship, 20000, '2 thùng ship 20k');
+  assert.deepStrictEqual(ctkm.apply({ shipping: 30000 }, [mien(5)]).gifts, ['1 hộp Miến gà sấy thăng hoa']);
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('2 gói', 678000)]).discount, 33900, '2 gói Bò −5%');
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói', 339000, 5)]).discount, 169500, '5 gói Bò −10%');
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('2 gói', 678000), mien(1)]).discount, Math.round((678000 + 435000) * 0.08), 'combo 3 món −8%');
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [mien(1)]), null);
+  // qua /api/quote: CTKM lợi hơn mã POLOME10 → chỉ áp CTKM, bỏ mã
+  const p = get('SELECT slug, id, price FROM products WHERE priority = 100');
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '', mienSlug: p.slug, mienPrice2: Math.round(p.price / 2) } });
+  const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 3 }], coupon: 'POLOME10' } })).text);
+  assert.ok(q.ctkm, 'có CTKM'); assert.strictEqual(q.coupon, ''); assert.strictEqual(q.discount, q.ctkm.discount);
+  assert.strictEqual(q.total, q.subtotal - q.discount + q.shipping);
+  saveSettings({ ctkm_foods: { on: false } });
+  const q2 = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 3 }], coupon: 'POLOME10' } })).text);
+  assert.ok(!q2.ctkm && q2.coupon === 'POLOME10', 'tắt CTKM → dùng mã bình thường');
+  assert.match((await req('GET', '/trang/gioi-thieu')).text, /729\.000₫/);
+  await req('POST', '/admin/ctkm', { body: { on: '1', name: 'CTKM thử', bo: '2:5, 3:8', combo: '3:8', mienShip: '1:30000, 3:0', mienPrice2: '390000', mienSlug: M, boSlugs: B, mienGiftFrom: '5' }, who: 'adm' });
+  const c = ctkm.cfg(); assert.strictEqual(c.name, 'CTKM thử'); assert.deepStrictEqual(c.bo, [[2, 5], [3, 8]]);
+  assert.match((await req('GET', '/admin/ctkm', { who: 'adm' })).text, /2:5, 3:8/);
+  saveSettings({ ctkm_foods: { on: false } });
 });

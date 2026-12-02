@@ -340,6 +340,19 @@ r.get(Object.keys(KM_TABS), need('coupons'), (req, res) => {
 });
 
 // Meta Pixel: dán mã hoặc ID → chỉ lưu dãy số Pixel ID
+// CTKM Foods (src/ctkm.js) – bảng luật dạng "số:giá trị" để chủ shop tự sửa
+const ctkm = require('./ctkm');
+const pairs = s => String(s || '').split(/[,;\n]/).map(x => x.split(':').map(Number)).filter(([a, b]) => a > 0 && b >= 0).sort((a, b) => a[0] - b[0]);
+r.get('/ctkm', need('coupons'), (req, res) => res.render('admin/ctkm', { title: 'CTKM Foods', c: ctkm.cfg(), on: ctkm.active(ctkm.cfg()) }));
+r.post('/ctkm', need('coupons'), (req, res) => {
+  const b = req.body;
+  ctkm.save({ on: !!b.on, saleDay: !!b.saleDay, name: String(b.name || '').slice(0, 80) || ctkm.DEFAULT.name, from: b.from || '', to: b.to || '',
+    boSlugs: String(b.boSlugs || '').slice(0, 500), mienSlug: String(b.mienSlug || '').trim(), mienPrice2: int(b.mienPrice2), mienGiftFrom: int(b.mienGiftFrom) || 999,
+    mienGift: String(b.mienGift || '').slice(0, 120), saleGift: String(b.saleGift || '').slice(0, 120),
+    bo: pairs(b.bo), combo: pairs(b.combo), mienShip: pairs(b.mienShip) });
+  flash(res, '/admin/ctkm', 'Đã lưu CTKM');
+});
+
 const pixels = () => settings().pixels || [];
 r.get('/pixel', need('settings'), (req, res) => res.render('admin/pixel', { title: 'Meta Pixel', pixels: pixels() }));
 r.post('/pixel/add', need('settings'), (req, res) => {
