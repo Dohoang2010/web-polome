@@ -369,3 +369,10 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
   .nav-in > a:nth-child(6n+4) { background: #FCE4EC; } .nav-in > a:nth-child(6n+5) { background: #E6F4EA; } .nav-in > a:nth-child(6n) { background: #EFE8FB; }
   .nav-in > a.on, .nav-in > a:hover { background: var(--primary); color: #fff; }
 }
+.card-acts .ico { font-style: normal; }
+@media (max-width: 760px) { .card-acts { gap: 4px; } .card-acts .ico { display: none; } .card-acts > .add-cart, .card-acts > .pl-qb-btn { font-size: 12.5px; padding: 6px 2px; min-height: 36px; } }
+/* Trang sản phẩm: 3 nút khác màu, không lẫn nhau */
+.p-buy-row > #pAdd { background: #fff; color: var(--primary-d, #BE4523); border: 2px solid var(--primary); }
+.p-buy-row > #pAdd:hover { background: #FDEEE9; }
+button[data-cskh-goi-lai] { background: #F3F7F4 !important; color: #2F7D4F !important; border: 1.5px dashed #9CCFB0 !important; box-shadow: none !important; font-weight: 600; }
+button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }

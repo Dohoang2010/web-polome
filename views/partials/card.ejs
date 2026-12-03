@@ -10,6 +10,6 @@
     <a href="/san-pham/<%= p.slug %>" class="card-name"><%= p.short_desc || p.name %></a>
     <% if (p.sold >= 10) { %><div class="card-meta">Đã bán <%= p.sold %></div><% } %>
     <div class="price"><b><%= p.variants.length > 1 ? 'Từ ' : '' %><%= money(p.minPrice) %></b><% if (p.minOld > p.minPrice) { %><s><%= money(p.minOld) %></s><% } %></div>
-    <% if (p.stock > 0) { %><div class="card-acts"><button class="btn btn-sm add-cart" data-id="<%= p.id %>">🛒 Thêm giỏ</button></div><% } %>
+    <% if (p.stock > 0) { %><div class="card-acts"><button class="btn btn-sm add-cart" data-id="<%= p.id %>"><i class="ico">🛒 </i>Thêm giỏ</button></div><% } %>
   </div>
 </article>

@@ -24,7 +24,7 @@ export function productCard(p, dp) {
     `<div class="card-body"><a class="card-name" href="/san-pham/${esc(p.slug)}">${esc(p.name)}</a>` +
     `<div class="price"><b>${money(dp.price)}</b>${dp.strike ? ` <s>${money(dp.strike)}</s>` : ''}</div>` +
     `${dp.flash ? `<div class="km-flash-note">⚡ ${esc(dp.flash.name)}</div>` : ''}` +
-    `<div class="card-acts"><button class="btn btn-sm add-cart" type="button" data-id="${esc(p.id)}">🛒 Thêm giỏ</button></div></div></article>`;
+    `<div class="card-acts"><button class="btn btn-sm add-cart" type="button" data-id="${esc(p.id)}"><i class="ico">🛒 </i>Thêm giỏ</button></div></div></article>`;
 }
 
 const visible = (p) => p && !p.hidden;
