@@ -394,3 +394,6 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 .card-acts > .pl-qb-btn { flex: 1 1 auto !important; background: var(--primary); border-color: var(--primary); color: #fff; }
 .card-acts > .pl-qb-btn:hover { background: var(--primary-d, #BE4523); border-color: var(--primary-d, #BE4523); }
 @media (max-width: 760px) { .card-acts > .add-cart { flex-basis: 38px !important; width: 38px; } .card-acts .ico { display: inline; } }
+
+.card-ok { font-size: 12px; font-weight: 600; color: #2F7D4F; margin: 2px 0; }
+.card-tag { align-self: flex-start; display: inline-block; margin: 4px 0 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--ink-2); background: #fff; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
