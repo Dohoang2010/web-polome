@@ -130,3 +130,5 @@
 .pl-order { flex-direction: column; gap: 2px; text-transform: uppercase; }
 .pl-order small { text-transform: none; font-weight: 500; font-size: 12px; opacity: .9; }
 @media (max-width: 420px) { .pl-paycards { grid-template-columns: 1fr; } }
+.pl-paycard input[type=radio] { width: 18px !important; height: 18px; min-height: 0 !important; margin: 0; padding: 0; border: 0; outline: none !important; box-shadow: none; }
+.pl-paycard:has(input:focus-visible) { outline: 3px solid var(--pl-ink); outline-offset: 2px; }
