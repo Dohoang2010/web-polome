@@ -17,10 +17,10 @@ const KOC = [
   ['monngon', 'Món Ngon Review', 'monngon.review', '7697978742622309639'],
 ];
 const kocHtml = () => `<section class="mg-sec mg-koc" id="koc" aria-labelledby="h-koc"><div class="container">
-  <p class="mg-kicker">KOC · KOL đã ăn thử</p><h2 class="mg-h2" id="h-koc">Hơn ${KOC.length} kênh ẩm thực review Miến gà</h2>
+  <p class="mg-kicker">KOC · KOL đã ăn thử</p><h2 class="mg-h2" id="h-koc">${KOC.length} kênh ẩm thực đã review Miến gà</h2>
   <ul class="mg-koc__list">${KOC.map(([img, name, h, id]) => `<li><a href="https://www.tiktok.com/@${h}/video/${id}" target="_blank" rel="noopener nofollow">
     <img src="/img/koc/${img}.webp" alt="${esc(name)} review Miến gà sấy thăng hoa" width="540" height="960" loading="lazy" decoding="async">
-    <span class="mg-koc__play" aria-hidden="true">▶</span><b>${esc(name)}</b><small>@${esc(h)} · xem video TikTok</small></a></li>`).join('')}</ul>
+    <span class="mg-koc__play" aria-hidden="true">▶</span><b>${esc(name)}</b><small>@${esc(h)}</small></a></li>`).join('')}</ul>
   <p class="mg-fine">Ảnh lấy từ video review của các kênh trên TikTok. Bấm vào ảnh để xem video gốc.</p>
 </div></section>`;
 const KOC_CSS = `<style>
@@ -31,7 +31,7 @@ const KOC_CSS = `<style>
 .mg-koc__list img { display: block; width: 100%; height: auto; aspect-ratio: 9/16; object-fit: cover; }
 .mg-koc__list a::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
 .mg-koc__list b, .mg-koc__list small { position: absolute; left: 12px; right: 12px; z-index: 1; }
-.mg-koc__list b { bottom: 30px; font-size: 15px; } .mg-koc__list small { bottom: 12px; font-size: 11px; opacity: .85; }
+.mg-koc__list b { bottom: 30px; font-size: 14px; line-height: 1.25; } .mg-koc__list small { bottom: 12px; font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mg-koc__play { position: absolute; top: 10px; right: 10px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; font-size: 13px; }
 @media (max-width: 760px) { .mg-koc__list { grid-auto-columns: 44%; } }
 </style>`;
