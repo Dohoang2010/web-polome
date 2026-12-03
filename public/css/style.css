@@ -358,6 +358,6 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 /* Nút Chat với shop: nằm ngay trên nút Zalo */
 .cskh-chat { right: 18px !important; bottom: 90px !important; }
 @media (max-width: 760px) { .cskh-chat { right: 12px !important; bottom: 132px !important; } }
-.cskh-chat__fab { width: 54px; height: 54px; min-width: 0; padding: 0; justify-content: center; border-radius: 50%; }
+.cskh-chat__fab { width: 54px !important; height: 54px !important; min-width: 0 !important; padding: 0 !important; justify-content: center; border-radius: 50%; }
 .cskh-chat__fab .cskh-chat__fab-txt { display: none !important; }
-@media (max-width: 760px) { .cskh-chat__fab { width: 48px; height: 48px; } }
+@media (max-width: 760px) { .cskh-chat__fab { width: 48px !important; height: 48px !important; } }
