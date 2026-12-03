@@ -9,7 +9,7 @@ const { dataFile } = require('./util');
 const store = createJsonStore(dataFile('tich-diem'));
 const loyal = createLoyalty({
   store,
-  ...configFromEnv(process.env), siteUrl: process.env.SITE_URL || 'http://160.250.4.124', shopName: settings().name,
+  ...configFromEnv(process.env), siteUrl: process.env.SITE_URL || 'https://polome.vn', shopName: settings().name,
   hooks: {
     findCustomer: async phone => {
       const u = get('SELECT name, email, password FROM customers WHERE phone = ?', phone);

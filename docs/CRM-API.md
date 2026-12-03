@@ -2,7 +2,7 @@
 
 Tài liệu cho bên làm / cài phần mềm CRM. Chủ shop bật cổng ở **Admin › Kết nối CRM**.
 
-- Địa chỉ gốc: `https://<tên miền Polome>/api/crm` (hiện tại `http://160.250.4.124/api/crm`).
+- Địa chỉ gốc: `https://<tên miền Polome>/api/crm` (hiện tại `https://polome.vn/api/crm`).
 - Mọi câu trả lời là JSON có `ok: true|false`; lỗi có `error` (tiếng Việt).
 - Giờ trong dữ liệu là giờ Việt Nam dạng `YYYY-MM-DD HH:MM:SS`.
 - Tiền là số đồng, không có phần lẻ.

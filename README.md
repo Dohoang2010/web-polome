@@ -5,7 +5,7 @@ tài khoản khách, tra cứu đơn và **trang quản trị** để tự thêm
 
 - **Công nghệ**: Node.js 22.13+ · Express · EJS (render phía máy chủ – tốt cho SEO) · SQLite có sẵn trong Node (`node:sqlite`)
 - **Chỉ 4 thư viện**: express, ejs, multer (upload ảnh), compression. Không cần build, không cần cài database riêng.
-- **Web thật**: chạy trên VPS `160.250.4.124` (xem [docs/DEPLOY.md](docs/DEPLOY.md)).
+- **Web thật**: https://polome.vn (VPS `160.250.4.124`) (xem [docs/DEPLOY.md](docs/DEPLOY.md)).
 
 ## Tài liệu
 | Tài liệu | Nội dung |

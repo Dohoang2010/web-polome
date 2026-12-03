@@ -10,7 +10,7 @@ const { dataFile, imgV } = require('./util');
 // Ảnh của bài viết: trong public/uploads (nginx phục vụ, có trong bản sao lưu hằng ngày)
 process.env.POLOME_ND_MEDIA_DIR ||= path.join(__dirname, '..', 'public', 'uploads', 'noi-dung');
 process.env.POLOME_ND_MEDIA_URL ||= '/uploads/noi-dung';
-process.env.POLOME_ND_SITE_URL ||= process.env.SITE_URL || 'http://160.250.4.124';
+process.env.POLOME_ND_SITE_URL ||= process.env.SITE_URL || 'https://polome.vn';
 process.env.POLOME_ND_SHOP_NAME ||= settings().name;
 
 module.exports = createNoiDungAnh({

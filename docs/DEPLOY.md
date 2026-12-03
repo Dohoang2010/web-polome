@@ -69,3 +69,8 @@ Certbot tự gia hạn chứng chỉ. Sau khi có HTTPS, cookie đăng nhập t�
 
 > Lưu ý: khi **chưa có HTTPS**, trình duyệt sẽ không gửi cookie Secure → không đăng nhập được. Vì vậy `.env` trên VPS
 > có `COOKIE_SECURE=0` cho tới khi gắn HTTPS; gắn xong thì xoá dòng này và `systemctl restart polome`.
+
+## Tên miền & HTTPS (đã làm 03/12/2026)
+- polome.vn và www.polome.vn trỏ bản ghi A về 160.250.4.124 (DNS Vietnix).
+- HTTPS bằng Let's Encrypt (certbot, tự gia hạn qua certbot.timer). Vào http hoặc bằng IP thì tự chuyển sang https://polome.vn.
+- `.env` trên VPS: `SITE_URL=https://polome.vn`, cookie secure bật (đã bỏ `COOKIE_SECURE=0`).

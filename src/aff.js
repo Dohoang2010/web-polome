@@ -6,7 +6,7 @@ const { db, all } = require('./db');
 const store = createSqliteStore(db);
 const aff = createAffiliate({
   store,
-  siteUrl: process.env.SITE_URL || 'http://160.250.4.124',
+  siteUrl: process.env.SITE_URL || 'https://polome.vn',
   hooks: {
     shopName: 'Polome',
     listProducts: async () => all('SELECT p.id, p.name, p.slug, p.price, p.images, p.active, c.slug cat FROM products p LEFT JOIN categories c ON c.id = p.category_id')

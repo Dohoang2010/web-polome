@@ -17,7 +17,7 @@ function bd() {
   if (inst) return inst;
   inst = createBaoDon({
     store, env: { ...process.env, ...readSecrets() },
-    config: { adminOrderPath: '/admin/don/{code}', siteUrl: process.env.SITE_URL || 'http://160.250.4.124', statusLabels: { done: 'Hoàn thành' } },
+    config: { adminOrderPath: '/admin/don/{code}', siteUrl: process.env.SITE_URL || 'https://polome.vn', statusLabels: { done: 'Hoàn thành' } },
     hooks: {
       listOrdersBetween: async ({ from, to }) => all('SELECT code FROM orders WHERE created_at >= ? AND created_at < ?',
         new Date(from).toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }), new Date(to).toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })).map(o => toOrder(o.code)),

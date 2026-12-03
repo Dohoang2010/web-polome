@@ -9,7 +9,7 @@ const { get } = require('./db');
 const isAdmin = req => require('./bao-mat').userCan(req, 'settings');
 const adminName = req => (get('SELECT username FROM users WHERE id = ?', readSession(req, 'adm') || 0) || {}).username || 'quản trị';
 
-process.env.POLOME_HT_SITE_URL ||= process.env.SITE_URL || 'http://160.250.4.124';
+process.env.POLOME_HT_SITE_URL ||= process.env.SITE_URL || 'https://polome.vn';
 // Khoá ký link xem thử: suy ra từ khoá bí mật sẵn có của web (không ghi vào code / repo)
 process.env.POLOME_HT_PREVIEW_SECRET ||= crypto.createHmac('sha256', secret()).update('polome-xem-thu').digest('hex');
 
