@@ -428,3 +428,12 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
   .spot-txt .ticks li { font-size: 14px; }
 }
 @media (max-width: 760px) { .spot-img { max-height: 260px; aspect-ratio: auto; } .spot-img img { max-height: 260px; } }
+/* Flash Sale trang chủ: gọn – 1 hàng cuộn ngang, ~5 thẻ mỗi màn hình */
+.flash { margin-top: 24px; padding: 16px 0 12px; }
+.flash .km-flash-head { margin-bottom: 8px; }
+.flash .km-grid { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 48px) / 5); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.flash .km-grid > * { scroll-snap-align: start; }
+.flash .card-body { padding: 8px 10px 10px; }
+.flash .card-name { font-size: 13px; }
+.flash .km-flash-note { display: none; }
+@media (max-width: 760px) { .flash .km-grid { grid-auto-columns: 44%; } }
