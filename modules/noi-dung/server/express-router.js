@@ -16,7 +16,7 @@ const DEFAULT_PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'publ
 export function basicLayout({ title, headHtml, bodyHtml }) {
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 ${headHtml || `<title>${esc(title)}</title>`}
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <style>:root{--primary:#E8552B}body{margin:0;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#2b1a12;background:#FFFBF8}a{color:#B23A17}.wrap{max-width:1180px;margin:0 auto}</style></head>
 <body><main>${bodyHtml}</main></body></html>`;
 }

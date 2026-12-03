@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../server/theme.js';
 
-test('Mặc định đúng nhận diện Polome: --primary #E8552B, Be Vietnam Pro + Lora', () => {
+test('Mặc định đúng nhận diện Polome: --primary #E8552B, Be Vietnam Pro cho cả chữ và tiêu đề', () => {
   const css = T.buildCss(T.DEFAULT_THEME);
   assert.match(css, /--primary: #E8552B;/);
   assert.match(css, /--font-body: 'Be Vietnam Pro'/);
-  assert.match(css, /--font-head: 'Lora'/);
-  assert.match(T.fontHref(T.DEFAULT_THEME), /family=Be\+Vietnam\+Pro.*family=Lora.*display=swap/);
+  assert.match(css, /--font-head: 'Be Vietnam Pro'/);
+  assert.match(T.fontHref(T.DEFAULT_THEME), /family=Be\+Vietnam\+Pro.*display=swap/);
 });
 
 test('Đổi màu chính → sắc độ đậm nhạt tự tính theo (như HCK apTheme)', () => {

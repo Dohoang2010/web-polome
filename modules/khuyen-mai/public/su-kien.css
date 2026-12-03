@@ -1,7 +1,7 @@
 /* Trang sự kiện /su-kien/<slug> + khối flash sale trang chủ. Nạp SAU /css/style.css của Polome.
    Thẻ sản phẩm (.card, .price…) dùng kiểu sẵn có của Polome; file này chỉ thêm bố cục riêng, tiền tố "km-". */
 .km-su-kien { --km-p: var(--primary, #E8552B); --km-p-d: #BE4623; --km-ink: #1F2430; --km-muted: #5C6270; padding-bottom: 40px; }
-.km-su-kien h1, .km-su-kien h2, .km-flash h2 { font-family: Lora, Georgia, serif; line-height: 1.25; }
+.km-su-kien h1, .km-su-kien h2, .km-flash h2 { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.25; }
 .km-dau { display: grid; gap: 16px; margin: 16px 0 24px; }
 .km-banner { width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: cover; border-radius: 14px; background: #F3EEE9; }
 .km-dau-chu h1 { font-size: clamp(26px, 5vw, 38px); margin: 8px 0 6px; color: var(--km-ink); }

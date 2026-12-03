@@ -7,6 +7,34 @@ const { settings, get } = require('./db');
 
 const SLUG = 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai';
 const dir = () => process.env.LANDING_DIR || path.join(__dirname, '..', 'landing', 'mien-ga');
+// Ảnh KOC / KOL review miến (ảnh bìa video TikTok, lưu ở public/img/koc): [ảnh, tên, @kênh, mã video]
+const KOC = [
+  ['huyenhaman', 'Huyền Ham Ăn', 'huyen.ham.an', '7696167038196174088'], ['changgne', 'changgne68', 'changgne68', '7693937207257615624'],
+  ['ancungkieu', 'Ăn Cùng Kiều', 'ancungkieu', '7693091077930093830'], ['nhiandit', 'Nhi Ăn Ít', 'nhi.an.it.2k', '7703917027689352456'],
+  ['quynhtrang', 'Quỳnh Trang', 'quynhtrang.2326', '7698330919735659797'], ['nganne', 'Ngân nè', 'nganne1199', '7696319466627845396'],
+  ['beothichan', 'Beo Thích Ăn', 'beothichan.2k', '7695287564101553428'], ['dungtran', 'dungtran83.86', 'dungtran.8386', '7691719520603409672'],
+  ['tungbi', 'Tùng food Hoàng Mai', 'tungbi3456', '7700148222026714386'], ['chaothichan', 'Ăn cùng Thảo Phát', 'chaothichan', '7691228016717991188'],
+  ['monngon', 'Món Ngon Review', 'monngon.review', '7697978742622309639'],
+];
+const kocHtml = () => `<section class="mg-sec mg-koc" id="koc" aria-labelledby="h-koc"><div class="container">
+  <p class="mg-kicker">KOC · KOL đã ăn thử</p><h2 class="mg-h2" id="h-koc">Hơn ${KOC.length} kênh ẩm thực review Miến gà</h2>
+  <ul class="mg-koc__list">${KOC.map(([img, name, h, id]) => `<li><a href="https://www.tiktok.com/@${h}/video/${id}" target="_blank" rel="noopener nofollow">
+    <img src="/img/koc/${img}.webp" alt="${esc(name)} review Miến gà sấy thăng hoa" width="540" height="960" loading="lazy" decoding="async">
+    <span class="mg-koc__play" aria-hidden="true">▶</span><b>${esc(name)}</b><small>@${esc(h)} · xem video TikTok</small></a></li>`).join('')}</ul>
+  <p class="mg-fine">Ảnh lấy từ video review của các kênh trên TikTok. Bấm vào ảnh để xem video gốc.</p>
+</div></section>`;
+const KOC_CSS = `<style>
+.mg, .mg *, .mg-dialog, .mg-dialog *, .mg-sticky, .mg-sticky * { font-family: 'Be Vietnam Pro', system-ui, sans-serif !important; }
+.mg-koc__list { list-style: none; margin: 18px 0 8px; padding: 0 0 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(160px, 22%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.mg-koc__list li { scroll-snap-align: start; }
+.mg-koc__list a { position: relative; display: block; border-radius: 16px; overflow: hidden; color: #fff; text-decoration: none; background: #000; }
+.mg-koc__list img { display: block; width: 100%; height: auto; aspect-ratio: 9/16; object-fit: cover; }
+.mg-koc__list a::after { content: ''; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, rgba(0,0,0,.75)); }
+.mg-koc__list b, .mg-koc__list small { position: absolute; left: 12px; right: 12px; z-index: 1; }
+.mg-koc__list b { bottom: 30px; font-size: 15px; } .mg-koc__list small { bottom: 12px; font-size: 11px; opacity: .85; }
+.mg-koc__play { position: absolute; top: 10px; right: 10px; z-index: 1; width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; font-size: 13px; }
+@media (max-width: 760px) { .mg-koc__list { grid-auto-columns: 44%; } }
+</style>`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function page() {
@@ -30,7 +58,8 @@ try{window.fbq&&fbq('track','AddToCart',{content_ids:[String(id)],content_type:'
       ${tel ? `<a class="btn btn--outline btn--lg" href="tel:${tel}">Gọi ${esc(s.hotline)}</a>` : ''}
     </div>`)
     .replace('[CẦN NỘI DUNG: link Zalo và số điện thoại nhận đơn]', 'Giao toàn quốc · kiểm hàng trước khi trả tiền · đổi trả 7 ngày')
-    .replace('</head>', pixel + '</head>')
+    .replace('<!-- ===== 5. Thông tin mua hàng ===== -->', kocHtml() + '\n  <!-- ===== 5. Thông tin mua hàng ===== -->')
+    .replace('</head>', KOC_CSS + pixel + '</head>')
     .replace('</body>', buy + '</body>');
 }
 

@@ -60,7 +60,7 @@ export function composeCoverSvg(o) {
   const k = Math.min((box.w - 40) / iw, (box.h - 40) / ih);
   const w = Math.round(iw * k), h = Math.round(ih * k);
   const x = Math.round(box.x + (box.w - w) / 2), y = Math.round(box.y + (box.h - h) / 2);
-  const font = "'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif"; const head = "Lora, Georgia, 'Times New Roman', serif";
+  const font = "'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif"; const head = "'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif";
   const parts = [
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}">`,
     `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(color, 0.12)}"/><stop offset="1" stop-color="${shade(color, -0.12)}"/></linearGradient>`,

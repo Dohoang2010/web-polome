@@ -22,7 +22,7 @@
 
 /* ---------- Đánh giá sản phẩm ---------- */
 .cskh-rv { margin: 32px 0; color: var(--cskh-ink); }
-.cskh-rv h2 { font-family: Lora, Georgia, serif; font-size: 24px; margin: 0 0 16px; }
+.cskh-rv h2 { font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 24px; margin: 0 0 16px; }
 .cskh-stars { color: var(--cskh-star); letter-spacing: 1px; white-space: nowrap; }
 .cskh-stars__off { color: #C9CDD2; }
 .cskh-rv__head { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--cskh-line); border-radius: var(--cskh-r); background: #FCFCFD; }
@@ -77,7 +77,7 @@
 .cskh-chat.is-open .cskh-chat__fab { display: none; }
 .cskh-chat__head { display: flex; align-items: center; gap: 12px; padding: 12px 8px 12px 16px; border-bottom: 1px solid var(--cskh-line); }
 .cskh-chat__head div { flex: 1; min-width: 0; }
-.cskh-chat__head b { display: block; font-family: Lora, Georgia, serif; font-size: 18px; }
+.cskh-chat__head b { display: block; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 18px; }
 .cskh-chat__head small { color: var(--cskh-muted); font-size: 13px; }
 .cskh-chat__dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #1E7B45; margin-right: 6px; vertical-align: 1px; }
 .cskh-chat__dot.is-off { background: #9AA1A9; }
@@ -132,7 +132,7 @@
 .cskh-cb::backdrop { background: rgba(17, 24, 39, .5); }
 .cskh-cb__in { padding: 20px; display: grid; gap: 12px; }
 .cskh-cb__head { display: flex; align-items: flex-start; gap: 8px; }
-.cskh-cb__head h2 { flex: 1; margin: 0; font-family: Lora, Georgia, serif; font-size: 21px; }
+.cskh-cb__head h2 { flex: 1; margin: 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 21px; }
 .cskh-cb p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--cskh-muted); }
 .cskh-cb label > span { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; color: var(--cskh-ink); }
 .cskh-cb__consent { font-size: 13px !important; }

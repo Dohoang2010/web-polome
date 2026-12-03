@@ -1,7 +1,7 @@
 /* Gói 16 – khối "Hạng của bạn" và khối quà / hạng ở giỏ hàng. Dùng biến màu của Polome (--primary #E8552B), có giá trị dự phòng. */
 .hq-card, .hq-box { --hq-p: var(--primary, #E8552B); --hq-line: #ead9cf; --hq-muted: #5f5650; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 16px; line-height: 1.5; color: #2b2522; }
 .hq-card { background: #fff; border: 1px solid var(--hq-line); border-radius: 12px; padding: 16px; margin: 16px 0; }
-.hq-h { font-family: Lora, Georgia, serif; font-size: 20px; margin: 0 0 12px; }
+.hq-h { font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 20px; margin: 0 0 12px; }
 .hq-card p { margin: 8px 0; }
 .hq-muted { color: var(--hq-muted); font-size: 14px; }
 .hq-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }

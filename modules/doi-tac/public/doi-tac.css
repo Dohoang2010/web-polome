@@ -1,4 +1,4 @@
-/* Trang Đối tác Polome – giao diện theo /css/style.css của Polome (màu --primary #E8552B, Be Vietnam Pro + Lora).
+/* Trang Đối tác Polome – giao diện theo /css/style.css của Polome (màu --primary #E8552B, Be Vietnam Pro).
    Mọi lớp đều có tiền tố "aff-" để không đụng CSS sẵn có của Polome. Mobile-first. */
 :root {
   --aff-primary: var(--primary, #E8552B);
@@ -7,7 +7,7 @@
   --aff-ink: #2A1E17; --aff-ink-2: #5B4A40; --aff-muted: #75655B; --aff-line: #EFE4DA;
   --aff-bg: #FFF9F3; --aff-card: #fff; --aff-green: #2F7D4F; --aff-green-l: #E5F3EA; --aff-red: #C62F2F; --aff-red-l: #FBE7E7;
   --aff-yellow-l: #FFF3D6; --aff-r: 14px; --aff-r-lg: 18px; --aff-shadow: 0 2px 10px rgba(42, 30, 23, .06);
-  --aff-font: 'Be Vietnam Pro', system-ui, sans-serif; --aff-display: 'Lora', Georgia, serif;
+  --aff-font: 'Be Vietnam Pro', system-ui, sans-serif; --aff-display: 'Be Vietnam Pro', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

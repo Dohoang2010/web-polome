@@ -1,6 +1,6 @@
 /* Polome – khối "Mua kèm tiết kiệm" (gói 14). Dùng biến màu của Polome (--primary), mobile trước. */
 .mk-bundle { --mk-line: #eadfd8; --mk-soft: #fff7f3; --mk-muted: #6b625d; margin: 24px 0; padding: 16px; border: 1px solid var(--mk-line); border-radius: 12px; background: var(--mk-soft); }
-.mk-head h2 { margin: 0 0 4px; font-family: Lora, Georgia, serif; font-size: 1.25rem; }
+.mk-head h2 { margin: 0 0 4px; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1.25rem; }
 .mk-head p { margin: 0 0 12px; color: var(--mk-muted); font-size: 0.875rem; }
 .mk-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .mk-item { position: relative; }

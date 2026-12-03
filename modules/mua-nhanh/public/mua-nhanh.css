@@ -33,7 +33,7 @@
 @media (prefers-reduced-motion: reduce) { .pl-sheet__panel, .pl-sheet__backdrop, .pl-qb-btn, .pl-btn { transition: none; } }
 
 .pl-qb__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.pl-qb__head h2 { margin: 0; font-family: var(--display, Lora, Georgia, serif); font-size: 20px; }
+.pl-qb__head h2 { margin: 0; font-family: var(--display, 'Be Vietnam Pro', system-ui, sans-serif); font-size: 20px; }
 .pl-x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--pl-bg); font-size: 26px; line-height: 1; cursor: pointer; color: var(--pl-ink); }
 .pl-qb__loading { padding: 32px 0; text-align: center; color: var(--pl-muted); }
 .pl-qb__prod { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
@@ -85,7 +85,7 @@
 .pl-copy { min-height: 36px; min-width: 44px; padding: 6px 10px; border: 1.5px solid var(--pl-line); border-radius: 8px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; color: var(--pl-ink); }
 .pl-copy:hover { border-color: var(--pl-primary); }
 .pl-paybox__note { font-size: 13px; color: var(--pl-ink); background: #FFF7E6; border-radius: 8px; padding: 8px 10px; margin: 8px 0 0; line-height: 1.5; }
-.pl-paywrap h2 { font-family: var(--display, Lora, Georgia, serif); font-size: 20px; margin: 0 0 4px; }
+.pl-paywrap h2 { font-family: var(--display, 'Be Vietnam Pro', system-ui, sans-serif); font-size: 20px; margin: 0 0 4px; }
 
 /* Lựa chọn chuyển khoản ở trang thanh toán của Polome (.pay-opt đang tô đậm mặc định → chỉ tô ô đang chọn) */
 .pl-has-bank .pay-opt { border-color: var(--pl-line); background: #fff; cursor: pointer; margin-bottom: 8px; }
