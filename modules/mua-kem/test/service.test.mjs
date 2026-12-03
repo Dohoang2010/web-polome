@@ -97,7 +97,7 @@ test('thẻ sản phẩm đúng markup Polome; giá gạch chỉ khi compareAt t
   assert.match(h, /<article class="card">\s*<a href="\/san-pham\/s" class="card-img">/);
   assert.match(h, /<span class="tag-off">-20%<\/span>/);
   assert.match(h, /<div class="price"><b>80\.000₫<\/b><s>100\.000₫<\/s><\/div>/);
-  assert.match(h, /<button class="btn btn-sm btn-block add-cart" data-id="5">/);
+  assert.match(h, /<div class="card-acts"><button class="btn btn-sm add-cart" data-id="5"/);
   assert.doesNotMatch(renderCard({ id: 5, slug: 's', name: 'A', price: 80000 }), /tag-off|<s>/);
   assert.ok(LINE_SUA.startsWith('Sữa mẹ là thức ăn tốt nhất'));
 });

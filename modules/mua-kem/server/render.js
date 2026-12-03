@@ -32,8 +32,10 @@ export function renderCard(p) {
   </a>
   <div class="card-body">
     <a href="${url(p)}" class="card-name">${esc(p.name)}</a>
+    ${p.tag ? '<div class="card-ok">✓ Chính hãng</div>' : ''}
     <div class="price"><b>${from ? 'Từ ' : ''}${money(price)}</b>${old ? `<s>${money(old)}</s>` : ''}</div>
-    <button class="btn btn-sm btn-block add-cart" data-id="${esc(p.id)}">+ Thêm vào giỏ</button>
+    ${p.tag ? `<span class="card-tag">${esc(p.tag)}</span>` : ''}
+    <div class="card-acts"><button class="btn btn-sm add-cart" data-id="${esc(p.id)}" aria-label="Thêm vào giỏ" title="Thêm vào giỏ"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg></button></div>
   </div>
 </article>`;
 }
