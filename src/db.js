@@ -98,7 +98,7 @@ function update(table, id, obj) {
 // Cài đặt cửa hàng
 const DEFAULT_SETTINGS = {
   name: 'Polome', slogan: 'Đặc sản ngon – thực phẩm sạch cho cả nhà', logo: '', favicon: '',
-  hotline: '083 2144444', email: 'polome.jsc@gmail.com', address: 'Số 2A, đường 3.7/1 khu đô thị Gamuda Yên Sở, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam', hours: '8:00 – 21:00 (T2 – CN)',
+  hotline: '0393 266 266', email: 'polome.jsc@gmail.com', address: 'Số 2A, đường 3.7/1 khu đô thị Gamuda Yên Sở, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam', hours: '8:00 – 21:00 (T2 – CN)',
   zalo: '0832144444', facebook: '', tiktok: '', youtube: '', instagram: '',
   topbar: 'Miến gà sấy thăng hoa – nấu 3 phút như quán · Freeship đơn từ 500K · Thanh toán khi nhận hàng · Đổi trả 7 ngày',
   ship_fee: 30000, freeship_min: 500000, primary: '#E8552B',

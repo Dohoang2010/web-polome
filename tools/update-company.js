@@ -4,7 +4,7 @@ try { process.loadEnvFile(); } catch {}
 const { all, run, saveSettings } = require('../src/db');
 saveSettings({
   company: 'CÔNG TY CỔ PHẦN SẢN XUẤT VÀ THƯƠNG MẠI POLO ME', company_en: 'POLO ME PRODUCTION AND TRADING JOINT STOCK COMPANY',
-  tax_code: '0111720758', representative: 'TA TẤN SANG', hotline: '083 2144444', zalo: '0832144444', email: 'polome.jsc@gmail.com',
+  tax_code: '0111720758', representative: 'TA TẤN SANG', hotline: '0393 266 266', zalo: '0832144444', email: 'polome.jsc@gmail.com',
   address: 'Số 2A, đường 3.7/1 khu đô thị Gamuda Yên Sở, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam',
 });
 const pay = require('../src/policies').find(p => p.slug === 'chinh-sach-thanh-toan');
