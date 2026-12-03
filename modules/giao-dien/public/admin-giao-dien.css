@@ -1,8 +1,8 @@
-/* Trang quản trị /admin/giao-dien – mobile-first, theo nhận diện Polome (cam #E8552B, Be Vietnam Pro).
+/* Trang quản trị /admin/giao-dien – mobile-first, theo nhận diện Polome (cam #E8552B, Montserrat).
    Nút dùng #C74A26 (cam đậm) để chữ trắng đạt tương phản ≥ 4.6:1. */
 :root { --primary: #E8552B; --btn: #C74A26; --btn-hover: #A93E1F; --ink: #1F1A17; --muted: #5F5A56; --line: #E6E0DC; --soft: #FFF7F3; --ok: #1E7B45; --err: #B3261E; --r: 10px; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.55 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: #fff; }
+body { margin: 0; font: 16px/1.55 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--ink); background: #fff; }
 h1 { font-size: 20px; margin: 0; } h2 { font-size: 17px; margin: 16px 0 8px; }
 a { color: var(--btn); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

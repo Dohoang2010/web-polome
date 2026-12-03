@@ -1,8 +1,8 @@
-/* Quản trị "Nội dung & ảnh" – theo nhận diện Polome: màu chính #E8552B, chữ Be Vietnam Pro, tiêu đề Be Vietnam Pro. Mobile trước. */
+/* Quản trị "Nội dung & ảnh" – theo nhận diện Polome: màu chính #E8552B, chữ Montserrat, tiêu đề Montserrat. Mobile trước. */
 :root{--primary:#E8552B;--primary-d:#B23A17;--ink:#2B1A12;--muted:#6B5E57;--line:#EADBD2;--bg:#FFFBF8;--card:#fff;--ok:#1E7B46;--warn:#9A5B00;--err:#B42318;--r:12px}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-h1,h2,h3{font-family:'Be Vietnam Pro', system-ui, sans-serif;line-height:1.25}
+body{margin:0;font:16px/1.5 'Montserrat',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:'Montserrat', system-ui, sans-serif;line-height:1.25}
 h1{font-size:26px;margin:4px 0 12px}h2{font-size:20px;margin:20px 0 8px}h3{font-size:17px;margin:12px 0 6px}
 a{color:var(--primary-d)}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
@@ -10,7 +10,7 @@ a{color:var(--primary-d)}
 .muted{color:var(--muted)}.small{font-size:14px}
 .nd-top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .nd-top__in{display:flex;align-items:center;gap:12px;padding:8px 16px}
-.nd-logo{font-family:'Be Vietnam Pro',sans-serif;font-weight:700;font-size:22px;color:var(--primary);text-decoration:none}.nd-logo small{font:600 13px 'Be Vietnam Pro',sans-serif;color:var(--muted)}
+.nd-logo{font-family:'Montserrat',sans-serif;font-weight:700;font-size:22px;color:var(--primary);text-decoration:none}.nd-logo small{font:600 13px 'Montserrat',sans-serif;color:var(--muted)}
 .nd-who{margin-left:auto;font-size:14px;color:var(--muted)}
 .nd-tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px}
 .nd-tabs a{white-space:nowrap;padding:12px;min-height:44px;color:var(--ink);text-decoration:none;border-bottom:3px solid transparent}
@@ -25,7 +25,7 @@ input[type=checkbox],input[type=radio]{display:inline-block;width:auto;min-heigh
 input[type=color]{padding:4px;height:44px}
 .chk{display:flex;align-items:center;font-weight:500;min-height:44px}
 .hint{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:4px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px 'Be Vietnam Pro',sans-serif;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px 'Montserrat',sans-serif;padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
 .btn:hover{border-color:var(--primary)}.btn:active{transform:translateY(1px)}
 .btn--primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn--primary:hover{background:var(--primary-d)}
 .btn--red{color:var(--err);border-color:#F1C4BE}.btn--sm{padding:6px 12px;min-height:44px;font-size:14px}
@@ -48,7 +48,7 @@ input[type=color]{padding:4px;height:44px}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .tbl{overflow-x:auto}
 .ed-bar{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:1px solid #CDB8AB;border-bottom:0;border-radius:10px 10px 0 0;background:#FFF6F1;position:sticky;top:96px;z-index:2}
-.ed-bar button{min-width:44px;min-height:44px;border:1px solid transparent;background:none;border-radius:8px;font:600 15px 'Be Vietnam Pro',sans-serif;cursor:pointer}
+.ed-bar button{min-width:44px;min-height:44px;border:1px solid transparent;background:none;border-radius:8px;font:600 15px 'Montserrat',sans-serif;cursor:pointer}
 .ed-bar button:hover{background:#fff;border-color:var(--line)}
 .ed{min-height:320px;padding:14px;border:1px solid #CDB8AB;border-radius:0 0 10px 10px;background:#fff;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
 .ed img{max-width:100%;height:auto}.ed figure{margin:12px 0}.ed figcaption{font-size:14px;color:var(--muted);text-align:center}

@@ -111,7 +111,7 @@ ${blocks}
 /** Tài liệu HTML đầy đủ khi Polome chưa truyền layout (bản thử dùng). */
 export function htmlDocument({ title, head, body }, { scripts = ['/js/app.js'] } = {}) {
   return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/css/style.css">
 ${head}</head><body>${body}<div class="toast" hidden></div>${scripts.map((s) => `<script src="${esc(s)}" defer></script>`).join('')}</body></html>`;
 }

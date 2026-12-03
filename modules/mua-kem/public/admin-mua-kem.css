@@ -1,9 +1,9 @@
-/* Trang quản trị gói 14 – theo giao diện Polome (--primary #E8552B, Be Vietnam Pro). */
+/* Trang quản trị gói 14 – theo giao diện Polome (--primary #E8552B, Montserrat). */
 :root { --primary: #E8552B; --line: #e7ded8; --muted: #6b625d; --bg: #faf7f5; }
 * { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.5 "Be Vietnam Pro", system-ui, sans-serif; color: #2b2420; background: var(--bg); }
+body { margin: 0; font: 16px/1.5 "Montserrat", system-ui, sans-serif; color: #2b2420; background: var(--bg); }
 .ah { padding: 16px; background: #fff; border-bottom: 1px solid var(--line); }
-.ah h1 { margin: 4px 0; font-family: 'Be Vietnam Pro', system-ui, sans-serif; font-size: 1.375rem; }
+.ah h1 { margin: 4px 0; font-family: 'Montserrat', system-ui, sans-serif; font-size: 1.375rem; }
 .ah-back { color: var(--primary); text-decoration: none; font-size: 0.875rem; }
 .muted { color: var(--muted); margin: 0; font-size: 0.875rem; }
 .aw { max-width: 1100px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }

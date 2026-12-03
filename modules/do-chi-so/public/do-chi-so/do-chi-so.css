@@ -11,7 +11,7 @@
   --dcs-ink: var(--ink, #2A1E17); --dcs-ink-2: var(--ink-2, #5B4A40); --dcs-muted: var(--muted, #7A6A60);
   --dcs-line: var(--line, #EFE4DA); --dcs-bg: var(--bg, #FFF9F3); --dcs-card: var(--card, #fff);
   --dcs-r: var(--r, 14px); --dcs-r-sm: var(--r-sm, 10px); --dcs-shadow: var(--shadow, 0 2px 10px rgba(42, 30, 23, .06));
-  --dcs-font: var(--font, 'Be Vietnam Pro', system-ui, sans-serif); --dcs-display: var(--display, 'Be Vietnam Pro', system-ui, sans-serif);
+  --dcs-font: var(--font, 'Montserrat', system-ui, sans-serif); --dcs-display: var(--display, 'Montserrat', system-ui, sans-serif);
   --dcs-good: #3E9E66; --dcs-warn: #F39C33; --dcs-bad: #D93A3A; --dcs-info: #F6C85F;
   font-family: var(--dcs-font); color: var(--dcs-ink); font-size: 16px; line-height: 1.55;
   max-width: 1100px; margin: 0 auto;
@@ -223,7 +223,7 @@
 }
 
 /* Lối vào ở trang chủ / menu (đoạn HTML trong README) */
-.dcs-teaser { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: #FFE9D9; color: var(--ink, #2A1E17); text-decoration: none; font-family: var(--font, 'Be Vietnam Pro', system-ui, sans-serif); }
-.dcs-teaser b { display: block; font: 700 18px/1.25 var(--display, 'Be Vietnam Pro', system-ui, sans-serif); }
+.dcs-teaser { display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: #FFE9D9; color: var(--ink, #2A1E17); text-decoration: none; font-family: var(--font, 'Montserrat', system-ui, sans-serif); }
+.dcs-teaser b { display: block; font: 700 18px/1.25 var(--display, 'Montserrat', system-ui, sans-serif); }
 .dcs-teaser span { display: block; font-size: 14px; color: var(--ink-2, #5B4A40); }
 .dcs-teaser em { margin-left: auto; flex: none; padding: 10px 16px; border-radius: 999px; background: var(--primary-d, #BE4623); color: #fff; font-style: normal; font-weight: 700; font-size: 14px; }

@@ -1,9 +1,9 @@
 /* Trang quản trị /admin/loc-ship – màu, phông theo Polome; trang đứng riêng nên tự khai báo biến. */
-:root { --primary: #E8552B; --primary-d: #BE4623; --primary-l: #FCE9E3; --ink: #2A1E17; --ink-2: #5B4A40; --muted: #6F6058; --line: #EFE4DA; --bg: #FFF9F3; --r: 14px; --r-sm: 10px; --font: 'Be Vietnam Pro', system-ui, sans-serif; }
+:root { --primary: #E8552B; --primary-d: #BE4623; --primary-l: #FCE9E3; --ink: #2A1E17; --ink-2: #5B4A40; --muted: #6F6058; --line: #EFE4DA; --bg: #FFF9F3; --r: 14px; --r-sm: 10px; --font: 'Montserrat', system-ui, sans-serif; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; font: 15px/1.55 var(--font); color: var(--ink); background: var(--bg); }
-h1, h2 { font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.25; }
+h1, h2 { font-family: 'Montserrat', system-ui, sans-serif; line-height: 1.25; }
 h1 { font-size: 22px; margin: 0; } h2 { font-size: 17px; margin: 18px 0 10px; }
 .ad-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; background: #fff; border-bottom: 1px solid var(--line); }
 .ad-back { color: var(--primary-d); font-weight: 600; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }

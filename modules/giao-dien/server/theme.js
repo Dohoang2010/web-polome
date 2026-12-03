@@ -44,7 +44,7 @@ export const HOME_BLOCKS = [
 
 export const DEFAULT_THEME = {
   mau: { ...PRESETS[0].m },
-  chu: { body: 'Be Vietnam Pro', heading: 'Be Vietnam Pro', co: 16 },
+  chu: { body: 'Montserrat', heading: 'Montserrat', co: 16 },
   bo: { radius: 12 },
   boCuc: {
     rongToiDa: 1200,

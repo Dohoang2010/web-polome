@@ -1,7 +1,7 @@
 /* Trang quản trị gói CSKH (đánh giá, chat, gọi lại). Màu nút #C0431F: chữ trắng đạt 5,2:1. */
 :root { --ca-btn: #C0431F; --ca-btn-h: #A33617; --ca-ink: #1F2328; --ca-muted: #5B6168; --ca-line: #E3E5E8; --ca-soft: #FFF4EF; --ca-ok: #1E7B45; --ca-warn: #8A5A00; --ca-err: #B42318; }
 * { box-sizing: border-box; }
-body.ca { margin: 0; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 16px; color: var(--ca-ink); background: #F6F7F8; }
+body.ca { margin: 0; font-family: "Montserrat", system-ui, sans-serif; font-size: 16px; color: var(--ca-ink); background: #F6F7F8; }
 .ca-in { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 .ca-top { background: #fff; border-bottom: 1px solid var(--ca-line); }
 .ca-top .ca-in { display: flex; align-items: center; gap: 16px; min-height: 56px; }

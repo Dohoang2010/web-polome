@@ -23,8 +23,8 @@ const kocHtml = () => `<section class="mg-sec mg-koc" id="koc" aria-labelledby="
     <span class="mg-koc__play" aria-hidden="true">▶</span><b>${esc(name)}</b><small>@${esc(h)}</small></a></li>`).join('')}</ul>
   <p class="mg-fine">Ảnh lấy từ video review của các kênh trên TikTok. Bấm vào ảnh để xem video gốc.</p>
 </div></section>`;
-const KOC_CSS = `<style>
-.mg, .mg *, .mg-dialog, .mg-dialog *, .mg-sticky, .mg-sticky * { font-family: 'Be Vietnam Pro', system-ui, sans-serif !important; }
+const KOC_CSS = `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"><style>
+.mg, .mg *, .mg-dialog, .mg-dialog *, .mg-sticky, .mg-sticky * { font-family: 'Montserrat', system-ui, sans-serif !important; }
 .mg-koc__list { list-style: none; margin: 18px 0 8px; padding: 0 0 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(160px, 22%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
 .mg-koc__list li { scroll-snap-align: start; }
 .mg-koc__list a { position: relative; display: block; border-radius: 16px; overflow: hidden; color: #fff; text-decoration: none; background: #000; }

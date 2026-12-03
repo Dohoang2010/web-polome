@@ -6,7 +6,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body.ta { margin: 0; font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--ta-ink); background: var(--ta-bg); }
+body.ta { margin: 0; font: 15px/1.5 'Montserrat', system-ui, sans-serif; color: var(--ta-ink); background: var(--ta-bg); }
 .ta a { color: var(--ta-p-d); }
 .ta-top { background: var(--ta-side); color: #fff; }
 .ta-top .ta-in { display: flex; align-items: center; gap: 12px; min-height: 56px; flex-wrap: wrap; }

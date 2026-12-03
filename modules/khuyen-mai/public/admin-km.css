@@ -6,7 +6,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body.km { margin: 0; font: 15px/1.5 'Be Vietnam Pro', system-ui, sans-serif; color: var(--km-ink); background: var(--km-bg); }
+body.km { margin: 0; font: 15px/1.5 'Montserrat', system-ui, sans-serif; color: var(--km-ink); background: var(--km-bg); }
 .km a { color: var(--km-p-d); }
 .km-top { background: var(--km-side); color: #fff; }
 .km-top .km-in { display: flex; align-items: center; gap: 12px; min-height: 56px; }

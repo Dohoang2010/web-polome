@@ -27,7 +27,7 @@ const blue = { ...DEFAULT_THEME, mau: { ...DEFAULT_THEME.mau, primary: '#2F6FDB'
 test('Thẻ <head>: phông Google (display=swap), file CSS có ?v=, script trang trí ngày lễ; không noindex khi xem bản thật', async () => {
   const { gd } = make();
   const h = await gd.headTags(req('/'));
-  assert.match(h, /fonts\.googleapis\.com\/css2\?family=Be\+Vietnam\+Pro/);
+  assert.match(h, /fonts\.googleapis\.com\/css2\?family=Montserrat/);
   assert.match(h, /\/giao-dien\/theme\.css\?v=[a-z0-9]+/);
   assert.match(h, /le-hoi\.js\?v=1" defer/);
   assert.ok(!/noindex/.test(h));
