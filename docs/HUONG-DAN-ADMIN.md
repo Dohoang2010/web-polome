@@ -116,3 +116,9 @@ Mật khẩu tối thiểu 8 ký tự. Bỏ tick "Cho phép đăng nhập" để
 - Tick **Hôm nay là ngày sale** để tặng thêm lọ muối (ghi trong đơn, shop tự gửi kèm).
 - Các chương trình **không chạy song song**: web so CTKM với mã giảm giá / flash sale / điểm và chỉ áp bên lợi hơn cho khách.
 - Đổi banner trang Giới thiệu: sửa ở Trang nội dung › Giới thiệu.
+
+## Landing Miến gà chạy quảng cáo
+- Địa chỉ: **https://polome.vn/mien-ga/** (dán link này vào quảng cáo, có thể thêm `?utm_source=facebook`).
+- Nút "Đặt hàng ngay" cho miến vào giỏ rồi mở trang thanh toán của web → đơn vào Admin như đơn thường, áp CTKM tự động. Có thêm nút Zalo / Gọi lấy từ Cài đặt.
+- Meta Pixel ở Admin › Meta Pixel tự gắn lên landing (ViewContent, AddToCart).
+- Sửa nội dung / ảnh landing: sửa ở repo GitHub `qanh140303-design/mien-ga-landing`, rồi trên VPS chạy `sudo -u polome sh /opt/polome/tools/landing-update.sh`.

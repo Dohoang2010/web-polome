@@ -564,3 +564,17 @@ test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song s
   assert.match((await req('GET', '/admin/ctkm', { who: 'adm' })).text, /2:5, 3:8/);
   saveSettings({ ctkm_foods: { on: false } });
 });
+
+test('Landing Miến gà: điền thông tin shop, nút Đặt hàng vào giỏ, giữ utm khi chuyển', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-')); process.env.LANDING_DIR = d;
+  fs.mkdirSync(path.join(d, 'css'));
+  fs.writeFileSync(path.join(d, 'css', 'landing.css'), 'body{}');
+  fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body><li>[CẦN NỘI DUNG: khu vực giao, thời gian, phí ship]</li><li>[CẦN NỘI DUNG: điều kiện đổi trả]</li><footer>[CẦN NỘI DUNG: tên đơn vị bán, địa chỉ, số điện thoại]</footer><div class="mg-dialog__acts"><a class="js-zalo" href="#">x</a></div><p>[CẦN NỘI DUNG: link Zalo và số điện thoại nhận đơn]</p></body></html>');
+  const r = await req('GET', '/mien-ga?utm_source=fb');
+  assert.strictEqual(r.location, '/mien-ga/?utm_source=fb');
+  const t = (await req('GET', '/mien-ga/')).text;
+  assert.ok(!t.includes('CẦN NỘI DUNG')); assert.match(t, /js-dat/); assert.match(t, /\/thanh-toan/);
+  assert.match(t, new RegExp('var id=' + get("SELECT id FROM products WHERE slug = 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai'").id));
+  assert.match((await req('GET', '/mien-ga/css/landing.css')).text, /body/);
+  delete process.env.LANDING_DIR; fs.rmSync(d, { recursive: true, force: true });
+});

@@ -119,6 +119,7 @@ app.use(mk.router({ express, hooks: by('affiliate') }));
 app.use('/doi-tac/assets', express.static(path.join(__dirname, 'modules/doi-tac/public'), { index: false, maxAge: '1h' }));
 app.use('/do-chi-so', express.static(path.join(__dirname, 'modules/do-chi-so/public/do-chi-so'), { index: false, redirect: false, maxAge: '7d' }));
 
+app.use(require('./src/landing').router); // landing Miến gà chạy ads: /mien-ga/
 app.use('/', require('./src/routes-shop'));
 
 app.use((req, res) => res.status(404).render('page', { title: 'Không tìm thấy trang', page: { title: 'Không tìm thấy trang', content: '<p>Trang bạn tìm không tồn tại. <a href="/">Về trang chủ</a></p>' }, noindex: true }));
