@@ -387,3 +387,10 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .p-buy-row > #pAdd:hover { background: #FDEEE9; }
 button[data-cskh-goi-lai] { background: #F3F7F4 !important; color: #2F7D4F !important; border: 1.5px dashed #9CCFB0 !important; box-shadow: none !important; font-weight: 600; }
 button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
+
+/* Thẻ sản phẩm: nút giỏ nhỏ (hình giỏ, viền cam) + nút Mua nhanh dài (nền cam) */
+.card-acts > .add-cart { flex: 0 0 42px !important; width: 42px; padding: 0 !important; display: grid; place-items: center; background: #fff !important; color: var(--primary) !important; border: 2px solid var(--primary) !important; }
+.card-acts > .add-cart:hover { background: #FDEEE9 !important; }
+.card-acts > .pl-qb-btn { flex: 1 1 auto !important; background: var(--primary); border-color: var(--primary); color: #fff; }
+.card-acts > .pl-qb-btn:hover { background: var(--primary-d, #BE4523); border-color: var(--primary-d, #BE4523); }
+@media (max-width: 760px) { .card-acts > .add-cart { flex-basis: 38px !important; width: 38px; } .card-acts .ico { display: inline; } }

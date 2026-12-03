@@ -34,7 +34,7 @@ test('trang sự kiện: thẻ sản phẩm đúng markup Polome, không in "Đ�
   const fs = flash({ id: 'fs-ev', eventId: 'ev1', start: T('2026-12-12T00:00'), end: T('2026-12-13T00:00'), items: [{ productId: 1, variant: null, pct: 10 }] });
   const p = renderEventPage(e, { products: SP, promo: promo({ flashSales: [fs] }), now: T('2026-12-12T09:00') });
   assert.match(p.body, /<article class="card"><a class="card-img" href="\/san-pham\/mien-ga-thu">/);
-  assert.match(p.body, /<div class="card-acts"><button class="btn btn-sm add-cart" type="button" data-id="1"><i class="ico">/);
+  assert.match(p.body, /<div class="card-acts"><button class="btn btn-sm add-cart" type="button" data-id="1" aria-label="Thêm vào giỏ"/);
   assert.doesNotMatch(p.body, /card-meta|Đã bán|★/);
   assert.match(p.body, /<b>90\.000₫<\/b> <s>100\.000₫<\/s>/, 'miến đang flash: gạch giá thường ngày');
   assert.doesNotMatch(p.body, /<s>55\.000₫<\/s>/, 'rong biển: compareAt không in khi chưa bật');
