@@ -19,7 +19,7 @@
       <% dd('/san-pham', path === '/san-pham' && !query.sale ? 'on' : '', 'Tất cả', navProds({})) %>
       <% cats.forEach(c => { dd('/danh-muc/' + c.slug, path === '/danh-muc/' + c.slug ? 'on' : '', c.icon + ' ' + c.name, navProds({ cat: c.slug })) }) %>
       <% dd('/san-pham?sale=1', 'hot', '🔥 Giảm giá', navProds({ sale: true })) %>
-      <a href="/do-chi-so" class="<%= path === '/do-chi-so' ? 'on' : '' %>">📏 Đo chỉ số cho bé</a>
+      <a href="/do-chi-so" class="<%= path === '/do-chi-so' ? 'on' : '' %>">📏 Đo chỉ số</a>
       <a href="/tra-cuu-don">Tra cứu đơn</a>
       <% } %>
     </div>

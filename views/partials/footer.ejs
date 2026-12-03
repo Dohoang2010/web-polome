@@ -16,7 +16,7 @@
   </div>
   <div><h4>Danh mục</h4><% cats.slice(0,6).forEach(c => { %><a href="/danh-muc/<%= c.slug %>"><%= c.name %></a><% }) %></div>
   <% const ABOUT = ['gioi-thieu', 'lien-he', 'dieu-khoan-su-dung', 'chinh-sach-bao-mat']; %>
-  <div><h4>Hỗ trợ khách hàng</h4><% footerPages.filter(p => !ABOUT.includes(p.slug)).forEach(p => { %><a href="/trang/<%= p.slug %>"><%= p.title %></a><% }) %><a href="/tra-cuu-don">Tra cứu đơn hàng</a><a href="/do-chi-so">Đo chỉ số cho bé</a><a href="#" data-cskh-chat>Chat với shop</a></div>
+  <div><h4>Hỗ trợ khách hàng</h4><% footerPages.filter(p => !ABOUT.includes(p.slug)).forEach(p => { %><a href="/trang/<%= p.slug %>"><%= p.title %></a><% }) %><a href="/tra-cuu-don">Tra cứu đơn hàng</a><a href="/do-chi-so">Đo chỉ số cho bé &amp; bố mẹ</a><a href="#" data-cskh-chat>Chat với shop</a></div>
   <div><h4>Về <%= site.name %></h4><% footerPages.filter(p => ABOUT.includes(p.slug)).forEach(p => { %><a href="/trang/<%= p.slug %>"><%= p.title %></a><% }) %><a href="/doi-tac">Đối tác bán hàng</a></div>
 </div>
 <div class="wrap copy legal">
