@@ -53,6 +53,7 @@ const ndReady = require('./src/noi-dung');
 app.use(async (req, res, next) => {
   if (req.path.startsWith('/api/') || req.path.startsWith('/admin')) return next();
   res.locals.cats = shop.categories();
+  res.locals.navProds = o => shop.listProducts({ per: 8, ...o }).items; // menu xổ sản phẩm
   res.locals.footerPages = all('SELECT slug, title FROM pages WHERE in_footer = 1 ORDER BY sort, id');
   try { const nd = await ndReady; res.locals.ndMenu = await nd.publicMenu(req.path); res.locals.seo = await nd.seoFor(req.path); } catch (e) { console.error('[noi-dung]', e.message); }
   next();

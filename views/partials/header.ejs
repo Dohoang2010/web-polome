@@ -15,9 +15,10 @@
   <nav class="nav">
     <div class="wrap nav-in">
       <% if (typeof ndMenu !== 'undefined' && ndMenu && ndMenu.menu && ndMenu.menu.length) { %><%- ndMenu.html %><% } else { %>
-      <a href="/san-pham" class="<%= path === '/san-pham' && !query.sale ? 'on' : '' %>">Tất cả</a>
-      <% cats.forEach(c => { %><a href="/danh-muc/<%= c.slug %>" class="<%= path === '/danh-muc/' + c.slug ? 'on' : '' %>"><%= c.icon %> <%= c.name %></a><% }) %>
-      <a href="/san-pham?sale=1" class="hot">🔥 Giảm giá</a>
+      <% const dd = (href, cls, label, items) => { %><div class="nav-dd"><a href="<%= href %>" class="<%= cls %>"><%- label %></a><% if (items.length) { %><div class="nav-pop"><div class="nav-pop-in"><% items.forEach(x => { %><a href="/san-pham/<%= x.slug %>" class="nav-pi"><img src="<%= x.image %>" alt="" loading="lazy" width="64" height="64"><span><%= x.short_desc || x.name %></span><b><%= money(x.price) %></b></a><% }) %></div><a class="nav-more" href="<%= href %>">Xem tất cả →</a></div><% } %></div><% } %>
+      <% dd('/san-pham', path === '/san-pham' && !query.sale ? 'on' : '', 'Tất cả', navProds({})) %>
+      <% cats.forEach(c => { dd('/danh-muc/' + c.slug, path === '/danh-muc/' + c.slug ? 'on' : '', c.icon + ' ' + c.name, navProds({ cat: c.slug })) }) %>
+      <% dd('/san-pham?sale=1', 'hot', '🔥 Giảm giá', navProds({ sale: true })) %>
       <a href="/do-chi-so" class="<%= path === '/do-chi-so' ? 'on' : '' %>">📏 Đo chỉ số cho bé</a>
       <a href="/tra-cuu-don">Tra cứu đơn</a>
       <% } %>
