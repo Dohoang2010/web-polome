@@ -59,8 +59,11 @@ const overlap = (a, b) => (a || []).some((x) => (b || []).includes(x));
 
 /** Luật tự động của HCK: cùng độ tuổi, khác danh mục, không phải combo, bán chạy nhất. */
 export function autoCompanions(p, all, n = 2) {
-  return (all || []).filter((x) => x.id !== p.id && isAvailable(x) && !isComboProduct(x) && overlap(x.ages, p.ages) && x.category !== p.category)
-    .sort(bySold).slice(0, n);
+  const ok = (x) => x.id !== p.id && isAvailable(x) && !isComboProduct(x);
+  const out = (all || []).filter((x) => ok(x) && overlap(x.ages, p.ages) && x.category !== p.category).sort(bySold).slice(0, n);
+  // Không có nhãn tuổi (đồ ăn…): lấy món bán chạy cùng danh mục shop (cat)
+  if (out.length < n && p.cat != null) out.push(...all.filter((x) => ok(x) && x.cat === p.cat && !out.includes(x)).sort(bySold).slice(0, n - out.length));
+  return out;
 }
 
 /**

@@ -59,9 +59,9 @@ export function normalizeFlash(o = {}) {
   if ((o.dailyFrom || o.dailyTo) && (dailyFrom == null || dailyTo == null || dailyTo <= dailyFrom)) errors.push('Khung giờ mỗi ngày sai (vd 20:00 – 22:00)');
   const items = (Array.isArray(o.items) ? o.items : []).map((x) => ({
     productId: Number(x.productId), variant: optVariant(x.variant),
-    pct: x.pct === '' || x.pct == null ? null : clampNum(x.pct, 1, 90, null),
+    pct: x.pct === '' || x.pct == null ? null : clampNum(x.pct, 0, 90, null),
     price: x.price === '' || x.price == null ? null : Math.max(0, int(x.price)),
-  })).filter((x) => Number.isInteger(x.productId) && x.productId > 0 && (x.pct || x.price));
+  })).filter((x) => Number.isInteger(x.productId) && x.productId > 0 && (x.pct != null || x.price));
   if (!items.length) errors.push('Chọn ít nhất 1 sản phẩm và mức giảm (% hoặc giá flash)');
   const rec = { id: cut(o.id, 40), name: cut(o.name, 120) || 'Flash sale', start, end, dailyFrom: dailyFrom == null ? '' : cut(o.dailyFrom, 5), dailyTo: dailyTo == null ? '' : cut(o.dailyTo, 5),
     items, off: bool(o.off), eventId: cut(o.eventId, 40), showOnHome: o.showOnHome == null ? true : bool(o.showOnHome) };

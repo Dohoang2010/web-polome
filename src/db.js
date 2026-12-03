@@ -98,14 +98,15 @@ function update(table, id, obj) {
 // Cài đặt cửa hàng
 const DEFAULT_SETTINGS = {
   name: 'Polome', slogan: 'Đặc sản ngon – thực phẩm sạch cho cả nhà', logo: '', favicon: '',
-  hotline: '0900 000 000', email: 'hotro@polome.vn', address: 'Hà Nội, Việt Nam', hours: '8:00 – 21:00 (T2 – CN)',
-  zalo: '0900000000', facebook: '', tiktok: '', youtube: '', instagram: '',
+  hotline: '083 2144444', email: 'polome.jsc@gmail.com', address: 'Số 2A, đường 3.7/1 khu đô thị Gamuda Yên Sở, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam', hours: '8:00 – 21:00 (T2 – CN)',
+  zalo: '0832144444', facebook: '', tiktok: '', youtube: '', instagram: '',
   topbar: 'Miến gà sấy thăng hoa – nấu 3 phút như quán · Freeship đơn từ 500K · Thanh toán khi nhận hàng · Đổi trả 7 ngày',
   ship_fee: 30000, freeship_min: 500000, primary: '#E8552B',
   seo_title: '', seo_desc: 'Miến gà sấy thăng hoa, đặc sản, đồ ăn vặt và thực phẩm chính hãng. Giao nhanh toàn quốc, thanh toán khi nhận hàng.',
   flash_title: 'Giá sốc hôm nay', flash_end: '', food_title: 'Món ngon nổi bật',
   // Thông tin pháp lý người bán – bắt buộc công khai trên website bán hàng (Luật Thương mại điện tử 2025)
-  company: '', tax_code: '', license: '', representative: '', bct_link: '',
+  company: 'CÔNG TY CỔ PHẦN SẢN XUẤT VÀ THƯƠNG MẠI POLO ME', company_en: 'POLO ME PRODUCTION AND TRADING JOINT STOCK COMPANY',
+  tax_code: '0111720758', license: '', representative: 'TA TẤN SANG', bct_link: '',
   // Bảng "Thông tin sản phẩm" – câu mặc định cho mọi sản phẩm
   distributor: '', expiry_note: 'Còn tối thiểu 6 tháng kể từ ngày giao',
   price_note: 'Đã bao gồm thuế (nếu có) và phí đóng gói, chưa bao gồm phí vận chuyển',

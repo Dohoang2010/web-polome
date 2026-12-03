@@ -263,18 +263,19 @@ test('Trang chủ gọn: ảnh có số phiên bản, không có khối Bán ch�
 
 test('Gói 14: Mua kèm tiết kiệm + Sản phẩm tương tự', async () => {
   const kid = (await req('GET', '/san-pham/vitamin-d3k2-pure-vitality-30ml')).text;
-  assert.match(kid, /Mua kèm tiết kiệm/);
+  assert.match(kid, /thường mua kèm/);
   assert.match(kid, /Sản phẩm tương tự/);
   assert.match(kid, /mua-kem\.js/);
+  require('../src/db').run('UPDATE products SET category_id = 1 WHERE id = 1');
   const mien = (await req('GET', '/san-pham/mien-ga-say-thang-hoa-masterchef-pham-tuan-hai')).text;
-  assert.doesNotMatch(mien, /Mua kèm tiết kiệm/, 'miến không có độ tuổi → không có bộ tự động');
+  assert.match(mien, /data-mk-bundle/, 'miến không có độ tuổi → lấy món bán chạy cùng danh mục');
   assert.ok(JSON.parse((await req('GET', '/api/mua-kem/san-pham/vitamin-d3k2-pure-vitality-30ml')).text).ok);
   assert.strictEqual((await req('GET', '/admin/mua-kem')).location, '/admin/login');
   assert.strictEqual((await req('GET', '/admin/mua-kem', { who: 'adm' })).status, 200);
 });
 
 test('Gói 04: lọc theo tuổi, phí ship theo gói, kiểm phường/xã', async () => {
-  assert.match((await req('GET', '/')).text, /href="\/san-pham\?age=/);
+  assert.doesNotMatch((await req('GET', '/')).text, /Chọn sản phẩm theo tuổi bé/, 'chủ shop bỏ khối theo tuổi ở trang chủ');
   const l = (await req('GET', '/san-pham?age=1-3y')).text;
   assert.match(l, /Độ tuổi/); assert.match(l, /noindex/);
   const p = get("SELECT * FROM products WHERE slug = 'muoi-xuyen-tieu-chef-hai-100g'");
@@ -578,4 +579,24 @@ test('Landing Miến gà: điền thông tin shop, nút Đặt hàng vào giỏ,
   assert.match((await req('GET', '/mien-ga/css/landing.css')).text, /body/);
   assert.match(t, /class="mg-sec mg-koc"/); assert.match(t, /\/img\/koc\/huyenhaman\.webp/); assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'img', 'koc', 'huyenhaman.webp')));
   delete process.env.LANDING_DIR; fs.rmSync(d, { recursive: true, force: true });
+});
+
+test('Mua nhanh kiểu HCK, chat với shop, khách cũ, flash 0%, thông tin công ty', async () => {
+  const card = (await req('GET', '/')).text;
+  assert.match(card, /class="card-acts"/);
+  assert.match(card, /cskh\/assets\/chat\.js/);
+  assert.match(card, /Hỗ trợ khách hàng/); assert.match(card, /Về Polome Test/);
+  assert.strictEqual(JSON.parse((await req('GET', '/api/khach-cu?phone=123')).text).found, false);
+  const { get } = require('../src/db');
+  const o = get('SELECT phone FROM orders ORDER BY id DESC LIMIT 1');
+  if (o) { const j = JSON.parse((await req('GET', '/api/khach-cu?phone=' + o.phone)).text); assert.ok(j.found); assert.ok(!('phone' in j) && !('address' in j)); }
+  const { normalizeFlash } = await import('../modules/khuyen-mai/server/config.js');
+  const { flashPriceFor } = await import('../modules/khuyen-mai/server/flash.js');
+  const f = normalizeFlash({ name: 'x', start: '2026-01-01T00:00', end: '2099-01-01T00:00', items: [{ productId: 1, pct: 0 }] });
+  assert.deepStrictEqual(f.errors, []);
+  const fp = flashPriceFor({ id: 1, price: 100000 }, 0, [{ ...f.rec, start: 0, end: Date.now() + 1e9 }], Date.now());
+  assert.strictEqual(fp.price, 100000);
+  const pay = (await req('GET', '/trang/chinh-sach-thanh-toan')).text;
+  assert.match(pay, /VietQR/);
+  assert.strictEqual((await req('GET', '/admin/chat')).location, '/admin/login');
 });

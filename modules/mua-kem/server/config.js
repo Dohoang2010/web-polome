@@ -10,8 +10,8 @@ export const DEFAULT_CONFIG = Object.freeze({
   similarMax: 5,            // Số thẻ tối đa (HCK: 5)
   similarFillByAge: true,   // Chưa đủ thẻ theo danh mục/nhu cầu → bù bằng món cùng độ tuổi
   freeshipFrom: 0,          // >0: dưới tổng tiền bộ hiện "Mua thêm X để được freeship" như HCK. 0 = không hiện
-  bundleTitle: 'Mua kèm tiết kiệm',
-  bundleSub: 'Thêm cả bộ vào giỏ chỉ 1 chạm. Bỏ tick món không cần.',
+  bundleTitle: '🎁 Khách thường mua kèm – thêm cả bộ vào giỏ chỉ 1 chạm',
+  bundleSub: 'Bỏ tick món không cần.',
   similarTitle: 'Sản phẩm tương tự',
 });
 

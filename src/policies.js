@@ -8,6 +8,7 @@ const SELLER = `<div class="seller-box">
 <p><b>Thông tin người bán</b></p>
 <ul>
 <li>Tên người bán: <b>{company}</b> (tên giao dịch: {name})</li>
+<li>Tên tiếng Anh: {company_en}</li>
 <li>Mã số thuế / Số giấy chứng nhận đăng ký kinh doanh: {tax_code} – cấp ngày, nơi cấp: {license}</li>
 <li>Người đại diện: {representative}</li>
 <li>Địa chỉ: {address}</li>
@@ -91,8 +92,12 @@ ${SELLER}` },
   {
     slug: 'chinh-sach-thanh-toan', title: 'Chính sách thanh toán', content: `
 <h2>1. Hình thức thanh toán</h2>
-<p>Hiện cửa hàng áp dụng <b>thanh toán khi nhận hàng (COD)</b>: bạn kiểm tra hàng rồi trả tiền mặt cho nhân viên giao hàng. Cửa hàng không thu phí thanh toán.</p>
-<p>Trường hợp được nhân viên tư vấn đề nghị chuyển khoản, <b>chỉ chuyển vào tài khoản đứng tên người bán ({company})</b> được thông báo chính thức qua hotline {hotline}. Cửa hàng không yêu cầu khách cung cấp mật khẩu, mã OTP hay thông tin thẻ ngân hàng dưới bất kỳ hình thức nào.</p>
+<p>Cửa hàng không thu phí thanh toán. Bạn chọn một trong hai cách khi đặt hàng:</p>
+<ul>
+<li><b>Thanh toán khi nhận hàng (COD):</b> bạn kiểm tra hàng rồi trả tiền mặt cho nhân viên giao hàng. Chọn COD thì <b>không chuyển khoản trước</b> khi chưa nhận được hàng.</li>
+<li><b>Chuyển khoản / quét mã VietQR:</b> sau khi đặt, website hiện mã QR đã có sẵn số tiền và mã đơn hàng. Tài khoản nhận tiền duy nhất của cửa hàng: {bank}.</li>
+</ul>
+<p>Cửa hàng <b>chỉ nhận chuyển khoản vào tài khoản trên, đứng tên {company}</b>. Nếu có người gọi điện / nhắn tin tự xưng nhân viên và đề nghị chuyển vào tài khoản khác, bạn đừng chuyển và báo ngay hotline {hotline}. Cửa hàng không yêu cầu khách cung cấp mật khẩu, mã OTP hay thông tin thẻ ngân hàng dưới bất kỳ hình thức nào.</p>
 <h2>2. Giá bán</h2>
 <ul>
 <li>Giá niêm yết trên website là giá bán bằng Đồng Việt Nam, đã bao gồm thuế theo quy định (nếu có); phí giao hàng được hiển thị riêng.</li>

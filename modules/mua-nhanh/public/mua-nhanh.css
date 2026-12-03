@@ -104,3 +104,29 @@
 .pl-pending .pl-link { color: #FFD9CC; flex: none; }
 .pl-toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 1100; max-width: min(92vw, 480px); padding: 12px 16px; border-radius: var(--pl-r-sm); background: var(--pl-ink); color: #fff; font-size: 15px; box-shadow: 0 6px 24px rgba(0, 0, 0, .2); }
 .pl-toast[hidden] { display: none; }
+
+/* Bảng Mua nhanh kiểu HCK */
+.pl-offer { background: #FFF6E5; border: 1.5px dashed #F2B24B; border-radius: var(--pl-r-sm); padding: 10px 12px; margin-bottom: 12px; font-size: 14px; line-height: 1.5; }
+.pl-offer b { color: var(--pl-cta); display: block; font-size: 13px; letter-spacing: .3px; }
+.pl-look { background: var(--pl-bg); border: 1.5px solid var(--pl-line); border-radius: var(--pl-r-sm); padding: 10px 12px; margin-bottom: 12px; }
+.pl-look p { margin: 0 0 8px; font-size: 14px; } .pl-look__msg { margin: 8px 0 0 !important; color: var(--pl-green); } .pl-look__msg:empty { display: none; }
+.pl-row { display: flex; gap: 8px; } .pl-row input { flex: 1; min-width: 0; }
+.pl-btn--dark { width: auto; min-height: 46px; padding: 8px 16px; background: var(--pl-ink); font-size: 15px; flex: none; }
+.pl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.pl-grid .pl-full { grid-column: 1 / -1; }
+#plQbForm input:not([type=radio]), #plQbForm select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1.5px solid #CDBFB4; border-radius: var(--pl-r-sm); font: inherit; font-size: 15px; background: #fff; color: var(--pl-ink); box-sizing: border-box; }
+#plQbForm input:focus, #plQbForm select:focus { outline: 3px solid color-mix(in srgb, var(--pl-primary) 35%, transparent); border-color: var(--pl-primary); }
+#plQbForm [aria-invalid="true"] { border-color: var(--pl-red); background: #FFF5F5; }
+.pl-paycards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.pl-paycard { position: relative; display: grid; gap: 3px; padding: 12px; border: 1.5px solid var(--pl-line); border-radius: var(--pl-r-sm); cursor: pointer; font-size: 14px; }
+.pl-paycard:has(input:checked) { border-color: var(--pl-primary); background: var(--primary-l, #FDEEE9); }
+.pl-paycard input { position: absolute; top: 10px; right: 10px; accent-color: var(--pl-primary); }
+.pl-paycard span { font-size: 20px; } .pl-paycard small { color: var(--pl-muted); font-size: 12px; }
+.pl-warn { background: #FFF1F0; border: 1.5px solid #F5B5AE; color: #8A2A20; border-radius: var(--pl-r-sm); padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+.pl-coupon { margin-bottom: 12px; } .pl-coupon label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; } .pl-coupon .pl-muted { margin: 6px 0 0; font-size: 13px; }
+.pl-gift { display: flex; gap: 10px; align-items: center; background: #EEF8F1; border: 1.5px solid #BFE3CB; border-radius: var(--pl-r-sm); padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
+.pl-gift > span { font-size: 24px; } .pl-gift p { margin: 2px 0 0; }
+.pl-offer[hidden], .pl-gift[hidden] { display: none; }
+.pl-order { flex-direction: column; gap: 2px; text-transform: uppercase; }
+.pl-order small { text-transform: none; font-weight: 500; font-size: 12px; opacity: .9; }
+@media (max-width: 420px) { .pl-paycards { grid-template-columns: 1fr; } }

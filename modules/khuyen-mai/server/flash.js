@@ -66,8 +66,8 @@ export function flashPriceFor(p, v, flashSales, now, pausing = null) {
     for (const it of f.items || []) {
       if (Number(it.productId) !== Number(p.id)) continue;
       if (it.variant != null && Number(it.variant) !== (Number(v) || 0)) continue;
-      const price = it.price != null && it.price > 0 ? int(it.price) : it.pct ? pctPrice(reg, it.pct) : null;
-      if (price == null || price >= reg || price < 0) continue;
+      const price = it.price != null && it.price > 0 ? int(it.price) : it.pct != null ? pctPrice(reg, it.pct) : null;
+      if (price == null || price > reg || price < 0) continue; // = giá thường: shop để giảm 0% (chỉ hiện trong khu Flash Sale)
       if (!best || price < best.price) best = { price, flash: f };
     }
   }
@@ -85,7 +85,7 @@ export function displayPrice(p, v, promo, now) {
   const fl = flashPriceFor(p, v, promo.flashSales, now, pausing);
   const price = fl ? fl.price : reg;
   let strike = 0;
-  if (fl) strike = reg;
+  if (fl && fl.price < reg) strike = reg;
   else if (promo.settings && promo.settings.display && promo.settings.display.showCompareAt) {
     const va = variantOf(p, v); const cmp = int((va && va.compareAt) || p.compareAt);
     if (cmp > price) strike = cmp;

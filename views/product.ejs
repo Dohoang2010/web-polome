@@ -30,7 +30,7 @@
         <span class="muted"><%= p.stock > 0 ? 'Còn ' + p.stock + ' sản phẩm' : 'Tạm hết hàng' %></span>
       </div>
       <% if (p.stock > 0) { %>
-      <div class="row-btns pd-btns">
+      <div class="row-btns pd-btns p-buy-row">
         <button class="btn btn-lg btn-ghost" id="pAdd" data-id="<%= p.id %>">Thêm vào giỏ</button>
         <button class="btn btn-lg" id="pBuy" data-id="<%= p.id %>">Mua ngay</button>
       </div>

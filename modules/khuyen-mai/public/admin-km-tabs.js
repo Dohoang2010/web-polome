@@ -18,7 +18,7 @@
         { k: 'showOnHome', t: 'check', label: 'Hiện ở khối Flash sale trang chủ' }, OFF,
         { k: 'items', t: 'rows', label: 'Sản phẩm giảm giá', addLabel: 'Thêm sản phẩm', fields: [
           { k: 'productId', t: 'product', label: 'Sản phẩm' }, { k: 'variant', t: 'variant', label: 'Phân loại' },
-          { k: 'pct', t: 'number', label: '% giảm', min: 1, step: 1 }, { k: 'price', t: 'number', label: 'hoặc giá flash (đ)', min: 0, step: 1000 }] },
+          { k: 'pct', t: 'number', label: '% giảm (0 = giữ giá)', min: 0, step: 1 }, { k: 'price', t: 'number', label: 'hoặc giá flash (đ)', min: 0, step: 1000 }] },
       ],
       blank: () => ({ showOnHome: true, items: [{}] }),
       cols: ['Tên', 'Thời gian', 'Sản phẩm', 'Trạng thái'],

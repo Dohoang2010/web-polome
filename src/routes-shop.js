@@ -8,6 +8,7 @@ const PROVINCES = require('./provinces.json');
 const r = express.Router();
 // Điền {hotline}, {company}… trong trang nội dung theo Cài đặt; ô chưa nhập hiện "(đang cập nhật)"
 const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => {
+  if (k === 'bank') return s.pay_bank_account ? `<b>${s.pay_bank_name}</b> · Số tài khoản <b>${s.pay_bank_account}</b> · Chủ tài khoản <b>${s.pay_bank_holder}</b>` : '<em>(đang cập nhật)</em>';
   if (!(k in s)) return m;
   if (k === 'ship_fee' || k === 'freeship_min') return Number(s[k]).toLocaleString('vi-VN') + '₫';
   return s[k] === '' ? '<em>(đang cập nhật)</em>' : s[k];
@@ -20,7 +21,7 @@ r.get('/', async (req, res) => {
   const flashHtml = await require('./khuyen-mai').flashBlockHtml(); // gói 09: flash sale có giờ thật
   const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
   res.render('home', {
-    blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'theo-tuoi', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
+    blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
     hero, ageHtml, flashHtml, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),
@@ -80,6 +81,19 @@ async function placeOrder(req, body) {
 }
 r.post('/api/orders', async (req, res) => { const r2 = await placeOrder(req, req.body); res.status(r2.ok ? 200 : 400).json(r2); });
 r.placeOrder = placeOrder;
+// Mua nhanh: "Bạn đã từng mua tại shop?" – theo SĐT chỉ trả tên gọi (chữ cuối), tỉnh, phường/xã; KHÔNG trả họ tên đầy đủ / số nhà (tránh lộ thông tin khách)
+const lookHits = new Map();
+r.get('/api/khach-cu', (req, res) => {
+  const k = req.ip, now = Date.now(), h = (lookHits.get(k) || []).filter(t => now - t < 600e3); h.push(now); lookHits.set(k, h);
+  if (h.length > 20) return res.status(429).json({ found: false, error: 'Bạn thử lại sau ít phút nhé' });
+  const phone = String(req.query.phone || '').replace(/\D/g, '');
+  if (!/^0\d{9}$/.test(phone)) return res.json({ found: false });
+  const o = get('SELECT name, province, address FROM orders WHERE phone = ? ORDER BY id DESC LIMIT 1', phone);
+  if (!o) return res.json({ found: false });
+  const ward = (String(o.address).split(',').map(x => x.trim()).reverse().find(x => /^(Phường|Xã|Đặc khu|Thị trấn)\s/i.test(x))) || '';
+  res.json({ found: true, callName: String(o.name || '').trim().split(/\s+/).pop(), province: o.province || '', ward });
+});
+
 r.get('/api/search', (req, res) => {
   const items = shop.listProducts({ q: String(req.query.q || '').slice(0, 60), per: 6 }).items;
   res.json(items.map(p => ({ name: p.name, slug: p.slug, image: p.image, price: p.minPrice })));

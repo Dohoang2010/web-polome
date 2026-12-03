@@ -104,7 +104,7 @@ export function tinhGio(cart, ctx = {}) {
     const fl = flashPriceFor(p, v, promo.flashSales, now, pausing);
     const price = fl ? fl.price : reg;
     lines.push({ id, v, qty, name: p.name, slug: p.slug || '', image: p.image || '', variant: va ? va.label || '' : '', stock: p.stock ?? null,
-      regularPrice: reg, price, strikePrice: fl ? reg : 0, flash: fl ? { id: fl.flash.id, name: fl.flash.name } : null, total: price * qty, comboQty: 0 });
+      regularPrice: reg, price, strikePrice: fl && fl.price < reg ? reg : 0, flash: fl ? { id: fl.flash.id, name: fl.flash.name } : null, total: price * qty, comboQty: 0 });
   }
 
   // ---- 2. Combo ----

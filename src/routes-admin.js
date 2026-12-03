@@ -305,12 +305,12 @@ r.post('/contacts/:id/done', need('contacts'), (req, res) => { run('UPDATE conta
 r.post('/contacts/:id/delete', need('contacts'), (req, res) => { run('DELETE FROM contacts WHERE id = ?', req.params.id); res.redirect('/admin/contacts'); });
 
 // ===== Cài đặt cửa hàng =====
-const SETTING_KEYS = ['pay_bank_bin', 'pay_bank_account', 'pay_bank_holder', 'pay_bank_name', 'distributor', 'expiry_note', 'price_note', 'company', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'flash_end', 'food_title'];
+const SETTING_KEYS = ['pay_bank_bin', 'pay_bank_account', 'pay_bank_holder', 'pay_bank_name', 'distributor', 'expiry_note', 'price_note', 'company', 'company_en', 'tax_code', 'license', 'representative', 'bct_link', 'name', 'slogan', 'hotline', 'email', 'address', 'hours', 'zalo', 'facebook', 'tiktok', 'youtube', 'instagram', 'topbar', 'primary', 'seo_title', 'seo_desc', 'flash_title', 'flash_end', 'food_title'];
 r.get('/doi-tac', need('affiliate'), (req, res) => res.render('admin/doi-tac', { title: 'Đối tác (affiliate)' }));
 // Trang quản trị của các gói rời: hiện trong khung admin chung (khung tải trang gốc với ?raw=1)
 const EMBED = {
   '/mua-kem': ['affiliate', 'Mua kèm & tương tự'], '/loc-ship': ['affiliate', 'Phí ship & nhãn lọc'],
-  '/danh-gia': ['orders', 'Đánh giá sản phẩm'], '/goi-lai': ['orders', 'Yêu cầu gọi lại'],
+  '/danh-gia': ['orders', 'Đánh giá sản phẩm'], '/goi-lai': ['orders', 'Yêu cầu gọi lại'], '/chat': ['orders', 'Chat với khách'],
   '/khuyen-mai': ['coupons', 'Khuyến mãi'], '/bao-cao': ['dashboard', 'Báo cáo'], '/noi-dung': ['pages', 'Nội dung'], '/giao-dien': ['settings', 'Giao diện'], '/tich-diem': ['customers', 'Tích điểm'], '/bao-don': ['settings', 'Báo đơn mới'],
 };
 const KM_TABS = { '/flash-sale': ['flash', 'Flash Sale'], '/combo': ['combo', 'Combo'], '/qua-tang': ['gift', 'Quà tặng & hạng'], '/ma-giam-gia': ['coupon', 'Mã giảm giá'], '/su-kien': ['event', 'Trang sự kiện'] };

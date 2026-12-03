@@ -147,7 +147,7 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .trust-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 22px 16px; }
 .trust-in div { display: flex; flex-direction: column; } .trust-in span { font-size: 13px; color: var(--muted); }
 .ftr { background: var(--ink); color: #E9DCD2; padding: 36px 0 90px; font-size: 14px; }
-.ftr-in { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 30px; }
+.ftr-in { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 30px; }
 .ftr h4 { color: #fff; margin: 4px 0 12px; font-size: 15px; }
 .ftr-in > div > a { display: block; padding: 4px 0; color: #CDBBAF; } .ftr a:hover { color: #fff; }
 .ftr p { color: #CDBBAF; line-height: 1.8; }
@@ -347,3 +347,14 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .about-banner .ab-btn { display: inline-block; background: var(--primary); color: #fff; font-weight: 700; padding: 10px 20px; border-radius: 99px; }
 .about-banner img { width: 100%; height: 100%; max-height: 340px; object-fit: cover; object-position: center 60%; display: block; margin: 0 !important; border-radius: 0 !important; }
 @media (max-width: 640px) { .about-banner { grid-template-columns: 1fr; } .about-banner .ab-txt { padding: 20px 20px 0; } .about-banner img { max-height: 240px; } }
+/* Thẻ sản phẩm: "Thêm giỏ" và "Mua nhanh" cùng 1 hàng */
+.card-acts { display: flex; gap: 6px; margin-top: auto; }
+.card-acts > .add-cart, .card-acts > .pl-qb-btn { flex: 1 1 0; min-width: 0; min-height: 38px; margin: 0; padding: 6px 4px; font-size: 13px; white-space: nowrap; border-radius: 10px; }
+/* Trang sản phẩm: Thêm vào giỏ · Mua ngay · Mua nhanh cùng 1 hàng */
+.p-buy-row { display: flex; gap: 8px; flex-wrap: nowrap; }
+.p-buy-row > .btn, .p-buy-row > .pl-qb-btn { flex: 1 1 0; min-width: 0; margin: 0; white-space: nowrap; }
+.p-buy-row > .pl-qb-btn--page { min-height: 48px; }
+
+/* Nút Chat với shop: nằm ngay trên nút Zalo */
+.cskh-chat { right: 18px !important; bottom: 90px !important; }
+@media (max-width: 760px) { .cskh-chat { right: 12px !important; bottom: 132px !important; } }
