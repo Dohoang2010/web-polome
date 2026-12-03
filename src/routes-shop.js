@@ -177,7 +177,7 @@ r.post('/lien-he', (req, res) => {
 
 // SEO
 r.get('/doi-tac', (req, res) => res.render('doi-tac', { title: 'Đối tác bán hàng', desc: `Trở thành đối tác ${res.locals.site.name}: chia sẻ link sản phẩm, nhận hoa hồng cho mỗi đơn giao thành công.` }));
-r.get('/do-chi-so', (req, res) => res.render('do-chi-so', { title: 'Đo chỉ số cho bé theo chuẩn WHO', desc: 'Đo chiều cao, cân nặng, BMI của bé từ 0 đến 19 tuổi theo chuẩn tăng trưởng WHO. Miễn phí, kết quả hiện ngay, số đo chỉ lưu trên máy của mẹ.' }));
+r.get('/do-chi-so', (req, res) => res.render('do-chi-so', { title: 'Đo chỉ số cho bé và bố mẹ – chuẩn WHO', desc: 'Đo chiều cao, cân nặng, BMI của bé 0–19 tuổi theo chuẩn WHO và BMI, cân nặng nên có, calo mỗi ngày cho bố mẹ. Miễn phí, kết quả hiện ngay.' }));
 r.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /gio-hang\nDisallow: /thanh-toan\nDisallow: /tai-khoan\nSitemap: ${res.locals.baseUrl}/sitemap.xml\n`));
 r.get('/sitemap.xml', async (req, res) => {
   const b = res.locals.baseUrl;

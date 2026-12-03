@@ -607,3 +607,9 @@ test('Trang chủ: khối Về Polome có ảnh KOC; thẻ sản phẩm có Chí
   assert.match(h, /class="card-ok"/); assert.match(h, /class="card-tag"/);
   assert.match(h, /class="nav-pop"/);
 });
+
+test('Đo chỉ số: có tab cho bố mẹ (BMI châu Á, calo)', async () => {
+  const h = (await req('GET', '/do-chi-so')).text;
+  assert.match(h, /data-dcs-tab="bo-me"/); assert.match(h, /do-bo-me\.js/);
+  assert.strictEqual((await req('GET', '/js/do-bo-me.js')).status, 200);
+});

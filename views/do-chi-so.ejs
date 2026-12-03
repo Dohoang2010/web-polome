@@ -3,10 +3,27 @@
 <%- include('partials/header') %>
 <div class="wrap">
   <nav class="crumbs"><a href="/">Trang chủ</a> / <span>Đo chỉ số cho bé</span></nav>
-  <h1>Đo chỉ số cho bé theo chuẩn WHO</h1>
+  <h1>Đo chỉ số cho bé và bố mẹ</h1>
+  <div class="dcs-tabs" role="tablist"><button type="button" role="tab" class="on" data-dcs-tab="be" aria-selected="true">👶 Cho bé (0–19 tuổi)</button><button type="button" role="tab" data-dcs-tab="bo-me" aria-selected="false">👨‍👩‍👧 Cho bố mẹ</button></div>
+  <section data-dcs-pane="be">
   <p class="muted">So chiều cao, cân nặng và BMI của bé từ 0 đến 19 tuổi với chuẩn tăng trưởng của Tổ chức Y tế Thế giới (WHO 2006 cho bé dưới 5 tuổi, WHO 2007 cho bé 5–19 tuổi). Kết quả chỉ để tham khảo, không thay thế tư vấn của bác sĩ.</p>
   <div data-do-chi-so><noscript><p>Công cụ cần bật JavaScript để tính. Mẹ có thể gọi hotline <%= site.hotline %> để được hỗ trợ.</p></noscript></div>
+  </section>
+  <section data-dcs-pane="bo-me" hidden>
+    <p class="muted">Tính BMI theo chuẩn cho người châu Á (WHO khu vực châu Á – Thái Bình Dương), cân nặng nên có, nguy cơ theo vòng eo và lượng calo mỗi ngày cho bố mẹ. Kết quả chỉ để tham khảo, không thay thế tư vấn của bác sĩ. Số đo không gửi đi đâu.</p>
+    <form class="bm-form" id="bmForm" novalidate>
+      <fieldset class="bm-sex"><legend>Giới tính</legend><label><input type="radio" name="sex" value="m"> Bố (nam)</label><label><input type="radio" name="sex" value="f" checked> Mẹ (nữ)</label></fieldset>
+      <label>Tuổi<input name="age" type="number" inputmode="numeric" min="18" max="100" placeholder="VD: 32" required></label>
+      <label>Chiều cao (cm)<input name="h" type="number" inputmode="decimal" min="120" max="220" placeholder="VD: 158" required></label>
+      <label>Cân nặng (kg)<input name="w" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="VD: 55" required></label>
+      <label>Vòng eo (cm, không bắt buộc)<input name="waist" type="number" inputmode="decimal" min="40" max="200" placeholder="VD: 75"></label>
+      <label>Mức vận động<select name="act"><option value="1.2">Ít vận động (văn phòng)</option><option value="1.375" selected>Nhẹ (1–3 buổi/tuần)</option><option value="1.55">Vừa (3–5 buổi/tuần)</option><option value="1.725">Nhiều (6–7 buổi/tuần)</option></select></label>
+      <button class="btn btn-lg" type="submit">Tính chỉ số</button>
+    </form>
+    <div class="bm-out" id="bmOut" aria-live="polite" hidden></div>
+  </section>
 </div>
 <script>window.POLOME_DCS_CAU_HINH = <%- JSON.stringify({ apiTuVan: '', shop: { ten: site.name, hotline: site.hotline, hotlineTel: site.hotline.replace(/\D/g, ''), zalo: site.zalo ? 'https://zalo.me/' + site.zalo.replace(/\D/g, '') : '' } }).replace(/</g, '\u003c') %>;</script>
 <script src="/do-chi-so/do-chi-so.js?v=20261202" defer></script>
+<script src="/js/do-bo-me.js?v=1" defer></script>
 <%- include('partials/footer') %>
