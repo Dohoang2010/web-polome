@@ -361,3 +361,11 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .cskh-chat__fab { width: 54px !important; height: 54px !important; min-width: 0 !important; padding: 0 !important; justify-content: center; border-radius: 50%; }
 .cskh-chat__fab .cskh-chat__fab-txt { display: none !important; }
 @media (max-width: 760px) { .cskh-chat__fab { width: 48px !important; height: 48px !important; } }
+/* Menu chính (máy tính): mỗi nút một màu nền, trải đủ chiều ngang khung */
+@media (min-width: 761px) {
+  .nav-in { gap: 8px; padding: 8px 0; }
+  .nav-in > a { flex: 1 1 auto; text-align: center; padding: 9px 10px; border: 0; border-radius: 10px; background: #FDEEE9; }
+  .nav-in > a:nth-child(6n+2) { background: #FFF3D6; } .nav-in > a:nth-child(6n+3) { background: #E3EEFB; }
+  .nav-in > a:nth-child(6n+4) { background: #FCE4EC; } .nav-in > a:nth-child(6n+5) { background: #E6F4EA; } .nav-in > a:nth-child(6n) { background: #EFE8FB; }
+  .nav-in > a.on, .nav-in > a:hover { background: var(--primary); color: #fff; }
+}
