@@ -600,3 +600,10 @@ test('Mua nhanh kiểu HCK, chat với shop, khách cũ, flash 0%, thông tin c�
   assert.match(pay, /VietQR/);
   assert.strictEqual((await req('GET', '/admin/chat')).location, '/admin/login');
 });
+
+test('Trang chủ: khối Về Polome có ảnh KOC; thẻ sản phẩm có Chính hãng + nhãn tuổi; menu xổ sản phẩm', async () => {
+  const h = (await req('GET', '/')).text;
+  assert.match(h, /VỀ CHÚNG TÔI/); assert.match(h, /\/img\/koc\/huyenhaman\.webp/);
+  assert.match(h, /class="card-ok"/); assert.match(h, /class="card-tag"/);
+  assert.match(h, /class="nav-pop"/);
+});

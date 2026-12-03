@@ -397,3 +397,27 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 
 .card-ok { font-size: 12px; font-weight: 600; color: #2F7D4F; margin: 2px 0; }
 .card-tag { align-self: flex-start; display: inline-block; margin: 4px 0 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--ink-2); background: #fff; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* Khối Về Polome (trang chủ) */
+.vp { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; background: linear-gradient(180deg, #FFF3EE, #fff); border-radius: 20px; padding: 28px; }
+.vp-kicker { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #FDE3D6; color: var(--primary-d, #BE4523); font-size: 12px; font-weight: 800; }
+.vp h2 { margin: 10px 0 8px; font-size: 26px; line-height: 1.3; }
+.vp-txt > p { color: var(--ink-2); line-height: 1.6; margin: 0 0 14px; }
+.vp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.vp-stats div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
+.vp-stats b { display: block; font-size: 22px; color: var(--primary); } .vp-stats span { font-size: 12px; color: var(--ink-2); }
+.vp-vals { list-style: none; padding: 0; margin: 0 0 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+.vp-vals li { display: grid; grid-template-columns: 26px 1fr; } .vp-vals span { grid-row: span 2; font-size: 18px; } .vp-vals b { font-size: 14px; } .vp-vals small { font-size: 12px; color: var(--ink-2); }
+.vp-mission { border-left: 4px solid var(--primary); background: #fff; padding: 10px 14px; border-radius: 0 10px 10px 0; color: var(--ink-2); }
+.vp-koc { border: 1.5px dashed var(--line); border-radius: 14px; padding: 12px; margin: 14px 0; background: #fff; }
+.vp-koc p { margin: 0 0 8px; font-weight: 700; font-size: 14px; }
+.vp-koc div { display: flex; flex-wrap: wrap; gap: 6px; }
+.vp-koc div a { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--ink); background: #FFF9F5; }
+.vp-koc div a:hover { border-color: var(--primary); color: var(--primary); }
+.vp-more, .vp-link { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.vp-btns { display: flex; gap: 10px; flex-wrap: wrap; } .vp-chat { background: #0068FF; } .vp-chat:hover { background: #0057d6; }
+.vp-pics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.vp-pics a { display: block; border-radius: 12px; overflow: hidden; aspect-ratio: 1; background: #eee; }
+.vp-pics a.big { grid-column: span 2; grid-row: span 2; }
+.vp-pics img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; transition: transform .3s; } .vp-pics a:hover img { transform: scale(1.05); }
+@media (max-width: 860px) { .vp { grid-template-columns: 1fr; padding: 18px; } .vp h2 { font-size: 21px; } .vp-pics { order: -1; grid-template-columns: repeat(3, 1fr); } .vp-pics a.big { grid-column: span 1; grid-row: span 1; } }

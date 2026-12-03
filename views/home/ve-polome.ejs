@@ -1,0 +1,26 @@
+<% const KOC = koc; %>
+<section class="wrap block vp">
+  <div class="vp-txt">
+    <span class="vp-kicker">❤️ VỀ CHÚNG TÔI</span>
+    <h2><%= site.name %> – đặc sản ngon, thực phẩm sạch cho cả nhà</h2>
+    <p><%= site.company || site.name %> mang tới những món ngon tiện lợi được làm kỹ: miến gà sấy thăng hoa công thức Masterchef Phạm Tuấn Hải, đặc sản Tây Bắc, đồ ăn vặt và dinh dưỡng cho bé. Mỗi sản phẩm đều có nguồn gốc rõ ràng, nhãn mác đầy đủ – để cả nhà ăn ngon, yên tâm mỗi ngày.</p>
+    <div class="vp-stats">
+      <div><b><%= KOC.length %>+</b><span>kênh ẩm thực đã review</span></div>
+      <div><b>100%</b><span>chính hãng, rõ nguồn gốc</span></div>
+      <div><b>7 ngày</b><span>đổi trả nếu hàng lỗi</span></div>
+    </div>
+    <ul class="vp-vals">
+      <li><span>🤝</span><b>Chính trực</b><small>Hàng thật, thông tin minh bạch</small></li>
+      <li><span>❤️</span><b>Tận tâm</b><small>Tư vấn đúng nhu cầu từng nhà</small></li>
+      <li><span>✅</span><b>Chất lượng</b><small>Tuyển chọn kỹ, hạn dùng xa</small></li>
+      <li><span>🌱</span><b>Đồng hành</b><small>Gắn bó lâu dài cùng mỗi gia đình</small></li>
+    </ul>
+    <p class="vp-mission"><b>Sứ mệnh:</b> mang bữa ăn ngon, sạch và tiện lợi tới mọi gia đình Việt.</p>
+    <div class="vp-koc"><p>Được các KOC / KOL ẩm thực review 🌟</p>
+      <div><% KOC.forEach(([img, name, h, id]) => { %><a href="https://www.tiktok.com/@<%= h %>/video/<%= id %>" target="_blank" rel="noopener nofollow">✓ <%= name %></a><% }) %></div>
+      <a class="vp-more" href="/mien-ga/#koc">Xem video review của các kênh →</a></div>
+    <div class="vp-btns"><a class="btn" href="/san-pham">Xem tất cả sản phẩm</a><button type="button" class="btn vp-chat" data-cskh-chat>💬 Chat với <%= site.name %></button></div>
+    <a class="vp-link" href="/trang/gioi-thieu">Tìm hiểu thêm về shop →</a>
+  </div>
+  <div class="vp-pics"><% KOC.slice(0, 9).forEach(([img, name, h, id], i) => { %><a href="https://www.tiktok.com/@<%= h %>/video/<%= id %>" target="_blank" rel="noopener nofollow" class="<%= i === 0 ? 'big' : '' %>"><img src="/img/koc/<%= img %>.webp" alt="<%= name %> review sản phẩm Polome" loading="lazy" width="540" height="960"></a><% }) %></div>
+</section>

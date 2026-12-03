@@ -69,4 +69,4 @@ router.get('/mien-ga/', (req, res, next) => { const h = page(); if (!h) return n
 router.use('/mien-ga', (req, res, next) => express.static(dir(), { index: false, maxAge: '30d',
   setHeaders: (r, f) => { if (f.endsWith('.avif')) r.setHeader('Content-Type', 'image/avif'); } })(req, res, next));
 
-module.exports = { router, page };
+module.exports = { router, page, KOC };
