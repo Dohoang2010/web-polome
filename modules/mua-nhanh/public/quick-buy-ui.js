@@ -6,8 +6,8 @@ import { snapshotOrder, LAST_ORDER_KEY } from './lib/reorder.js';
 
 const S = { cfg: null, queue: null, p: null, v: 0, q: 1, cid: '', payment: 'cod', quote: null, busy: false, coupon: '', ward: '' };
 const prodCache = new Map();
-let DIA = null; // 34 tỉnh / 3.321 phường-xã (gói 04)
-const loadDia = () => DIA || (DIA = fetch('/loc-ship/assets/dia-chi.json?v=1').then((r) => r.json()).catch(() => []));
+let DIA = null, DIA_P = null; // 34 tỉnh / 3.321 phường-xã (gói 04)
+const loadDia = () => DIA_P || (DIA_P = fetch('/loc-ship/assets/dia-chi.json?v=1').then((r) => r.json()).catch(() => []).then((d) => { DIA = Array.isArray(d) ? d : []; }));
 
 export function initQuickBuy(cfg, queue) {
   S.cfg = cfg; S.queue = queue;
