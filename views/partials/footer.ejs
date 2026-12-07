@@ -7,7 +7,7 @@
 </div></section>
 <footer class="ftr"><div class="wrap ftr-in">
   <div>
-    <div class="logo light"><img class="logo-mark" src="/img/logo-mark.png" alt="" width="44" height="44"><span><b><%= site.name %></b><small><%= site.slogan %></small></span></div>
+    <div class="logo light"><img class="logo-mark" src="/img/logo-mark.png?v=2" alt="" width="44" height="44"><span><b><%= site.name %></b><small><%= site.slogan %></small></span></div>
     <p>📍 <%= site.address %><br>☎️ <a href="tel:<%= site.hotline.replace(/\s/g,'') %>"><%= site.hotline %></a> · <%= site.hours %><br>✉️ <%= site.email %></p>
     <div class="social">
       <% [['facebook','Facebook'],['tiktok','TikTok'],['youtube','YouTube'],['instagram','Instagram']].forEach(([k,l]) => { if (site[k]) { %><a href="<%= site[k] %>" target="_blank" rel="noopener"><%= l %></a><% } }) %>
