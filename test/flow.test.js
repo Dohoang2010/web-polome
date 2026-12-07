@@ -581,6 +581,21 @@ test('Landing Miến gà: điền thông tin shop, nút Đặt hàng vào giỏ,
   delete process.env.LANDING_DIR; fs.rmSync(d, { recursive: true, force: true });
 });
 
+test('Landing Hexacare bé gái: gắn pixel, nút Mua tại Polome bỏ vào giỏ, giữ utm khi chuyển', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'hx-')); process.env.LANDING_HX_DIR = d;
+  fs.mkdirSync(path.join(d, 'css'));
+  fs.writeFileSync(path.join(d, 'css', 'site.css'), 'body{}');
+  fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body><a id="di-mua" href="https://polome.vn/san-pham/x">Mua tại Polome</a></body></html>');
+  const r = await req('GET', '/hexacare-be-gai?utm_source=fb&fbclid=1');
+  assert.strictEqual(r.location, '/hexacare-be-gai/?utm_source=fb&fbclid=1');
+  const t = (await req('GET', '/hexacare-be-gai/')).text;
+  const p = get("SELECT id FROM products WHERE slug = 'dung-dich-ve-sinh-hexacare-be-gai-200ml' AND active = 1");
+  assert.match(t, new RegExp('var id=' + (p ? p.id : 0) + ';')); assert.match(t, /#di-mua/); assert.match(t, /\/thanh-toan/);
+  assert.match((await req('GET', '/hexacare-be-gai/css/site.css')).text, /body/);
+  delete process.env.LANDING_HX_DIR; fs.rmSync(d, { recursive: true, force: true });
+  assert.strictEqual((await req('GET', '/hexacare-be-gai/')).status, 404); // chưa tải landing → 404, không lỗi
+});
+
 test('Mua nhanh kiểu HCK, chat với shop, khách cũ, flash 0%, thông tin công ty', async () => {
   const card = (await req('GET', '/')).text;
   assert.match(card, /class="card-acts"/);

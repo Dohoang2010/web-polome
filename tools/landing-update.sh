@@ -1,7 +1,14 @@
 #!/bin/sh
-# Tải / cập nhật landing Miến gà (https://polome.vn/mien-ga/) từ GitHub vào /opt/polome/landing/mien-ga.
+# Tải / cập nhật các landing chạy quảng cáo từ GitHub vào /opt/polome/landing/:
+#   https://polome.vn/mien-ga/          ← qanh140303-design/mien-ga-landing
+#   https://polome.vn/hexacare-be-gai/  ← qanh140303-design/hexacare-landing
 # Chạy trên VPS: sudo -u polome sh /opt/polome/tools/landing-update.sh
 set -e
-D="${LANDING_DIR:-/opt/polome/landing/mien-ga}"
-if [ -d "$D/.git" ]; then git -C "$D" pull -q --ff-only; else mkdir -p "$(dirname "$D")"; git clone -q --depth 1 https://github.com/qanh140303-design/mien-ga-landing "$D"; fi
-echo "Landing đã cập nhật: $(git -C "$D" log -1 --format='%h %s')"
+B=/opt/polome/landing
+lay() { # thư mục, repo
+  D="$1"
+  if [ -d "$D/.git" ]; then git -C "$D" pull -q --ff-only; else mkdir -p "$(dirname "$D")"; git clone -q --depth 1 "https://github.com/qanh140303-design/$2" "$D"; fi
+  echo "$2 đã cập nhật: $(git -C "$D" log -1 --format='%h %s')"
+}
+lay "${LANDING_DIR:-$B/mien-ga}" mien-ga-landing
+lay "${LANDING_HX_DIR:-$B/hexacare-be-gai}" hexacare-landing
