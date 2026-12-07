@@ -29,6 +29,7 @@ form.inline { display: inline; }
 .brand { display: flex; gap: 10px; align-items: center; padding: 18px 18px 14px; }
 .brand span { width: 38px; height: 38px; border-radius: 10px; background: var(--p); color: #fff; display: grid; place-items: center; font: 700 20px Georgia, serif; }
 .brand b { display: block; color: #fff; font-size: 16px; } .brand small { color: #8A90A0; font-size: 12px; }
+.brand span { background: #0B0B0B; overflow: hidden; } .brand span img { width: 100%; height: 100%; object-fit: cover; }
 .side nav { flex: 1; overflow-y: auto; padding: 4px 10px; }
 .nav-group { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #6B7183; padding: 14px 10px 6px; }
 .side nav a { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 14px; color: #C7CBD6; }

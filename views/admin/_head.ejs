@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><%= title %> · Quản trị <%= site.name %></title>
-<link rel="icon" href="<%= site.favicon || '/img/favicon.svg' %>">
+<link rel="icon" href="<%= site.favicon || '/img/favicon.png' %>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/admin.css?v=8">
+<link rel="stylesheet" href="/css/admin.css?v=9">
 </head>
 <body>
 <%
@@ -61,7 +61,7 @@
   for (const m of menu) { if (m.length === 1) { group = m[0]; continue; } const on = m[1] === '/admin' ? /^\/admin\/?$/.test(path) : path.startsWith(m[1]); if (on && (!cur || m[1].length > cur.m[1].length)) cur = { m, group }; }
 %>
 <aside class="side">
-  <a href="/admin" class="brand"><span>P</span><div><b><%= site.name %></b><small>Quản trị</small></div></a>
+  <a href="/admin" class="brand"><span><img src="/img/logo-mark.png" alt=""></span><div><b><%= site.name %></b><small>Quản trị</small></div></a>
   <nav>
     <% menu.forEach(m => { if (m.length === 1) { %><div class="nav-group"><%= m[0] %></div><% return; }
       const [area, href, ico, label, , badge] = m; if (area && !can(area)) return; %>

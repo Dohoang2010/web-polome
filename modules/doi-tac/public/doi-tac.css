@@ -19,7 +19,7 @@ body.aff-page { margin: 0; font: 16px/1.6 var(--aff-font); color: var(--aff-ink)
 .aff-hdr { background: #fff; box-shadow: 0 1px 0 var(--aff-line); position: sticky; top: 0; z-index: 20; }
 .aff-hdr .aff-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
 .aff-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-.aff-logo-mark { width: 40px; height: 40px; border-radius: 12px; background: var(--aff-primary); display: grid; place-items: center; font-size: 22px; }
+.aff-logo-mark { width: 40px; height: 40px; border-radius: 12px; background: #0B0B0B; object-fit: cover; display: grid; place-items: center; font-size: 22px; }
 .aff-logo b { display: block; font: 700 21px/1.1 var(--aff-display); color: var(--aff-primary-d); }
 .aff-logo small { display: block; font-size: 11px; color: var(--aff-muted); }
 .aff-hdr nav { display: flex; gap: 6px; }

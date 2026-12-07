@@ -15,10 +15,10 @@
 <meta property="og:url" content="<%= baseUrl + path %>"><% } %>
 <% if (typeof ogImage !== 'undefined' && ogImage) { %><meta property="og:image" content="<%= baseUrl + ogImage %>"><% } %>
 <meta name="theme-color" content="<%= site.primary %>">
-<link rel="icon" href="<%= site.favicon || '/img/favicon.svg' %>">
+<link rel="icon" href="<%= site.favicon || '/img/favicon.png' %>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/css/style.css?v=25">
+<link rel="stylesheet" href="/css/style.css?v=26">
 <% (typeof extraCss !== 'undefined' ? extraCss : []).forEach(h => { %><link rel="stylesheet" href="<%= h %>"><% }) %>
 <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
 <style>:root{--primary:<%= site.primary %>}</style>
