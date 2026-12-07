@@ -257,7 +257,7 @@ test('Trang chủ gọn: ảnh có số phiên bản, không có khối Bán ch�
   const { run } = require('../src/db');
   run('UPDATE products SET sold = 0');
   const home = (await req('GET', '/')).text;
-  assert.match(home, /\/img\/sample\/[^"]+\.jpg\?v=2"/);
+  assert.match(home, /\/img\/sample\/[^"]+\.jpg\?v=3"/);
   assert.doesNotMatch(home, /Bán chạy nhất|Món ngon được chọn nhiều/);
 });
 

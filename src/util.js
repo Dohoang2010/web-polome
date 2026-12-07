@@ -7,7 +7,7 @@ const unaccent = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').r
 const slugify = s => unaccent(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'muc';
 const searchText = (...a) => unaccent(a.join(' ')).toLowerCase();
 // Gắn số phiên bản vào link ảnh: thay ảnh cùng tên thì tăng IMG_V để trình duyệt tải ảnh mới
-const IMG_V = 2;
+const IMG_V = 3;
 const imgV = u => (u && /^\/(img|uploads)\//.test(u) && !u.includes('?') ? u + '?v=' + IMG_V : u);
 // File dữ liệu JSON của các gói rời (cạnh shop.db; khi kiểm thử thì cạnh DB tạm)
 const dataFile = name => process.env.DB_FILE ? process.env.DB_FILE.replace(/\.db$/, '') + '-' + name + '.json' : path.join(__dirname, '..', 'data', name + '.json');
