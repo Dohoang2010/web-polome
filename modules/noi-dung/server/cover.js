@@ -45,7 +45,8 @@ export function shade(hex, k) {
  * @param {number} [o.imageWidth] @param {number} [o.imageHeight] kích thước ảnh sản phẩm (để căn giữa đúng tỉ lệ)
  * @param {string} o.title   tên sản phẩm (không ghi giá)
  * @param {string} [o.color] màu thương hiệu (mặc định #E8552B của Polome)
- * @param {string} [o.shopName] chữ nhỏ góc trên
+ * @param {string} [o.shopName] chữ nhỏ góc trên (khi không có brandHeader)
+ * @param {{light:string, dark:string, width:number, height:number}} [o.brandHeader] ảnh đầu (logo + tên) dạng data URI, chữ trắng / chữ nâu; vẽ giữa phía trên thay shopName
  * @param {boolean} [o.transparent] ảnh đã tách nền: không vẽ thẻ trắng phía sau, thêm bóng đổ dưới chân
  * @param {number} [o.size=800]
  * @returns {string} SVG
@@ -68,7 +69,11 @@ export function composeCoverSvg(o) {
     `<rect width="${S}" height="${S}" fill="url(#g)"/>`,
     `<circle cx="${S * 0.86}" cy="${S * 0.1}" r="${S * 0.22}" fill="#FFFFFF" fill-opacity=".10"/><circle cx="${S * 0.08}" cy="${S * 0.92}" r="${S * 0.16}" fill="#FFFFFF" fill-opacity=".08"/>`,
   ];
-  if (o.shopName) parts.push(`<text x="${pad}" y="${Math.round(S * 0.075)}" font-family="${esc(font)}" font-size="26" font-weight="700" fill="${ink}" fill-opacity=".9">${esc(o.shopName)}</text>`);
+  const bh = o.brandHeader;
+  if (bh && bh.light && bh.dark && bh.width && bh.height) {
+    const hh = Math.round(S * 0.0575), hw = Math.round(bh.width * hh / bh.height), src = ink === '#FFFFFF' ? bh.light : bh.dark;
+    parts.push(`<image x="${Math.round((S - hw) / 2)}" y="${Math.round((box.y - hh) / 2)}" width="${hw}" height="${hh}" href="${esc(src)}" xlink:href="${esc(src)}"/>`);
+  } else if (o.shopName) parts.push(`<text x="${pad}" y="${Math.round(S * 0.075)}" font-family="${esc(font)}" font-size="26" font-weight="700" fill="${ink}" fill-opacity=".9">${esc(o.shopName)}</text>`);
   if (o.transparent) parts.push(`<ellipse cx="${x + w / 2}" cy="${y + h - 4}" rx="${Math.min(w * 0.5, S * 0.3)}" ry="16" fill="#000000" fill-opacity=".22" filter="url(#sh)"/>`);
   else parts.push(`<rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="28" fill="#FFFFFF"/>`);
   if (o.image) parts.push(`<image x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" href="${esc(o.image)}" xlink:href="${esc(o.image)}"/>`);

@@ -1,6 +1,7 @@
 // TỰ LÀM ẢNH BÌA SẢN PHẨM – chép luồng HCK anh-bia.js: ảnh gốc → (tách nền AI | xoá nền trắng | giữ nguyên) → ghép vào khung
 // → xem trước → bấm "Dùng ảnh này" mới lưu vào thư viện. Mỗi lần một ảnh (hàng đợi một người làm).
 // Không có adapter AI (mặc định): vẫn chạy được bằng bộ ghép đơn giản (cover.js). Không gọi API trả phí nào.
+import { readFileSync } from 'node:fs';
 import { HttpError, oneLine, colorOk, slugify } from './util.js';
 import { sniffImage, altError } from './media.js';
 import { toRgba } from './image-pipeline.js';
@@ -21,6 +22,14 @@ export const COVER_MODES = { ai: 'Tách nền tự động (AI)', white: 'Xoá n
  * @param {object} [o.hooks] { setProductCover?(productId, {url, mediaId}) }
  */
 export function createCoverService({ config: cfg, store, files, content, queue, adapter = null, imageLib = null, hooks = {} }) {
+  // Ảnh đầu ảnh bìa (logo + tên shop) – cfg.brandHeader = { light: file PNG chữ trắng, dark: file PNG chữ nâu }. Không có thì in shopName.
+  let brandHeader = null;
+  if (cfg.brandHeader) {
+    try {
+      const [l, d] = [cfg.brandHeader.light, cfg.brandHeader.dark].map((f) => readFileSync(f)); const i = sniffImage(l);
+      if (i) brandHeader = { light: `data:image/png;base64,${l.toString('base64')}`, dark: `data:image/png;base64,${d.toString('base64')}`, width: i.width, height: i.height };
+    } catch { brandHeader = null; }
+  }
   async function aiStatus() {
     if (!adapter) return { ok: false, msg: 'Tách nền AI đang tắt (POLOME_ND_BG_REMOVAL chưa đặt là imgly). Dùng "Xoá nền trắng" hoặc "Giữ nguyên nền".' };
     try { return await adapter.check(); } catch (e) { return { ok: false, msg: 'Không kiểm tra được bộ tách nền: ' + e.message }; }
@@ -55,7 +64,7 @@ export function createCoverService({ config: cfg, store, files, content, queue, 
     }
     if (signal && signal.aborted) throw new Error('Đã dừng');
     const image = png ? `data:image/png;base64,${png.toString('base64')}` : `data:${info.mime};base64,${buffer.toString('base64')}`;
-    const svg = composeCoverSvg({ image, imageWidth: w, imageHeight: h, title, color, shopName: cfg.shopName, transparent });
+    const svg = composeCoverSvg({ image, imageWidth: w, imageHeight: h, title, color, shopName: cfg.shopName, brandHeader, transparent });
     if (imageLib) {
       const bia = await imageLib(Buffer.from(svg)).resize(800, 800).flatten({ background: '#ffffff' }).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
       const thumb = await imageLib(bia).resize(420, 420).jpeg({ quality: 84, mozjpeg: true }).toBuffer();

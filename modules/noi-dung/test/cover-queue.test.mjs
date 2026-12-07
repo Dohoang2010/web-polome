@@ -36,6 +36,18 @@ test('ảnh bìa SVG: có ảnh sản phẩm ở giữa, tên đã escape, khôn
   assert.ok(Math.abs(m[0] + m[2] / 2 - 400) <= 1);    // căn giữa theo chiều ngang
 });
 
+test('ảnh bìa SVG có brandHeader: vẽ logo + tên giữa phía trên, chọn bản chữ hợp màu nền, không in shopName', () => {
+  const bh = { light: 'data:image/png;base64,LIGHT', dark: 'data:image/png;base64,DARK', width: 545, height: 54 };
+  const svg = composeCoverSvg({ image: 'data:image/png;base64,AAAA', imageWidth: 400, imageHeight: 400, title: 'Miến gà', shopName: 'Polome', color: '#5A1E0A', brandHeader: bh });
+  assert.match(svg, /href="data:image\/png;base64,LIGHT"/);   // nền nâu đậm → chữ trắng
+  assert.doesNotMatch(svg, />Polome</);
+  const m = svg.match(/<image x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)" href="data:image\/png;base64,LIGHT"/).slice(1).map(Number);
+  assert.ok(Math.abs(m[0] + m[2] / 2 - 400) <= 1);
+  assert.ok(m[1] > 0 && m[1] + m[3] < 88);                     // nằm trên khung ảnh sản phẩm
+  const svg2 = composeCoverSvg({ image: 'data:image/png;base64,AAAA', imageWidth: 400, imageHeight: 400, title: 'Miến gà', color: '#FCE7DA', brandHeader: bh });
+  assert.match(svg2, /base64,DARK/);                            // nền sáng → chữ nâu
+});
+
 test('hàng đợi: một việc một lúc, đúng thứ tự, giới hạn hàng chờ', async () => {
   const q = createJobQueue({ maxQueue: 2, timeoutMs: 1000 });
   let running = 0, maxRunning = 0; const order = [];

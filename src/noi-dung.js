@@ -15,6 +15,8 @@ process.env.POLOME_ND_SHOP_NAME ||= settings().name;
 
 module.exports = createNoiDungAnh({
   store: createJsonStore(dataFile('noi-dung')),
+  // Đầu ảnh bìa: logo vương miện + "POLOME VIỆT NAM" (font Cinzel vẽ sẵn thành PNG, vì ảnh SVG không tải được font web)
+  config: { brandHeader: { light: path.join(__dirname, '..', 'public', 'img', 'cover-brand-light.png'), dark: path.join(__dirname, '..', 'public', 'img', 'cover-brand-dark.png') } },
   hooks: {
     imageLib: null, // chưa cài sharp: PNG thu nhỏ bằng Node, JPG giữ nguyên
     listProducts: async () => all('SELECT p.*, c.slug cat FROM products p LEFT JOIN categories c ON c.id = p.category_id').map(p => ({
