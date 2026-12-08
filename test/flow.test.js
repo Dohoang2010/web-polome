@@ -599,8 +599,9 @@ test('Landing Hexacare 4 chai: gắn pixel, nút mua đúng loại vào giỏ, l
     assert.match(t, /var SP=\{/); assert.match(t, new RegExp('"cam":\\{"id":' + id + ',"v":0')); assert.match(t, /\/thanh-toan/);
     assert.match((await req('GET', '/hexacare/js/site.js')).text, /var a/);
   } finally { db.run('DELETE FROM products WHERE id = ?', id); }
-  delete process.env.LANDING_HX_DIR; fs.rmSync(d, { recursive: true, force: true });
+  fs.rmSync(d, { recursive: true, force: true });
   assert.strictEqual((await req('GET', '/hexacare/')).status, 404); // chưa tải landing → 404, không lỗi
+  delete process.env.LANDING_HX_DIR;
 });
 
 test('Mua nhanh kiểu HCK, chat với shop, khách cũ, flash 0%, thông tin công ty', async () => {
