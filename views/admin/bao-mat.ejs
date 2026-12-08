@@ -41,6 +41,10 @@
         <label>Telegram – chat id <small class="muted"><%= bots.POLOME_BD_TELEGRAM_CHAT_ID || 'chưa đặt' %></small><input name="POLOME_BD_TELEGRAM_CHAT_ID" autocomplete="off"></label>
         <label>Zalo bot – token <small class="muted"><%= bots.POLOME_BD_ZALO_BOT_TOKEN || 'chưa đặt' %></small><input name="POLOME_BD_ZALO_BOT_TOKEN" type="password" autocomplete="off"></label>
         <label>Zalo bot – chat id <small class="muted"><%= bots.POLOME_BD_ZALO_BOT_CHAT_ID || 'chưa đặt' %></small><input name="POLOME_BD_ZALO_BOT_CHAT_ID" autocomplete="off"></label>
+        <h4>📧 Email báo đơn (Gmail)</h4>
+        <label>Email nhận báo đơn <small class="muted"><%= bots.POLOME_BD_NOTIFY_EMAIL || 'polome.website@gmail.com (mặc định)' %></small><input name="POLOME_BD_NOTIFY_EMAIL" type="email" autocomplete="off"></label>
+        <label>Gmail gửi đi <small class="muted"><%= bots.POLOME_SMTP_USER || 'chưa đặt' %></small><input name="POLOME_SMTP_USER" type="email" autocomplete="off" placeholder="polome.website@gmail.com"></label>
+        <label>Mật khẩu ứng dụng Gmail (16 ký tự) <small class="muted"><%= bots.POLOME_SMTP_PASS || 'chưa đặt' %></small><input name="POLOME_SMTP_PASS" type="password" autocomplete="new-password"></label>
         <button class="btn btn-block">💾 Lưu mã bot</button>
       </form>
       <p class="hint">Chưa biết chat id: lưu token trước, nhắn 1 tin cho bot, rồi vào <a href="/admin/bao-don">Báo đơn mới</a> bấm "Lấy mã chat".</p>

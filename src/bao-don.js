@@ -8,17 +8,21 @@ const { dataFile } = require('./util');
 
 const store = createJsonStore(dataFile('bao-don'));
 const SECRET_FILE = dataFile('bot-secrets');
-const KEYS = ['POLOME_BD_TELEGRAM_BOT_TOKEN', 'POLOME_BD_TELEGRAM_CHAT_ID', 'POLOME_BD_ZALO_BOT_TOKEN', 'POLOME_BD_ZALO_BOT_CHAT_ID'];
+const KEYS = ['POLOME_BD_TELEGRAM_BOT_TOKEN', 'POLOME_BD_TELEGRAM_CHAT_ID', 'POLOME_BD_ZALO_BOT_TOKEN', 'POLOME_BD_ZALO_BOT_CHAT_ID', 'POLOME_BD_NOTIFY_EMAIL', 'POLOME_SMTP_USER', 'POLOME_SMTP_PASS'];
+const NOTIFY_EMAIL = 'polome.website@gmail.com'; // mặc định nhận email báo đơn
 const readSecrets = () => { try { return JSON.parse(fs.readFileSync(SECRET_FILE, 'utf8')); } catch { return {}; } };
 const STATUS = { pending: 'pending', confirmed: 'confirmed', shipping: 'shipping', done: 'delivered', cancelled: 'cancelled' };
 
 let inst = null, started = false;
 function bd() {
   if (inst) return inst;
+  const sec = readSecrets();
   inst = createBaoDon({
-    store, env: { ...process.env, ...readSecrets() },
+    store, env: { POLOME_BD_NOTIFY_EMAIL: NOTIFY_EMAIL, ...process.env, ...sec },
     config: { adminOrderPath: '/admin/don/{code}', siteUrl: process.env.SITE_URL || 'https://polome.vn', statusLabels: { done: 'Hoàn thành' } },
     hooks: {
+      // Email báo đơn: gửi bằng Gmail (tài khoản + mật khẩu ứng dụng ở Admin › Bảo mật); chưa đặt thì kênh email báo lỗi, các kênh khác vẫn chạy
+      sendEmail: ({ to, subject, text }) => require('./mail').send({ user: sec.POLOME_SMTP_USER, pass: sec.POLOME_SMTP_PASS, to, subject, text }),
       listOrdersBetween: async ({ from, to }) => all('SELECT code FROM orders WHERE created_at >= ? AND created_at < ?',
         new Date(from).toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }), new Date(to).toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })).map(o => toOrder(o.code)),
     },
@@ -43,7 +47,7 @@ module.exports = {
   notifyNewOrder: code => { try { const o = toOrder(code); if (o) bd().notifyNewOrder(o); } catch (e) { console.error('[bao-don]', e.message); } },
   notifyStatusChange: (code, from, to, by) => { try { const o = get('SELECT total FROM orders WHERE code = ?', code); bd().notifyStatusChange({ code, from: STATUS[from] || from, to: STATUS[to] || to, by, total: o && o.total }); } catch (e) { console.error('[bao-don]', e.message); } },
   /** Mã bot: hiện 4 ký tự cuối để biết đã đặt chưa */
-  secretHints: () => Object.fromEntries(KEYS.map(k => [k, readSecrets()[k] ? '••••' + String(readSecrets()[k]).slice(-4) : ''])),
+  secretHints: () => { const s = readSecrets(); return Object.fromEntries(KEYS.map(k => [k, !s[k] ? '' : /EMAIL|SMTP_USER/.test(k) ? s[k] : '••••' + String(s[k]).slice(-4)])); },
   saveSecrets(input) {
     const cur = readSecrets();
     for (const k of KEYS) { const v = String(input[k] ?? '').trim(); if (v === '-') delete cur[k]; else if (v) cur[k] = v.slice(0, 200); }

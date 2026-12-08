@@ -727,3 +727,21 @@ test('Nhanh.vn: lưu khoá, đẩy đơn sang Nhanh theo mã PLM, đồng bộ t
     run('UPDATE products SET stock = ? WHERE id = ?', before, pid);
   } finally { global.fetch = real; nhanh.disconnect(); nhanh.setStockOn(false); }
 });
+
+test('Email báo đơn: form Gmail ở Bảo mật, gửi qua SMTP (máy chủ giả)', async () => {
+  const h = (await req('GET', '/admin/bao-mat', { who: 'adm' })).text;
+  assert.match(h, /POLOME_SMTP_PASS/); assert.match(h, /polome\.website@gmail\.com/);
+  // máy chủ SMTP giả (TLS tự ký) để thử luồng lệnh
+  const tls = require('tls'), { execFileSync } = require('child_process');
+  const kf = path.join(os.tmpdir(), `polome-smtp-${Date.now()}.key`);
+  let key, cert; try { key = execFileSync('openssl', ['genrsa', '2048'], { stdio: ['ignore', 'pipe', 'ignore'] }); fs.writeFileSync(kf, key); cert = execFileSync('openssl', ['req', '-new', '-x509', '-key', kf, '-subj', '/CN=x', '-days', '1'], { stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return; } finally { fs.rmSync(kf, { force: true }); } // máy không có openssl → bỏ qua
+  const got = [];
+  const srv = tls.createServer({ key, cert }, s => { s.write('220 hi\r\n'); let data = false; s.on('data', d => { for (const l of String(d).split('\r\n').filter(Boolean)) { got.push(l);
+    if (data) { if (l === '.') { data = false; s.write('250 ok\r\n'); } continue; }
+    const c = l.split(' ')[0]; s.write(c === 'EHLO' ? '250 ok\r\n' : c === 'AUTH' ? '334 x\r\n' : c === 'DATA' ? (data = true, '354 go\r\n') : c === 'QUIT' ? '221 bye\r\n' : got.length === 3 ? '334 y\r\n' : got.length === 4 ? '235 ok\r\n' : '250 ok\r\n'); } }); });
+  await new Promise(r => srv.listen(0, r));
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+  try { await require('../src/mail').send({ user: 'a@gmail.com', pass: 'abcd efgh', to: 'b@gmail.com', subject: 'Đơn mới', text: 'Xin chào', host: 'localhost', port: srv.address().port }); }
+  finally { delete process.env.NODE_TLS_REJECT_UNAUTHORIZED; srv.close(); }
+  assert.ok(got.includes('RCPT TO:<b@gmail.com>')); assert.ok(got.includes(Buffer.from('abcdefgh').toString('base64')));
+});
