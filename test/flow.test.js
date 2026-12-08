@@ -604,6 +604,30 @@ test('Landing Hexacare 4 chai: gắn pixel, nút mua đúng loại vào giỏ, l
   delete process.env.LANDING_HX_DIR;
 });
 
+test('Landing D3K2: gói 1 lọ / 2 lọ / combo theo tên phân loại, giữ utm', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'd3-')); process.env.LANDING_D3_DIR = d;
+  fs.mkdirSync(path.join(d, 'js'));
+  fs.writeFileSync(path.join(d, 'js', 'site.js'), 'var a=1');
+  fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body><a data-mua="g" href="https://polome.vn/san-pham/vitamin-d3k2-pure-vitality-30ml">Mua</a></body></html>');
+  const db = require('../src/db'), slug = 'vitamin-d3k2-pure-vitality-30ml';
+  const cu = get('SELECT id, variants, active FROM products WHERE slug = ?', slug);
+  const V = JSON.stringify(['2 lọ', '1 lọ', '1 lọ D3K2 + 1 hộp váng sữa canxi'].map((label, i) => ({ label, price: [780000, 390000, 2870000][i] })));
+  let id;
+  if (cu) { id = cu.id; db.run('UPDATE products SET variants = ?, active = 1 WHERE id = ?', V, id); }
+  else { db.run("INSERT INTO products (name, slug, category_id, price, stock, variants, active) VALUES ('D3 thử', ?, ?, 390000, 5, ?, 1)", slug, get('SELECT id FROM categories LIMIT 1').id, V); id = get('SELECT id FROM products WHERE slug = ?', slug).id; }
+  try {
+    const sp = require('../src/landing-d3k2').sanPham();
+    assert.deepStrictEqual([sp.id, sp.goi[0].v, sp.goi[1].v, sp.goi[2].v, sp.goi[2].gia], [id, 1, 0, 2, 2870000]);
+    assert.strictEqual((await req('GET', '/d3k2?utm_source=fb')).location, '/d3k2/?utm_source=fb');
+    const t = (await req('GET', '/d3k2/')).text;
+    assert.match(t, /var SP=\{/); assert.match(t, /\/thanh-toan/);
+    assert.match((await req('GET', '/d3k2/js/site.js')).text, /var a/);
+  } finally { if (cu) db.run('UPDATE products SET variants = ?, active = ? WHERE id = ?', cu.variants, cu.active, id); else db.run('DELETE FROM products WHERE id = ?', id); }
+  fs.rmSync(d, { recursive: true, force: true });
+  assert.strictEqual((await req('GET', '/d3k2/')).status, 404); // chưa tải landing → 404, không lỗi
+  delete process.env.LANDING_D3_DIR;
+});
+
 test('Landing MaBelle: gắn pixel, gửi phân loại màu · size cho nút mua, giữ utm', async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-')); process.env.LANDING_MB_DIR = d;
   fs.mkdirSync(path.join(d, 'js'));
