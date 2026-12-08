@@ -604,6 +604,28 @@ test('Landing Hexacare 4 chai: gắn pixel, nút mua đúng loại vào giỏ, l
   delete process.env.LANDING_HX_DIR;
 });
 
+test('Landing MaBelle: gắn pixel, gửi phân loại màu · size cho nút mua, giữ utm', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'mb-')); process.env.LANDING_MB_DIR = d;
+  fs.mkdirSync(path.join(d, 'js'));
+  fs.writeFileSync(path.join(d, 'js', 'site.js'), 'var a=1');
+  fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body><a data-mua href="https://polome.vn/san-pham/ao-nguc-co-gong-mabelle-5038">Mua</a></body></html>');
+  const db = require('../src/db'), V = JSON.stringify(['Ghi · 34', 'Ghi · 36', 'Đen · 34'].map(label => ({ label, price: 346000 })));
+  const c = get('SELECT id FROM categories LIMIT 1').id;
+  db.run("INSERT INTO products (name, slug, category_id, price, stock, variants, active) VALUES ('MB thử', 'ao-nguc-co-gong-mabelle-5038', ?, 346000, 5, ?, 1)", c, V);
+  const id = get("SELECT id FROM products WHERE slug = 'ao-nguc-co-gong-mabelle-5038'").id;
+  try {
+    const sp = require('../src/landing-mabelle').sanPham()['ao-nguc-co-gong-mabelle-5038'];
+    assert.deepStrictEqual([sp.id, sp.pl[2][0]], [id, 'Đen · 34']);
+    assert.strictEqual((await req('GET', '/mabelle?utm_source=fb')).location, '/mabelle/?utm_source=fb');
+    const t = (await req('GET', '/mabelle/')).text;
+    assert.match(t, /var SP=\{/); assert.match(t, /Đen · 34/); assert.match(t, /\/thanh-toan/);
+    assert.match((await req('GET', '/mabelle/js/site.js')).text, /var a/);
+  } finally { db.run('DELETE FROM products WHERE id = ?', id); }
+  fs.rmSync(d, { recursive: true, force: true });
+  assert.strictEqual((await req('GET', '/mabelle/')).status, 404); // chưa tải landing → 404, không lỗi
+  delete process.env.LANDING_MB_DIR;
+});
+
 test('Mua nhanh kiểu HCK, chat với shop, khách cũ, flash 0%, thông tin công ty', async () => {
   const card = (await req('GET', '/')).text;
   assert.match(card, /class="card-acts"/);
