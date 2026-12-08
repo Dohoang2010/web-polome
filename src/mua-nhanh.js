@@ -24,7 +24,7 @@ function build() {
       },
       getProduct: async id => {
         const p = shop.prep(get('SELECT * FROM products WHERE id = ?', Number(id))); if (!p) return null;
-        return { id: p.id, name: p.short_desc || p.name, slug: p.slug, image: p.image, price: p.price, oldPrice: p.old_price || 0, stock: p.stock, hidden: !p.active,
+        return { id: p.id, name: p.short_desc || p.name, slug: p.slug, image: p.image, price: p.price, oldPrice: p.old_price || 0, stock: p.stock, hidden: !p.active, preorder: !!p.preorder,
           variants: p.variants.map(v => ({ label: v.label, price: v.price, oldPrice: v.old_price || 0, stock: p.stock })) };
       },
       listOrdersByUser: async (user, { limit = 5 } = {}) => all('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC LIMIT ?', user.id, limit).map(o => ({

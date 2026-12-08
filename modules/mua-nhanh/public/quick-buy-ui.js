@@ -61,6 +61,7 @@ function render() {
   s.body.innerHTML = `
     <div class="pl-qb__head"><h2>⚡ Mua nhanh · chỉ 30 giây</h2><button type="button" class="pl-x" data-pl-close aria-label="Đóng">×</button></div>
     <div class="pl-qb__prod"><img src="${esc(p.image)}" alt="" width="64" height="64"><div><div class="pl-qb__name">${esc(p.name)}</div><div class="pl-price" id="plQbUnit">${money(unitPrice())}</div></div></div>
+    ${p.preorder ? '<p class="pl-preorder">⏳ <b>Hàng đặt trước</b> – Polome sẽ gọi bạn để xác nhận thời gian giao hàng.</p>' : ''}
     ${vars}
     <div class="pl-qb__qty" role="group" aria-label="Số lượng"><button type="button" data-pl-q="-1" aria-label="Giảm số lượng">−</button><input id="plQbQty" type="number" inputmode="numeric" min="1" max="99" value="${S.q}" aria-label="Số lượng"><button type="button" data-pl-q="1" aria-label="Tăng số lượng">+</button></div>
     <div class="pl-offer" id="plOffer" hidden></div>

@@ -462,3 +462,5 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 .bm-list li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; } .bm-list span { font-size: 13px; color: var(--ink-2); } .bm-list b { font-size: 18px; } .bm-list small { font-size: 13px; color: var(--ink-2); }
 .bm-err { color: #B42318; font-weight: 600; margin: 0; } .bm-note { font-size: 12px; margin: 12px 0 0; }
 @media (max-width: 760px) { .bm-form { grid-template-columns: 1fr 1fr; padding: 14px; } .bm-list { grid-template-columns: 1fr; } }
+/* Hàng đặt trước */
+.preorder-note{margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff7e6;border:1px solid #ffd591;color:#ad4e00;font-size:14px;line-height:1.45}

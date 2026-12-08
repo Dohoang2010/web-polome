@@ -30,6 +30,7 @@
         <span class="muted"><%= p.stock > 0 ? 'Còn ' + p.stock + ' sản phẩm' : 'Tạm hết hàng' %></span>
       </div>
       <% if (p.stock > 0) { %>
+      <% if (p.preorder) { %><p class="preorder-note">⏳ <b>Hàng đặt trước</b> – Polome sẽ gọi bạn để xác nhận thời gian giao hàng.</p><% } %>
       <div class="row-btns pd-btns p-buy-row">
         <button class="btn btn-lg btn-ghost" id="pAdd" data-id="<%= p.id %>">Thêm vào giỏ</button>
         <button class="btn btn-lg" id="pBuy" data-id="<%= p.id %>">Mua ngay</button>

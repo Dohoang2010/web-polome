@@ -154,7 +154,7 @@ r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCo
     short_desc: b.short_desc || '', description: b.description || '', usage: b.usage || '', highlights: b.highlights || '',
     images: JSON.stringify(images), variants: JSON.stringify(variants), unit: b.unit || '', origin: b.origin || '',
     responsible: b.responsible || '', ages: b.ages || '', needs: b.needs || '', expiry: b.expiry || '', docs: JSON.stringify(docs),
-    featured: b.featured ? 1 : 0, tpcn: b.tpcn ? 1 : 0, priority: int(b.priority), active: b.active ? 1 : 0, seo_title: b.seo_title || '', seo_desc: b.seo_desc || '',
+    featured: b.featured ? 1 : 0, tpcn: b.tpcn ? 1 : 0, preorder: b.preorder ? 1 : 0, priority: int(b.priority), active: b.active ? 1 : 0, seo_title: b.seo_title || '', seo_desc: b.seo_desc || '',
   };
   data.search = searchText(data.name, data.short_desc, data.brand, data.sku);
   if (id) { update('products', id, { ...data, updated_at: new Date().toLocaleString('sv-SE') }); return flash(res, '/admin/products/' + id, 'Đã lưu sản phẩm'); }

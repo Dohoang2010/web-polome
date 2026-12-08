@@ -132,3 +132,4 @@
 @media (max-width: 420px) { .pl-paycards { grid-template-columns: 1fr; } }
 .pl-paycard input[type=radio] { width: 18px !important; height: 18px; min-height: 0 !important; margin: 0; padding: 0; border: 0; outline: none !important; box-shadow: none; }
 .pl-paycard:has(input:focus-visible) { outline: 3px solid var(--pl-ink); outline-offset: 2px; }
+.pl-preorder{margin:8px 0;padding:8px 10px;border-radius:10px;background:#fff7e6;border:1px solid #ffd591;color:#ad4e00;font-size:13px;line-height:1.4}

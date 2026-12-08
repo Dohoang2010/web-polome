@@ -745,3 +745,14 @@ test('Email báo đơn: form Gmail ở Bảo mật, gửi qua SMTP (máy chủ g
   finally { delete process.env.NODE_TLS_REJECT_UNAUTHORIZED; srv.close(); }
   assert.ok(got.includes('RCPT TO:<b@gmail.com>')); assert.ok(got.includes(Buffer.from('abcdefgh').toString('base64')));
 });
+
+test('Hàng đặt trước: tích trong admin → trang SP và Mua nhanh hiện thông báo', async () => {
+  const { run, get } = require('../src/db');
+  run('UPDATE products SET preorder = 1 WHERE id = 1');
+  const p = get('SELECT slug FROM products WHERE id = 1');
+  assert.match((await req('GET', '/san-pham/' + p.slug)).text, /Hàng đặt trước<\/b> – Polome sẽ gọi bạn để xác nhận thời gian giao hàng/);
+  const j = JSON.parse((await req('GET', '/api/mua-nhanh/product/1')).text);
+  assert.strictEqual((j.product || j.data || j).preorder, true);
+  assert.match((await req('GET', '/admin/products/1', { who: 'adm' })).text, /name="preorder"/);
+  run('UPDATE products SET preorder = 0 WHERE id = 1');
+});

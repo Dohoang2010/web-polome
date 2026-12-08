@@ -63,6 +63,7 @@ CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
 const addCol = (t, c, def) => { if (!db.prepare(`PRAGMA table_info(${t})`).all().some(x => x.name === c)) db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`); };
 addCol('categories', 'tpcn', 'INTEGER DEFAULT 0'); // 1 = cả danh mục là thực phẩm bảo vệ sức khoẻ
 addCol('products', 'tpcn', 'INTEGER DEFAULT 0');
+addCol('products', 'preorder', 'INTEGER DEFAULT 0'); // 1 = hàng đặt trước (shop gọi xác nhận ngày giao)
 // Bảng "Thông tin sản phẩm"
 addCol('products', 'responsible', "TEXT DEFAULT ''"); // Tổ chức chịu trách nhiệm về hàng hoá
 addCol('products', 'ages', "TEXT DEFAULT ''");        // Độ tuổi
