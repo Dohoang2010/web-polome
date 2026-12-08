@@ -295,14 +295,18 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
   .bnav span { font-size: 10.5px; color: var(--ink-2); margin-top: 1px; } .bnav a.on span { color: var(--primary); font-weight: 700; }
   .bnav .cart-count { top: -26px; right: auto; left: 52%; }
   .float-zalo { bottom: 76px; right: 12px; width: 48px; height: 48px; }
-  .list-layout, .page-wrap { grid-template-columns: 1fr; }
+  /* minmax(0,1fr): cột không giãn theo hàng chip / ảnh nhỏ cuộn ngang (trước 08/12/2026 trang danh sách rộng tới 5000px trên điện thoại) */
+  .list-layout, .page-wrap { grid-template-columns: minmax(0, 1fr); }
+  .list-layout > *, .page-wrap > *, .pd > *, .cart-layout > * { min-width: 0; }
+  body { overflow-x: clip; } /* chốt chặn cuối: phần nào lỡ tràn cũng không làm điện thoại thu nhỏ cả trang */
   .filters { position: static; display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; }
   .filters h3 { width: 100%; margin: 4px 0 0 !important; } .filters a { background: var(--bg); padding: 5px 10px; font-size: 13px; } .price-form { width: 100%; }
-  .sortbar { flex-wrap: nowrap; overflow-x: auto; } .sortbar a { white-space: nowrap; }
-  .pd { grid-template-columns: 1fr; padding: 14px; gap: 18px; } .pd-info h1 { font-size: 19px; }
+  .price-form input { flex: 1; min-width: 0; }
+  .sortbar { flex-wrap: nowrap; overflow-x: auto; } .sortbar a, .sortbar span { white-space: nowrap; flex: none; }
+  .pd { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 18px; } .pd-info h1 { font-size: 19px; }
   .sticky-buy { display: flex; position: fixed; left: 0; right: 0; bottom: 62px; background: #fff; padding: 10px 14px; gap: 12px; align-items: center; justify-content: space-between; box-shadow: 0 -4px 14px rgba(0,0,0,.08); z-index: 44; }
   .sticky-buy b { color: var(--primary); font-size: 18px; }
-  .cart-layout { grid-template-columns: 1fr; } .summary { position: static; }
+  .cart-layout { grid-template-columns: minmax(0, 1fr); } .summary { position: static; }
   .form-grid { grid-template-columns: 1fr; }
   .cline { grid-template-columns: 64px 1fr; } .cline img { width: 64px; height: 64px; } .cline-r { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
   .timeline li { font-size: 11px; }
