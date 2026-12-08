@@ -1,6 +1,6 @@
 // Nối gói 08 "Đánh giá – Chat – Gọi lại" (modules/cskh) với Polome.
-// Đang dùng: đánh giá sản phẩm + "Gọi lại cho tôi". Chat với shop CHƯA bật cho khách (chờ HTTPS):
-// chỉ ảnh đánh giá được tải lên.
+// Đánh giá sản phẩm, "Gọi lại cho tôi", chat với shop (tin chat nối sang CRM qua src/chat-crm.js).
+// Chỉ ảnh đánh giá được tải lên.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -10,8 +10,13 @@ const { dataFile, imgV } = require('./util');
 
 const UP = path.join(__dirname, '..', 'public', 'uploads', 'danh-gia');
 
+// Mỗi tin chat mới → đẩy sang CRM (src/chat-crm.js)
+const store = createJsonStore(dataFile('cskh'));
+const insert = store.insertMessage;
+store.insertMessage = async m => { const r = await insert(m); require('./chat-crm').push(r); return r; };
+
 module.exports = createCskh({
-  store: createJsonStore(dataFile('cskh')),
+  store,
   config: { ...configFromEnv(process.env), shopName: settings().name, hotline: settings().hotline },
   secrets: secretsFromEnv(process.env),
   hooks: {
@@ -29,3 +34,4 @@ module.exports = createCskh({
     },
   },
 });
+module.exports.store = store;

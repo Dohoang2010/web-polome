@@ -756,3 +756,30 @@ test('Hàng đặt trước: tích trong admin → trang SP và Mua nhanh hiện
   assert.match((await req('GET', '/admin/products/1', { who: 'adm' })).text, /name="preorder"/);
   run('UPDATE products SET preorder = 0 WHERE id = 1');
 });
+
+test('Chat website ↔ CRM: chatApi ds/xem/traLoi/webhook, đẩy tin mới sang CRM', async () => {
+  const K = 'k'.repeat(32), q = s => '/api?action=chatApi&key=' + K + '&' + s;
+  assert.strictEqual((await req('GET', q('viec=ds'))).status, 401, 'chưa đặt khoá = cổng đóng');
+  process.env.POLOME_CSKH_CHAT_API_KEY = K;
+  assert.strictEqual((await req('GET', '/api?action=chatApi&key=sai&viec=ds')).status, 401);
+  assert.strictEqual(JSON.parse((await req('GET', q('viec=webhook&url=' + encodeURIComponent('https://crm.test/api/webhook/web-chat')))).text).ok, true);
+  const sent = [], realFetch = global.fetch;
+  global.fetch = async (u, o) => { if (String(u).startsWith('https://crm.test')) { sent.push({ u, o }); return new Response('{}'); } return realFetch(u, o); };
+  try {
+    const s = JSON.parse((await req('POST', '/api/cskh/chat/send', { json: { text: 'Miến gà bao tiền ạ', page: '/' }, who: 'chat' })).text).s;
+    await new Promise(r => setTimeout(r, 600));
+    const moi = sent.map(x => JSON.parse(x.o.body)).find(b => b.tin.tu === 'khach');
+    assert.ok(moi && moi.su === 'tin_moi' && moi.phien === s && moi.tin.noiDung === 'Miến gà bao tiền ạ');
+    assert.strictEqual(sent[0].o.headers['x-hck-chat-key'], K);
+    const ds = JSON.parse((await req('GET', q('viec=ds'))).text).ds;
+    assert.ok(ds.some(p => p.phien === s && p.chuaDoc >= 1));
+    const tin = JSON.parse((await req('GET', q('viec=xem&phien=' + s))).text).tin;
+    assert.ok(tin.some(t => t.tu === 'khach' && typeof t.luc === 'number'));
+    const tl = JSON.parse((await req('GET', q('viec=traLoi&phien=' + s + '&nv=Polome&noiDung=' + encodeURIComponent('Dạ 435k ạ') + '&dinhKem=' + encodeURIComponent(JSON.stringify({ loai: 'sp', id: 1 }))))).text);
+    assert.ok(tl.ok && tl.tin.tu === 'nv' && tl.tin.dk.loai === 'sp');
+    await new Promise(r => setTimeout(r, 600));
+    assert.ok(sent.map(x => JSON.parse(x.o.body)).some(b => b.su === 'tin_nv'));
+  } finally { global.fetch = realFetch; delete process.env.POLOME_CSKH_CHAT_API_KEY; }
+  assert.match((await req('GET', '/js/data.js')).text, /^window\.PRODUCTS = \[\{"id":"1"/);
+  assert.match((await req('GET', '/product.html?id=1')).location, /^\/san-pham\//);
+});

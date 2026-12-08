@@ -100,6 +100,10 @@ app.use(km.router({ express, hooks: {
 } }));
 app.use(async (req, res, next) => { res.locals.fp = req.path.startsWith('/admin') || req.path.startsWith('/api') ? {} : await km.flashMap(); next(); });
 app.use('/api/crm', require('./src/crm').api); // cổng kết nối CRM (khoá API)
+const chatCrm = require('./src/chat-crm'); // chat website ↔ CRM (chatApi)
+app.get('/api', chatCrm.api);
+app.get('/js/data.js', chatCrm.dataJs);
+app.get('/product.html', chatCrm.productLink);
 const reports = require('./src/bao-cao'); // gói 10: thống kê, nguồn khách, thành viên
 app.use(reports.router({ express, hooks: { ...by('dashboard'), clientIp: req => req.ip } }));
 app.use(require('./src/hang-qua').router({ express, hooks: { // gói 16: hạng khách, chọn vị quà
