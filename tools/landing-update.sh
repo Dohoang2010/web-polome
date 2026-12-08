@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tải / cập nhật các landing chạy quảng cáo từ GitHub vào /opt/polome/landing/:
 #   https://polome.vn/mien-ga/          ← qanh140303-design/mien-ga-landing
-#   https://polome.vn/hexacare-be-gai/  ← qanh140303-design/hexacare-landing
+#   https://polome.vn/hexacare/         ← qanh140303-design/hexacare-landing
 # Chạy trên VPS: sudo -u polome sh /opt/polome/tools/landing-update.sh
 set -e
 B=/opt/polome/landing
@@ -11,4 +11,5 @@ lay() { # thư mục, repo
   echo "$2 đã cập nhật: $(git -C "$D" log -1 --format='%h %s')"
 }
 lay "${LANDING_DIR:-$B/mien-ga}" mien-ga-landing
-lay "${LANDING_HX_DIR:-$B/hexacare-be-gai}" hexacare-landing
+lay "${LANDING_HX_DIR:-$B/hexacare}" hexacare-landing
+rm -rf "$B/hexacare-be-gai" # trang bé gái cũ (trước 08/12/2026), nay là /hexacare/#be

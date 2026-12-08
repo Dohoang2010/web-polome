@@ -581,19 +581,26 @@ test('Landing Miến gà: điền thông tin shop, nút Đặt hàng vào giỏ,
   delete process.env.LANDING_DIR; fs.rmSync(d, { recursive: true, force: true });
 });
 
-test('Landing Hexacare bé gái: gắn pixel, nút Mua tại Polome bỏ vào giỏ, giữ utm khi chuyển', async () => {
+test('Landing Hexacare 4 chai: gắn pixel, nút mua đúng loại vào giỏ, link cũ bé gái chuyển sang, giữ utm', async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'hx-')); process.env.LANDING_HX_DIR = d;
-  fs.mkdirSync(path.join(d, 'css'));
-  fs.writeFileSync(path.join(d, 'css', 'site.css'), 'body{}');
-  fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body><a id="di-mua" href="https://polome.vn/san-pham/x">Mua tại Polome</a></body></html>');
-  const r = await req('GET', '/hexacare-be-gai?utm_source=fb&fbclid=1');
-  assert.strictEqual(r.location, '/hexacare-be-gai/?utm_source=fb&fbclid=1');
-  const t = (await req('GET', '/hexacare-be-gai/')).text;
-  const p = get("SELECT id FROM products WHERE slug = 'dung-dich-ve-sinh-hexacare-be-gai-200ml' AND active = 1");
-  assert.match(t, new RegExp('var id=' + (p ? p.id : 0) + ';')); assert.match(t, /#di-mua/); assert.match(t, /\/thanh-toan/);
-  assert.match((await req('GET', '/hexacare-be-gai/css/site.css')).text, /body/);
+  fs.mkdirSync(path.join(d, 'js'));
+  fs.writeFileSync(path.join(d, 'js', 'site.js'), 'var a=1');
+  fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body><a data-mua-to href="https://polome.vn/san-pham/dung-dich-ve-sinh-hexacare-phap-200ml">Mua</a></body></html>');
+  const db = require('../src/db'), V = JSON.stringify(['Điều tiết – pH 3.6 · 1 chai', 'Điều tiết – pH 3.6 · 2 chai', 'Kháng viêm – pH 5.0 · 1 chai', 'Kháng viêm – pH 5.0 · 2 chai', 'Dịu nhẹ – pH 4.5 · 1 chai'].map(label => ({ label, price: 195000 })));
+  const c = get('SELECT id FROM categories LIMIT 1').id;
+  db.run("INSERT INTO products (name, slug, category_id, price, stock, variants, active) VALUES ('HX thử', 'dung-dich-ve-sinh-hexacare-phap-200ml', ?, 195000, 5, ?, 1)", c, V);
+  const id = get("SELECT id FROM products WHERE slug = 'dung-dich-ve-sinh-hexacare-phap-200ml'").id;
+  try {
+    const sp = require('../src/landing-hexacare').sanPham();
+    assert.deepStrictEqual([sp.cam.v, sp.xanh.v, sp.hong.v, sp.hong.id], [0, 2, 4, id]);
+    assert.strictEqual((await req('GET', '/hexacare?utm_source=fb&fbclid=1')).location, '/hexacare/?utm_source=fb&fbclid=1');
+    assert.strictEqual((await req('GET', '/hexacare-be-gai/?utm_source=fb')).location, '/hexacare/?utm_source=fb#be');
+    const t = (await req('GET', '/hexacare/')).text;
+    assert.match(t, /var SP=\{/); assert.match(t, new RegExp('"cam":\\{"id":' + id + ',"v":0')); assert.match(t, /\/thanh-toan/);
+    assert.match((await req('GET', '/hexacare/js/site.js')).text, /var a/);
+  } finally { db.run('DELETE FROM products WHERE id = ?', id); }
   delete process.env.LANDING_HX_DIR; fs.rmSync(d, { recursive: true, force: true });
-  assert.strictEqual((await req('GET', '/hexacare-be-gai/')).status, 404); // chưa tải landing → 404, không lỗi
+  assert.strictEqual((await req('GET', '/hexacare/')).status, 404); // chưa tải landing → 404, không lỗi
 });
 
 test('Mua nhanh kiểu HCK, chat với shop, khách cũ, flash 0%, thông tin công ty', async () => {
