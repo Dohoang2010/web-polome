@@ -1,4 +1,37 @@
 <%- include('_head') %>
+<div class="card">
+  <h3>🔗 Nhanh.vn <small class="muted">– <%= nh.connected ? '🟢 đã kết nối' : '⚪ chưa kết nối' %></small></h3>
+  <p>Đơn mới trên web <b>tự tạo bên Nhanh</b>; tồn kho Nhanh <b>tự về web</b> 15 phút/lần. Sản phẩm khớp theo mã <b>PLM001-1…</b> (đúng file Excel đã nhập vào Nhanh).</p>
+  <div class="form-2col">
+    <div>
+      <form method="post" action="/admin/nhanh/keys">
+        <label>App ID<input name="appId" value="<%= nh.appId %>" placeholder="trong open.nhanh.vn › Danh sách app"></label>
+        <label>Secret Key <%= nh.hasSecret ? '(đã lưu – để trống nếu không đổi)' : '' %><input name="secretKey" type="password" autocomplete="off"></label>
+        <button class="btn btn-light btn-block">💾 Lưu</button>
+      </form>
+      <p class="hint">Khi tạo app trên Nhanh, Redirect URL điền: <code style="user-select:all">https://polome.vn/admin/nhanh/callback</code></p>
+      <div class="row-btns">
+        <form method="post" action="/admin/nhanh/connect"><button class="btn"><%= nh.connected ? '🔄 Kết nối lại' : '🔗 Kết nối Nhanh' %></button></form>
+        <% if (nh.connected) { %><form method="post" action="/admin/nhanh/off"><button class="btn btn-light" data-confirm="Ngắt kết nối Nhanh?">Ngắt</button></form><% } %>
+      </div>
+      <% if (nh.connected) { %><p class="hint">Mã DN: <%= nh.businessId %><% if (nh.expiredAt) { %> · hết hạn <%= new Date(nh.expiredAt * (nh.expiredAt < 1e12 ? 1000 : 1)).toLocaleDateString('vi-VN') %> (hết hạn thì bấm Kết nối lại)<% } %></p><% } %>
+    </div>
+    <div>
+      <form method="post" action="/admin/nhanh/stock-on" class="row-btns">
+        <input type="hidden" name="on" value="<%= nh.stockOn ? '0' : '1' %>">
+        <span>Lấy tồn kho từ Nhanh: <b><%= nh.stockOn ? '🟢 Bật' : '⚪ Tắt' %></b></span>
+        <button class="btn btn-light btn-sm" <%= nh.connected ? '' : 'disabled' %> <%- nh.stockOn ? '' : 'data-confirm="Chỉ bật khi đã nhập đủ tồn kho bên Nhanh – mã nào bên Nhanh = 0 thì web báo hết hàng. Bật?"' %>><%= nh.stockOn ? 'Tắt' : 'Bật' %></button>
+      </form>
+      <div class="row-btns">
+        <form method="post" action="/admin/nhanh/sync"><button class="btn btn-light btn-sm" <%= nh.connected ? '' : 'disabled' %>>🔄 Đồng bộ ngay</button></form>
+        <% if (nh.failed) { %><form method="post" action="/admin/nhanh/retry"><button class="btn btn-sm">📨 Gửi lại <%= nh.failed %> đơn lỗi</button></form><% } %>
+      </div>
+      <p>Đồng bộ gần nhất: <% if (nh.lastStock) { %><b><%= nh.lastStock.ok ? '✅' : '❌' %></b> <%= nh.lastStock.msg %> <small class="muted">(<%= new Date(nh.lastStock.at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) %>)</small><% } else { %><span class="muted">chưa có</span><% } %></p>
+      <% if (nh.orders.length) { %><table class="table"><tr><th>Đơn</th><th>Gửi Nhanh</th></tr>
+        <% nh.orders.forEach(o => { %><tr><td><%= o.code %></td><td><%= o.ok ? '✅' : '❌' %> <%= o.msg %></td></tr><% }) %></table><% } %>
+    </div>
+  </div>
+</div>
 <div class="form-2col">
   <div>
     <div class="card">

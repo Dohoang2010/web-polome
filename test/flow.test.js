@@ -682,3 +682,48 @@ test('Đo chỉ số: có tab cho bố mẹ (BMI châu Á, calo)', async () => {
   assert.match(h, /data-dcs-tab="bo-me"/); assert.match(h, /do-bo-me\.js/);
   assert.strictEqual((await req('GET', '/js/do-bo-me.js')).status, 200);
 });
+
+test('Nhanh.vn: lưu khoá, đẩy đơn sang Nhanh theo mã PLM, đồng bộ tồn (giả lập API)', async () => {
+  assert.strictEqual((await req('GET', '/admin/crm')).location, '/admin/login');
+  await req('POST', '/admin/nhanh/keys', { body: { appId: '123', secretKey: 'sk' }, who: 'adm' });
+  assert.match((await req('GET', '/admin/crm', { who: 'adm' })).text, /Nhanh\.vn[\s\S]*value="123"/);
+  const c = (await req('POST', '/admin/nhanh/connect', { who: 'adm' })).location;
+  assert.match(c, /^https:\/\/nhanh\.vn\/oauth\?appId=123&returnLink=.*nhanh%2Fcallback/);
+  const nhanh = require('../src/nhanh'), { get, run } = require('../src/db');
+  const o = get('SELECT * FROM orders ORDER BY id DESC LIMIT 1');
+  const items = require('../src/db').all('SELECT * FROM order_items WHERE order_id = ?', o.id);
+  const sent = [], real = global.fetch;
+  global.fetch = async (url, opt) => {
+    if (!String(url).startsWith('https://pos.open.nhanh.vn')) return real(url, opt);
+    sent.push([String(url), opt.body ? JSON.parse(opt.body) : {}]);
+    const ok = d => ({ json: async () => ({ code: 1, ...d }) });
+    if (url.includes('getaccesstoken')) return ok({ data: { accessToken: 'tk', businessId: 9, expiredAt: 2e9, depotIds: [5] } });
+    if (url.includes('product/list')) return ok({ data: items.map((it, i) => {
+      const p = get('SELECT variants FROM products WHERE id = ?', it.product_id), vs = JSON.parse(p.variants || '[]');
+      const vi = Math.max(0, vs.findIndex(v => v.label === it.variant));
+      return { id: 1000 + i, code: nhanh.code(it.product_id, vi, vs.length > 0 && (vs.length > 1 || vs[0].label)), inventory: { available: 7 } };
+    }) });
+    if (url.includes('shipping/location')) return ok({ data: [] });
+    if (url.includes('order/add')) return ok({ data: { id: 555 } });
+    return ok({});
+  };
+  try {
+    await req('GET', '/admin/nhanh/callback?accessCode=abc', { who: 'adm' });
+    assert.ok(nhanh.info().connected);
+    await nhanh.pushOrder(o.code);
+    const add = sent.find(s => s[0].includes('order/add'));
+    assert.ok(add && add[0].includes('appId=123&businessId=9'));
+    assert.strictEqual(add[1].channel.appOrderId, o.code);
+    assert.strictEqual(add[1].shippingAddress.mobile, o.phone);
+    assert.strictEqual(add[1].info.depotId, 5);
+    assert.deepStrictEqual(add[1].products.map(p => p.quantity), items.map(i => i.qty));
+    assert.ok(add[1].products.every(p => p.id >= 1000));
+    assert.match(nhanh.info().orders[0].msg, /555/);
+    // tồn kho: tắt thì không đụng, bật thì lấy từ Nhanh
+    const pid = items[0].product_id, before = get('SELECT stock FROM products WHERE id = ?', pid).stock;
+    await nhanh.syncStock(); assert.strictEqual(get('SELECT stock FROM products WHERE id = ?', pid).stock, before);
+    nhanh.setStockOn(true); await nhanh.syncStock();
+    assert.strictEqual(get('SELECT stock FROM products WHERE id = ?', pid).stock % 7, 0);
+    run('UPDATE products SET stock = ? WHERE id = ?', before, pid);
+  } finally { global.fetch = real; nhanh.disconnect(); nhanh.setStockOn(false); }
+});

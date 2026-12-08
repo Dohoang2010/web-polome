@@ -369,8 +369,20 @@ r.post('/pixel/:i/delete', need('settings'), (req, res) => { const l = pixels();
 
 // Kết nối CRM
 const crm = require('./crm');
-r.get('/crm', need('settings'), (req, res) => res.render('admin/crm', { title: 'Kết nối CRM', c: crm.admin.info(), newKey: '' }));
-r.post('/crm/key', need('settings'), (req, res) => res.render('admin/crm', { title: 'Kết nối CRM', newKey: crm.admin.newKey(), c: crm.admin.info() }));
+const nhanh = require('./nhanh');
+r.get('/crm', need('settings'), (req, res) => res.render('admin/crm', { title: 'Kết nối CRM', c: crm.admin.info(), nh: nhanh.info(), newKey: '' }));
+r.post('/crm/key', need('settings'), (req, res) => res.render('admin/crm', { title: 'Kết nối CRM', newKey: crm.admin.newKey(), c: crm.admin.info(), nh: nhanh.info() }));
+// Nhanh.vn: lưu App ID + Secret → bấm Kết nối (đăng nhập Nhanh) → Nhanh trả về /admin/nhanh/callback
+const nhanhBack = req => (process.env.SITE_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '') + '/admin/nhanh/callback';
+r.post('/nhanh/keys', need('settings'), (req, res) => { nhanh.setKeys(req.body.appId, req.body.secretKey); flash(res, '/admin/crm', 'Đã lưu App ID / Secret Key – bấm "Kết nối Nhanh"'); });
+r.post('/nhanh/connect', need('settings'), (req, res) => { const i = nhanh.info(); if (!i.appId || !i.hasSecret) return flash(res, '/admin/crm', 'Nhập App ID và Secret Key trước'); res.redirect(nhanh.authUrl(nhanhBack(req))); });
+r.get('/nhanh/callback', need('settings'), async (req, res) => {
+  try { await nhanh.getToken(String(req.query.accessCode || '')); flash(res, '/admin/crm', '✅ Đã kết nối Nhanh.vn'); } catch (e) { flash(res, '/admin/crm', e.message); }
+});
+r.post('/nhanh/stock-on', need('settings'), (req, res) => { nhanh.setStockOn(req.body.on === '1'); flash(res, '/admin/crm', req.body.on === '1' ? 'Đã bật lấy tồn kho từ Nhanh' : 'Đã tắt lấy tồn kho'); });
+r.post('/nhanh/sync', need('settings'), async (req, res) => { const x = await nhanh.syncStock(); flash(res, '/admin/crm', (x.ok ? '✅ ' : '❌ ') + x.msg); });
+r.post('/nhanh/retry', need('settings'), async (req, res) => { await nhanh.retryFailed(); flash(res, '/admin/crm', 'Đã gửi lại các đơn lỗi – xem bảng bên dưới'); });
+r.post('/nhanh/off', need('settings'), (req, res) => { nhanh.disconnect(); flash(res, '/admin/crm', 'Đã ngắt kết nối Nhanh'); });
 r.post('/crm/off', need('settings'), (req, res) => { crm.admin.off(); flash(res, '/admin/crm', 'Đã đóng cổng CRM (khoá cũ không dùng được nữa)'); });
 r.post('/crm/webhook', need('settings'), (req, res) => {
   try { crm.admin.setWebhook(req.body.webhook); } catch (e) { return flash(res, '/admin/crm', e.message); }

@@ -74,6 +74,7 @@ async function placeOrder(req, body) {
     require('./aff').orderCreated(req, { code: o.code, phone: o.phone, userId: req.customer && req.customer.id, orderTotal: o.q.total,
       goodsTotal: o.q.subtotal - o.q.discount, items: o.q.lines.map(l => ({ productId: l.id, qty: l.qty, price: l.price, name: l.name, category: cat(l.id) })) });
     require('./crm').notify('order.created', o.code); // báo CRM (nếu đã cài webhook)
+    require('./nhanh').pushOrder(o.code).catch(() => {}); // tạo đơn bên Nhanh.vn (nếu đã kết nối)
     require('./bao-cao').orderCreated(req, { code: o.code }); // gói 10: ghi nguồn khách của đơn
     require('./bao-don').notifyNewOrder(o.code); // gói 15: báo đơn mới cho shop
     return { ok: true, code: o.code, total: o.total, url: `/don-hang/${o.code}?sdt=${cleanPhone(body.phone)}` };
