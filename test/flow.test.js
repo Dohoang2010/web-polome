@@ -404,6 +404,8 @@ test('Gói 10: thống kê + thành viên; CRM đẩy chi tiêu cũ của khách
 test('Gói 12: Cẩm nang (lọc mã độc), SEO từng trang, Menu, sitemap', async () => {
   const j = (u, body) => req('POST', u, { json: body, who: 'adm' }).then(r => JSON.parse(r.text));
   assert.strictEqual((await req('GET', '/cam-nang')).status, 200);
+  const home0 = (await req('GET', '/')).text; // menu mặc định + chân trang có "Cẩm nang"
+  assert.match(home0, /<a href="\/cam-nang" class="">📖 Cẩm nang<\/a>/); assert.match(home0, /<a href="\/cam-nang">Cẩm nang<\/a>/);
   const p = await j('/api/noi-dung/admin/posts', { title: 'Bữa tối 15 phút với miến gà', html: '<p>Nấu nhanh.</p><script>alert(1)</script>', status: 'published' });
   assert.ok(p.ok, JSON.stringify(p));
   const page = (await req('GET', '/cam-nang/bua-toi-15-phut-voi-mien-ga')).text;
