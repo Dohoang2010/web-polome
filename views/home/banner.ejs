@@ -10,7 +10,8 @@
         <% if (b.button) { %><span class="btn"><%= b.button %> →</span><% } %>
       </div>
       <% } %>
-      <img src="<%= imgV(b.image) %>" alt="<%= b.title %>" class="<%= b.title ? '' : 'full' %>" <%= i ? 'loading=lazy' : 'fetchpriority=high' %>>
+      <% const mb = /-pc\.(jpg|jpeg|png|webp)$/.test(b.image) ? b.image.replace(/-pc\.(\w+)$/, '-mb.$1') : ''; /* ảnh ...-pc.jpg có bản điện thoại ...-mb.jpg */ %>
+      <picture><% if (mb) { %><source media="(max-width: 760px)" srcset="<%= imgV(mb) %>"><% } %><img src="<%= imgV(b.image) %>" alt="<%= b.title %>" class="<%= b.title ? '' : 'full' %>" <%= i ? 'loading=lazy' : 'fetchpriority=high' %>></picture>
     </a>
     <% }) %>
     <% if (banners.length > 1) { %><div class="dots"><% banners.forEach((b, i) => { %><button aria-label="Banner <%= i + 1 %>" class="<%= i === 0 ? 'on' : '' %>"></button><% }) %></div><% } %>

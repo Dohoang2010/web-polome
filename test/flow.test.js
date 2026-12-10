@@ -906,3 +906,11 @@ test('Landing Gạc hươu Sumo + Váng sữa canxi + Nước ép Lotte: gói th
     delete process.env[L.env];
   }
 });
+
+test('Banner trang chủ: ảnh ...-pc.jpg tự dùng bản điện thoại ...-mb.jpg', async () => {
+  const { run } = require('../src/db');
+  const id = run("INSERT INTO banners (image, link, position, sort, active) VALUES ('/uploads/thu-bn-pc.jpg', '/12-12', 'hero', -1, 1)").lastInsertRowid;
+  const t = (await req('GET', '/')).text;
+  assert.match(t, /<source media="\(max-width: 760px\)" srcset="\/uploads\/thu-bn-mb\.jpg[^"]*"><img src="\/uploads\/thu-bn-pc\.jpg/);
+  run('DELETE FROM banners WHERE id = ?', id);
+});
