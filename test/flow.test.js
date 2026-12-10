@@ -821,3 +821,34 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   for (const b of bl) { assert.ok(b.tag && b.head, 'khối có nhãn + tiêu đề'); if (b.products.length) assert.ok(r.text.includes(`data-id="${b.products[0].id}" data-go="1"`)); }
   assert.strictEqual((await req('GET', '/1212')).status, 301);
 });
+
+test('Landing Gạc hươu Sumo + Váng sữa canxi: gói theo tên phân loại (đảo thứ tự vẫn đúng), giữ utm, chưa tải → 404', async () => {
+  const { LANDINGS, sanPham } = require('../src/landing-tinh');
+  const db = require('../src/db');
+  const cases = [
+    [LANDINGS[0], ['Thùng 40 gói', '10 gói', '30 gói', '20 gói'], [1, 3, 2, 0]],
+    [LANDINGS[1], ['4 hộp váng sữa', '1 hộp váng sữa canxi + 1 lọ D3K2', '30 gói (không hộp)', '1 hộp 90 gói', '3 hộp váng sữa', '2 hộp váng sữa'], [3, 5, 1, 2, 4, 0]],
+  ];
+  for (const [L, labels, want] of cases) {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-')); process.env[L.env] = d;
+    fs.mkdirSync(path.join(d, 'img'));
+    fs.writeFileSync(path.join(d, 'img', 'a.txt'), 'anh');
+    fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body><button data-mua="g">Mua</button></body></html>');
+    const cu = get('SELECT id, variants, active FROM products WHERE slug = ?', L.slug);
+    const V = JSON.stringify(labels.map((label, i) => ({ label, price: 100000 * (i + 1) })));
+    let id;
+    if (cu) { id = cu.id; db.run('UPDATE products SET variants = ?, active = 1 WHERE id = ?', V, id); }
+    else { db.run("INSERT INTO products (name, slug, category_id, price, stock, variants, active) VALUES ('LP thử', ?, ?, 100000, 5, ?, 1)", L.slug, get('SELECT id FROM categories LIMIT 1').id, V); id = get('SELECT id FROM products WHERE slug = ?', L.slug).id; }
+    try {
+      const sp = sanPham(L);
+      assert.deepStrictEqual(sp.goi.map((g) => g.v), want, L.url);
+      assert.strictEqual((await req('GET', L.url + '?utm_source=fb')).location, L.url + '/?utm_source=fb');
+      const t = (await req('GET', L.url + '/')).text;
+      assert.match(t, /var SP=\{/); assert.match(t, /\/thanh-toan/);
+      assert.strictEqual((await req('GET', L.url + '/img/a.txt')).text, 'anh');
+    } finally { if (cu) db.run('UPDATE products SET variants = ?, active = ? WHERE id = ?', cu.variants, cu.active, id); else db.run('DELETE FROM products WHERE id = ?', id); }
+    fs.rmSync(d, { recursive: true, force: true });
+    assert.strictEqual((await req('GET', L.url + '/')).status, 404);
+    delete process.env[L.env];
+  }
+});
