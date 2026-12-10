@@ -858,12 +858,13 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
 });
 
-test('Landing Gạc hươu Sumo + Váng sữa canxi: gói theo tên phân loại (đảo thứ tự vẫn đúng), giữ utm, chưa tải → 404', async () => {
+test('Landing Gạc hươu Sumo + Váng sữa canxi + Nước ép Lotte: gói theo tên phân loại (đảo thứ tự vẫn đúng), giữ utm, chưa tải → 404', async () => {
   const { LANDINGS, sanPham } = require('../src/landing-tinh');
   const db = require('../src/db');
   const cases = [
     [LANDINGS[0], ['Thùng 40 gói', '10 gói', '30 gói', '20 gói'], [1, 3, 2, 0]],
     [LANDINGS[1], ['4 hộp váng sữa', '1 hộp váng sữa canxi + 1 lọ D3K2', '30 gói (không hộp)', '1 hộp 90 gói', '3 hộp váng sữa', '2 hộp váng sữa'], [3, 5, 1, 2, 4, 0]],
+    [LANDINGS[2], ['Mix vị · Thùng 30 gói', 'Cam – Lê & Hoa chuông · Thùng 30 gói', 'Xanh – Táo & Củ dền · 10 gói', 'Hồng – Nho & Mận · Thùng 30 gói', 'Hồng – Nho & Mận · 10 gói', 'Cam – Lê & Hoa chuông · 10 gói', 'Xanh – Táo & Củ dền · Thùng 30 gói'], [2, 4, 5, 6, 3, 1, 0]],
   ];
   for (const [L, labels, want] of cases) {
     const d = fs.mkdtempSync(path.join(os.tmpdir(), 'lp-')); process.env[L.env] = d;
