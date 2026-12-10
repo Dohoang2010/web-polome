@@ -24,7 +24,7 @@ function products(where, args) {
 const byIds = (ids) => (ids.length ? products(`p.id IN (${ids.map(() => '?').join(',')})`, ids.map(Number)) : []);
 const bySlugs = (slugs) => (slugs.length ? products(`p.slug IN (${slugs.map(() => '?').join(',')})`, slugs) : []);
 
-const live = (x, now) => x && !x.off && !x.hidden && (x.end == null || Number(x.end) > now) && (x.start == null || Number(x.start) <= END);
+const live = (x, now) => x && !x.off && !x.hidden && (x.end == null || Number(x.end) > Math.max(now, START)) && (x.start == null || Number(x.start) <= END);
 
 // Các khối chương trình: { icon, tag, date, title, head, sub, lines[], products[] }
 async function blocks(now = Date.now()) {
@@ -56,7 +56,7 @@ async function blocks(now = Date.now()) {
     const ps = g.scope === 'products' ? byIds(g.mainProducts || []) : [];
     const gift = g.giftName || 'quà';
     const unit = g.unit || 'sản phẩm';
-    const line = (t) => (g.kind === 'count' ? `Mua ${t.min} ${unit} tặng ${t.qty} ${unit}` : `Đơn từ ${money(t.min)} tặng ${t.qty} ${gift}`);
+    const line = (t) => (g.kind === 'count' ? `Mua ${t.min} ${unit} tặng ${t.qty} ${gift}` : `Đơn từ ${money(t.min)} tặng ${t.qty} ${gift}`);
     const t0 = g.tiers[0];
     out.push({ icon: '🎀', tag: g.name.split(/[–-]/)[0].trim().slice(0, 30), date: range(g.start && dm(g.start), g.end && dm(g.end)), title: ps[0] ? ps[0].short_desc || ps[0].name : g.name,
       head: g.kind === 'count' ? `Mua ${t0.min} tặng ${t0.qty}` : `Tặng ${gift}`, sub: g.kind === 'count' ? '' : `cho đơn từ ${money(t0.min)}`,
@@ -67,7 +67,8 @@ async function blocks(now = Date.now()) {
     const it = (f.items || []).filter((i) => Number(i.pct) > 0 || Number(i.price) > 0);
     if (!it.length) continue;
     const top = Math.max(0, ...it.map((i) => Number(i.pct) || 0));
-    out.push({ icon: '⚡', tag: f.name || 'Giá sốc', date: range(f.start && dm(f.start), f.end && dm(f.end)), title: `${it.length} sản phẩm giá sốc`, head: top ? `Giảm đến ${top}%` : 'Giá sốc',
+    const [fTag, ...fRest] = String(f.name || 'Giá sốc').split(/s*[:–]s*/);
+    out.push({ icon: '⚡', tag: fTag.slice(0, 40), date: range(f.start && dm(f.start), f.end && dm(f.end)), title: fRest.join(' – ') || `${it.length} sản phẩm giá sốc`, head: top ? `Giảm đến ${top}%` : 'Giá sốc',
       sub: f.dailyFrom && f.dailyTo && !(f.dailyFrom === '00:00' && f.dailyTo === '23:59') ? `${f.dailyFrom}–${f.dailyTo} mỗi ngày` : '', lines: [], products: byIds([...new Set(it.map((i) => i.productId))]).slice(0, 8) });
   }
   for (const cb of await km.dataStore.listItems('combo')) {

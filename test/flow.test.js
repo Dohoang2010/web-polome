@@ -832,6 +832,15 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   const bl = await ev.blocks();
   for (const b of bl) { assert.ok(b.tag && b.head, 'khối có nhãn + tiêu đề'); if (b.products.length) assert.ok(r.text.includes(`data-id="${b.products[0].id}" data-go="1"`)); }
   assert.strictEqual((await req('GET', '/1212')).status, 301);
+  // chỉ hiện chương trình chạy trong ngày 12/12: quà ngày thường nghỉ đúng 12/12 thì không hiện; quà theo thùng ghi đúng tên quà
+  const km = require('../src/khuyen-mai'); await km.ready;
+  const g = (id, start, end, x = {}) => ({ id, name: id.replace(/-/g, ' '), start, end, off: false, kind: 'count', scope: 'products', mainProducts: [1], unit: 'thùng', factors: {}, tiers: [{ min: 1, qty: 5 }], giftName: 'gói quà thử', giftOptions: [{ label: 'quà' }], ...x });
+  await km.dataStore.upsertItem('gift', g('t-ngay-thuong', ev.START - 864e5, ev.START));
+  await km.dataStore.upsertItem('gift', g('t-ngay-1212', ev.START, ev.END + 1));
+  const bl2 = await ev.blocks(ev.START - 3600e3);
+  assert.ok(!bl2.some(b => b.tag === 't ngay thuong'), 'quà ngày thường (hết lúc 12/12 bắt đầu) không lên trang 12.12');
+  const b12 = bl2.find(b => b.tag === 't ngay 1212'); assert.ok(b12 && b12.lines[0] === 'Mua 1 thùng tặng 5 gói quà thử', 'quà theo thùng ghi tên quà');
+  await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
 });
 
 test('Landing Gạc hươu Sumo + Váng sữa canxi: gói theo tên phân loại (đảo thứ tự vẫn đúng), giữ utm, chưa tải → 404', async () => {
