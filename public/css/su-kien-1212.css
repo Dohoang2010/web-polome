@@ -21,7 +21,7 @@
 @keyframes ev12glow { from { filter: drop-shadow(0 4px 0 rgba(124, 45, 18, .45)); } to { filter: drop-shadow(0 4px 0 rgba(124, 45, 18, .45)) drop-shadow(0 0 18px rgba(255, 214, 92, .75)); } }
 @media (prefers-reduced-motion: reduce) { .ev12-rays, .ev12-sw, .ev12-big { animation: none; } }
 @media (max-width: 1100px) { .ev12-gifts { width: 170px; opacity: .55; } .ev12-hang { right: 150px; width: 130px; } }
-@media (max-width: 900px) { .ev12-notes { max-width: none; } .ev12-rays { left: 50%; top: 170px; transform: translate(-50%, -50%); animation: none; } .ev12-gifts { display: none; } .ev12-hang { right: 4px; width: 110px; opacity: .9; } }
+@media (max-width: 900px) { .ev12-rays { left: 50%; top: 170px; transform: translate(-50%, -50%); animation: none; } .ev12-gifts { display: none; } .ev12-hang { right: 4px; width: 110px; opacity: .9; } }
 .ev12-poster { background: linear-gradient(180deg, #C81E1E, #E8432F); border: 2px solid rgba(255, 224, 138, .5); border-radius: 18px; padding: 14px 12px 10px; text-align: center; box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .06); }
 .ev12-poster-top span { display: inline-block; background: #fff; color: var(--primary); font-weight: 800; font-size: 11px; border-radius: 99px; padding: 2px 10px; }
 .ev12-poster-top small { display: block; font-style: italic; margin-top: 6px; color: #FFE7C2; }
@@ -85,3 +85,5 @@
   .ev12-boxes i { min-width: 50px; }
   .ev12-kicker { font-size: 26px; }
 }
+/* điện thoại / máy tính bảng: đặt cuối file để thắng các rule gốc */
+@media (max-width: 900px) { .ev12-notes { max-width: none; } .ev12-conf { display: none; } }
