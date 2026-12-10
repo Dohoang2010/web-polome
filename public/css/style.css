@@ -369,9 +369,9 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 /* Menu chính (máy tính): mỗi nút một màu nền, trải đủ chiều ngang; rê chuột xổ sản phẩm */
 .nav-dd { display: contents; } .nav-pop { display: none; }
 @media (min-width: 761px) {
-  .nav-in { gap: 8px; padding: 8px 16px; position: relative; overflow: visible; }
+  .nav-in { gap: 6px; padding: 8px 16px; position: relative; overflow: visible; }
   .nav-dd { display: flex; flex: 1 1 auto; }
-  .nav-in > a, .nav-dd > a { flex: 1 1 auto; text-align: center; padding: 9px 10px; border: 0; border-radius: 10px; background: var(--nb, #FDEEE9); }
+  .nav-in > a, .nav-dd > a { flex: 1 1 auto; text-align: center; padding: 9px 8px; border: 0; border-radius: 10px; background: var(--nb, #FDEEE9); }
   .nav-in > :nth-child(6n+2) { --nb: #FFF3D6; } .nav-in > :nth-child(6n+3) { --nb: #E3EEFB; } .nav-in > :nth-child(6n+4) { --nb: #FCE4EC; }
   .nav-in > :nth-child(6n+5) { --nb: #E6F4EA; } .nav-in > :nth-child(6n) { --nb: #EFE8FB; }
   .nav-in > a.on, .nav-in > a:hover, .nav-dd > a.on, .nav-dd:hover > a { background: var(--primary); color: #fff; }
@@ -468,7 +468,7 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 /* Tab 12.12 trên menu (10/12/2026) */
 .nav-in a.nav-1212 { color: #fff; background: linear-gradient(135deg, #7C3AED, #6366F1); border-radius: 10px; margin: 4px 4px; padding: 7px 13px; border-bottom: 0; }
 .nav-in a.nav-1212:hover, .nav-in a.nav-1212.on { color: #FFE08A; }
-.nav-in a.nav-ct { color: #fff; background: linear-gradient(135deg, #EF4444, #F97316); border-radius: 10px; margin: 4px 4px; padding: 7px 13px; border-bottom: 0; font-weight: 700; }
+.nav-in a.nav-ct { color: #fff; background: linear-gradient(135deg, #EF4444, #F97316); border-radius: 10px; margin: 0; padding: 7px 13px; border-bottom: 0; font-weight: 700; }
 .nav-in a.nav-ct:hover { color: #FFE08A; }
 /* Dải 12.12 dưới menu (10/12/2026) – nổi bật như mẫu, hiện cả trên điện thoại */
 .sub1212 { background: #fff; border-top: 2px solid #F3A07E; border-bottom: 1px solid var(--line); }
