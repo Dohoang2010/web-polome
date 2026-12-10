@@ -1,6 +1,6 @@
 // Trang sự kiện "Ngày đôi 12.12" (10/12/2026): https://polome.vn/12-12
 // Đầu trang: đếm ngược tới 12/12. Phía dưới: TỰ liệt kê các chương trình đang chạy thật trên web
-// (CTKM Foods, quà tặng theo số lượng, giá sốc có giảm thật, combo, mã giảm giá công khai) kèm sản phẩm.
+// (CTKM Foods, quà tặng theo số lượng, giá sốc có giảm thật, combo) kèm sản phẩm.
 // Không có luật giá riêng: giá / quà vẫn do máy chủ tính lúc vào giỏ (src/shop.js, khuyen-mai, ctkm).
 const express = require('express');
 const { all } = require('./db');
@@ -75,9 +75,7 @@ async function blocks(now = Date.now()) {
     const ids = (cb.items || cb.products || []).map((i) => (typeof i === 'object' ? i.productId : i)).filter(Boolean);
     out.push({ icon: '🧺', tag: 'Combo', date: range(cb.start && dm(cb.start), cb.end && dm(cb.end)), title: cb.name, head: cb.price ? money(cb.price) : 'Combo ưu đãi', lines: [cb.description].filter(Boolean), products: byIds(ids) });
   }
-  const codes = (await km.dataStore.listItems('coupon')).filter((x) => !x.off && x.scope === 'shop' && (x.end == null || Number(x.end) > now) && !x.firstOrderOnly);
-  if (codes.length) out.push({ icon: '🏷️', tag: 'Mã giảm giá', date: '', title: 'Nhập mã ở bước thanh toán', head: codes.length === 1 ? codes[0].code : `${codes.length} mã giảm giá`,
-    lines: codes.map((x) => `${x.code}: ${x.description || x.name}`), products: [] });
+  // Mã giảm giá KHÔNG hiện trên trang 12.12 (chủ shop bỏ 10/12/2026); mã vẫn dùng được ở bước thanh toán.
   return out;
 }
 
@@ -87,7 +85,7 @@ router.get(URL, async (req, res, next) => {
   try {
     const now = Date.now();
     const st = now < START ? 'soon' : now <= END ? 'on' : 'ended';
-    res.render('su-kien-1212', { title: 'Ngày đôi 12.12 – Sale cuối năm', desc: 'Ngày đôi 12.12 tại Polome: tổng hợp ưu đãi đang chạy – Miến gà, Bò xuyên tiêu, quà tặng, mã giảm giá.',
+    res.render('su-kien-1212', { title: 'Ngày đôi 12.12 – Sale cuối năm', desc: 'Ngày đôi 12.12 tại Polome: tổng hợp ưu đãi đang chạy – Miến gà, Bò xuyên tiêu, quà tặng.',
       st, start: new Date(START).toISOString(), end: new Date(END).toISOString(), blocks: await blocks(now), extraCss: ['/css/su-kien-1212.css?v=1'] });
   } catch (e) { next(e); }
 });
