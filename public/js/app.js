@@ -72,11 +72,14 @@
   const gMain = $('#gMain');
   $$('.g-thumbs button').forEach(b => b.addEventListener('click', () => { gMain.src = b.dataset.src; $$('.g-thumbs button').forEach(x => x.classList.toggle('on', x === b)); }));
   let vi = 0;
+  // Ảnh phân loại: phân loại chưa có ảnh riêng → về ảnh chính (không giữ ảnh của phân loại bấm trước)
+  const gMain0 = gMain && gMain.getAttribute('src'), coAnhPL = !!$('.variants button[data-img]');
   $$('.variants button').forEach(b => b.addEventListener('click', () => {
     vi = Number(b.dataset.i); $$('.variants button').forEach(x => x.classList.toggle('on', x === b));
     const p = Number(b.dataset.price), o = Number(b.dataset.old);
     $('#pPrice').textContent = money(p); $('#pOld').textContent = o > p ? money(o) : ''; const s = $('#sPrice'); if (s) s.textContent = money(p);
-    if (b.dataset.img && gMain) { gMain.src = b.dataset.img; $$('.g-thumbs button').forEach(x => x.classList.toggle('on', x.dataset.src === b.dataset.img)); }
+    const im = b.dataset.img || (coAnhPL ? gMain0 : '');
+    if (im && gMain) { gMain.src = im; $$('.g-thumbs button').forEach(x => x.classList.toggle('on', x.dataset.src === im)); }
   }));
   const qtyIn = $('#pQty');
   $$('.qty button[data-d]').forEach(b => b.addEventListener('click', () => { qtyIn.value = Math.max(1, Math.min(Number(qtyIn.max) || 99, (Number(qtyIn.value) || 1) + Number(b.dataset.d))); }));
