@@ -840,6 +840,8 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   if (Date.now() <= ev.END) assert.match(r.text, /data-countdown data-end="2026-12-1\dT/);
   const bl = await ev.blocks();
   for (const b of bl) { assert.ok(b.tag && b.head, 'khối có nhãn + tiêu đề'); if (b.products.length) assert.ok(r.text.includes(`data-id="${b.products[0].id}" data-go="1"`)); }
+  const tl = [...r.text.matchAll(/class="ev12-ti"><img src="([^"]+)"/g)].map(m => m[1]);
+  assert.ok(tl.length <= 6 && new Set(tl).size === tl.length, 'poster: các ô không lặp sản phẩm');
   assert.strictEqual((await req('GET', '/1212')).status, 301);
   // chỉ hiện chương trình chạy trong ngày 12/12: quà ngày thường nghỉ đúng 12/12 thì không hiện; quà theo thùng ghi đúng tên quà
   const km = require('../src/khuyen-mai'); await km.ready;
