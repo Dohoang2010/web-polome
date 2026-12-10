@@ -13,10 +13,14 @@ const DEFAULT = {
   mienGiftFrom: 5, mienGift: '1 hộp Miến gà sấy thăng hoa',
   combo: [[3, 8], [4, 10]],                              // combo Bò + Miến: [từ tổng số món (gói Bò + thùng Miến), % giảm]; 1 Bò + 1 Miến = Bò giá gốc + Miến giá thùng combo
   saleDay: false, saleGift: '1 lọ muối xuyên tiêu',      // bật "Hôm nay là ngày sale" → tặng thêm
+  saleDates: '2026-12-12',                               // ngày sale tự bật (YYYY-MM-DD, cách nhau dấu phẩy) – không cần bấm tay
 };
 const cfg = () => ({ ...DEFAULT, ...(settings().ctkm_foods || {}) });
 const today = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).slice(0, 10);
 const active = c => c.on && (!c.from || today() >= c.from) && (!c.to || today() <= c.to);
+// Ngày sale: bấm tay ở Admin, hoặc hôm nay trùng 1 ngày trong saleDates
+const saleDates = c => String(c.saleDates || '').split(/[\s,;]+/).filter(Boolean);
+const saleToday = c => !!c.saleDay || saleDates(c).includes(today());
 const tier = (list, n) => list.filter(([min]) => n >= min).reduce((v, [, x]) => x, null);
 // "2 gói", "2 thùng miến" → 2; không có số → 1
 const unitsOf = label => { const m = String(label || '').match(/^\s*(\d+)/); return m ? Number(m[1]) : 1; };
@@ -49,9 +53,9 @@ function apply(q, lines) {
   if (mienN && !boN) { const f = tier(c.mienShip, mienN); if (f !== null && f < q.shipping) ship = f; }
   const gifts = [];
   if (mienN >= c.mienGiftFrom && c.mienGift) gifts.push(c.mienGift);
-  if (c.saleDay && c.saleGift) gifts.push(c.saleGift + ' (ngày sale)');
+  if (saleToday(c) && c.saleGift) gifts.push(c.saleGift + ' (ngày sale)');
   if (!discount && ship === null && !gifts.length) return null;
   return { name: c.name, discount: Math.round(discount), ship, gifts, text: [text, ship !== null ? `phí ship ${ship ? ship.toLocaleString('vi-VN') + '₫' : 'miễn phí'}` : '', gifts.length ? 'tặng ' + gifts.join(' + ') : ''].filter(Boolean).join(' · ') };
 }
 
-module.exports = { DEFAULT, cfg, active, apply, unitsOf, save: c => saveSettings({ ctkm_foods: c }) };
+module.exports = { DEFAULT, cfg, active, saleDates, saleToday, apply, unitsOf, save: c => saveSettings({ ctkm_foods: c }) };

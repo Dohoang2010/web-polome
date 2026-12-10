@@ -47,7 +47,7 @@ async function blocks(now = Date.now()) {
       out.push({ icon: '🎁', tag: 'Combo Bò + Miến', date, title: 'Combo khởi đầu cho cả nhà', head: money(bo[0].price + c.mienPrice2), sub: '1 gói Bò + 1 thùng Miến',
         lines: [...(c.combo || []).map(([n, pct]) => `Tổng ${n} món trở lên (gói Bò + thùng Miến) giảm ${pct}%`)], products: [mien[0], bo[0]] });
     }
-    if (c.saleDay && c.saleGift) out.push({ icon: '🧂', tag: 'Quà ngày sale', date: 'Hôm nay', title: 'Quà tặng kèm đơn Foods', head: `Tặng ${c.saleGift}`, lines: ['Áp dụng cùng các ưu đãi Foods ở trên'], products: [] });
+    if ((c.saleDay || ctkm.saleDates(c).includes('2026-12-12')) && c.saleGift) out.push({ icon: '🧂', tag: 'Quà ngày sale', date: c.saleDay ? 'Hôm nay' : '12/12', title: 'Quà tặng kèm đơn Foods', head: `Tặng ${c.saleGift}`, lines: ['Áp dụng cùng các ưu đãi Foods ở trên'], products: [] });
   }
   const km = require('./khuyen-mai');
   await km.ready;

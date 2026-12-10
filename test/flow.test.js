@@ -540,7 +540,7 @@ test('Trang Giới thiệu có banner miến dẫn tới sản phẩm', async ()
 
 test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song song với mã giảm giá', async () => {
   const ctkm = require('../src/ctkm'), { saveSettings } = require('../src/db');
-  saveSettings({ ctkm_foods: { on: true, from: '', to: '' } });
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '', saleDates: '' } }); // saleDates rỗng: bài không phụ thuộc ngày chạy
   const B = 'bo-xuyen-tieu-chef-hai-200g', M = 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai';
   const bo = (variant, price, qty = 1) => ({ slug: B, variant, price, qty }), mien = (qty, variant = '1 thùng miến', price = 435000) => ({ slug: M, variant, price, qty });
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói 200g', 339000), mien(1)]).discount, 45000, '1 Bò + 1 Miến = 729k');
@@ -552,9 +552,17 @@ test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song s
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói', 339000, 5)]).discount, 169500, '5 gói Bò −10%');
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('2 gói', 678000), mien(1)]).discount, Math.round((678000 + 435000) * 0.08), 'combo 3 món −8%');
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [mien(1)]), null);
+  // ngày sale tự bật theo saleDates (12/12: tặng thêm lọ muối, không cần bấm tay)
+  const homNay = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).slice(0, 10);
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '', saleDates: `2020-01-01, ${homNay}` } });
+  assert.ok(ctkm.saleToday(ctkm.cfg()), 'hôm nay nằm trong saleDates');
+  assert.ok(ctkm.apply({ shipping: 30000 }, [mien(1)]).gifts.some(g => /muối/.test(g)), 'ngày sale tặng muối');
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '', saleDates: '2020-01-01' } });
+  assert.ok(!ctkm.saleToday(ctkm.cfg()), 'ngày thường không tặng muối');
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '', saleDates: '' } });
   // qua /api/quote: CTKM lợi hơn mã POLOME10 → chỉ áp CTKM, bỏ mã
   const p = get('SELECT slug, id, price FROM products WHERE priority = 100');
-  saveSettings({ ctkm_foods: { on: true, from: '', to: '', mienSlug: p.slug, mienPrice2: Math.round(p.price / 2) } });
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '', mienSlug: p.slug, mienPrice2: Math.round(p.price / 2), saleDates: '' } });
   const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 3 }], coupon: 'POLOME10' } })).text);
   assert.ok(q.ctkm, 'có CTKM'); assert.strictEqual(q.coupon, ''); assert.strictEqual(q.discount, q.ctkm.discount);
   assert.strictEqual(q.total, q.subtotal - q.discount + q.shipping);
