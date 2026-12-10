@@ -812,7 +812,11 @@ test('Ảnh phân loại: admin chọn ảnh cho phân loại → trang SP có d
 test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang chạy kèm sản phẩm', async () => {
   const ev = require('../src/su-kien-1212');
   const home = (await req('GET', '/')).text;
-  if (ev.navOn()) assert.match(home, /href="\/12-12" class="nav-1212/);
+  if (ev.navOn()) {
+    const nav = home.slice(home.indexOf('nav-in"'));
+    assert.ok(nav.indexOf('>Tất cả<') < nav.indexOf('class="nav-1212') && nav.indexOf('class="nav-1212') < nav.indexOf('href="/danh-muc/'), 'tab 12.12 đứng ngay sau Tất cả');
+    assert.match(home, /class="sub1212"/); // dải 12.12 dưới menu
+  }
   const r = await req('GET', '/12-12');
   assert.strictEqual(r.status, 200);
   assert.match(r.text, /Ngày đôi/); assert.match(r.text, /class="ev12-big">12\.12</);

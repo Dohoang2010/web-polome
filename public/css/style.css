@@ -468,3 +468,15 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 /* Tab 12.12 trên menu (10/12/2026) */
 .nav-in a.nav-1212 { color: #fff; background: linear-gradient(135deg, #7C3AED, #6366F1); border-radius: 10px; margin: 4px 4px; padding: 7px 13px; border-bottom: 0; }
 .nav-in a.nav-1212:hover, .nav-in a.nav-1212.on { color: #FFE08A; }
+/* Dải 12.12 dưới menu (10/12/2026) – nổi bật như mẫu, hiện cả trên điện thoại */
+.sub1212 { background: #fff; border-top: 2px solid #F3A07E; border-bottom: 1px solid var(--line); }
+.sub1212-in { display: flex; align-items: center; gap: 22px; min-height: 46px; }
+.sub1212 a { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; padding: 10px 6px; border-bottom: 2.5px solid transparent; }
+.sub1212-home { color: var(--primary); }
+.sub1212-home.on { border-color: var(--primary); }
+.sub1212-ev { color: var(--red); }
+.sub1212-ev b { color: #FFE08A; background: linear-gradient(135deg, #E8432F, #B91C1C); border-radius: 8px; padding: 4px 11px; box-shadow: 0 4px 12px rgba(217, 58, 42, .35); animation: sub1212 1.8s ease-in-out infinite; }
+.sub1212-ev.on, .sub1212-ev:hover { color: var(--red); border-color: var(--red); }
+@keyframes sub1212 { 50% { transform: scale(1.07); box-shadow: 0 6px 18px rgba(217, 58, 42, .5); } }
+@media (prefers-reduced-motion: reduce) { .sub1212-ev b { animation: none; } }
+@media (max-width: 760px) { .sub1212-in { gap: 14px; min-height: 42px; } .sub1212 a { font-size: 14px; padding: 8px 2px; } }
