@@ -12,9 +12,10 @@
 .ev12-poster-top em { display: inline-block; font-style: normal; font-weight: 800; font-size: 12px; background: #FFD45C; color: #7C2D12; border-radius: 6px; padding: 2px 10px; margin: 4px 0 10px; }
 .ev12-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .ev12-tile { background: #FFF5EE; border-radius: 10px; padding: 4px 4px 5px; color: var(--ink); font-size: 10px; line-height: 1.25; }
-.ev12-tile img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 7px; display: block; margin-bottom: 3px; background: #fff; }
+.ev12-ti { display: block; aspect-ratio: 1.15; overflow: hidden; border-radius: 7px; margin-bottom: 4px; background: #F8D6CF; }
+.ev12-ti img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.55); transform-origin: 63% 66%; } /* bìa Polome: phóng vào giữa bục, bỏ chữ + ô cam kết */
 .ev12-tile span { display: block; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ev12-tile b { display: block; color: #C81E1E; font-size: 10.5px; }
+.ev12-tile b { display: block; color: #C81E1E; font-size: 10.5px;  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .ev12-poster-foot { margin: 8px 0 0; font-size: 10px; color: #FFE7C2; }
 .ev12-state { display: inline-block; background: #FFE08A; color: #9A3412; font-weight: 700; font-size: 13px; border-radius: 99px; padding: 4px 12px; }
 .ev12-state--on { background: #fff; color: #C81E1E; }
