@@ -16,6 +16,7 @@ const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => {
 
 // Trang chủ
 r.get('/', async (req, res) => {
+  if (require('./su-kien-1212').dayVe(req, res)) return; // khách mới → trang 12.12 (đến hết 12/12)
   const cats = res.locals.cats;
   const ageHtml = await require('./loc-ship').homeAgeChooser(); // gói 04: Chọn sản phẩm theo tuổi bé
   const flashHtml = await require('./khuyen-mai').flashBlockHtml(); // gói 09: flash sale có giờ thật

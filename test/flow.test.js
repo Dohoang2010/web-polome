@@ -15,7 +15,7 @@ require('../src/db').saveSettings({ ctkm_foods: { on: false } }); // các bài c
 let base, server;
 const jar = {};
 async function req(method, url, { body, json, who = 'guest', form } = {}) {
-  const headers = { cookie: jar[who] || '' };
+  const headers = { cookie: ['v1212=1', jar[who]].filter(Boolean).join('; ') }; // v1212: coi như đã xem trang 12.12 → trang chủ không tự chuyển (bài riêng kiểm dayVe)
   let payload;
   if (json) { headers['content-type'] = 'application/json'; payload = JSON.stringify(json); }
   else if (body) { headers['content-type'] = 'application/x-www-form-urlencoded'; payload = new URLSearchParams(body).toString(); }
@@ -856,6 +856,17 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   const bn = (await ev.blocks(ev.START - 3600e3)).find(b => b.tag === 'TNhieu'); assert.strictEqual(bn && bn.title, 'Đơn mỹ phẩm tặng quà');
   await km.dataStore.deleteItem('gift', 't-nhieu');
   await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
+});
+
+test('Khách mới vào trang chủ → tự sang trang 12.12 một lần; có cookie / bot / sau sự kiện thì không', () => {
+  const ev = require('../src/su-kien-1212');
+  const mk = (cookie, ua = 'Mozilla/5.0 (iPhone)', url = '/?utm_source=fb') => ({ method: 'GET', originalUrl: url, headers: { cookie }, get: () => ua });
+  const res = () => { const o = { ck: null, to: null, set() { return o; }, cookie(k, v) { o.ck = [k, v]; return o; }, redirect(c, u) { o.to = [c, u]; } }; return o; };
+  const r1 = res(); assert.strictEqual(ev.dayVe(mk(''), r1, ev.START - 3600e3), true);
+  assert.deepStrictEqual(r1.to, [302, '/12-12?utm_source=fb']); assert.deepStrictEqual(r1.ck, ['v1212', '1']);
+  assert.strictEqual(ev.dayVe(mk('a=1; v1212=1'), res(), ev.START), false, 'đã chuyển 1 lần → thôi');
+  assert.strictEqual(ev.dayVe(mk('', 'Googlebot/2.1'), res(), ev.START), false, 'bot tìm kiếm không bị chuyển');
+  assert.strictEqual(ev.dayVe(mk(''), res(), ev.END + 1), false, 'hết 12/12 → tắt');
 });
 
 test('Landing Gạc hươu Sumo + Váng sữa canxi + Nước ép Lotte: gói theo tên phân loại (đảo thứ tự vẫn đúng), giữ utm, chưa tải → 404', async () => {

@@ -81,14 +81,26 @@ async function blocks(now = Date.now()) {
 }
 
 const router = express.Router();
+// Khách MỚI vào trang chủ → tự chuyển sang trang 12.12 (chủ shop yêu cầu 10/12/2026). Mỗi khách 1 lần (cookie v1212),
+// tự tắt sau khi sự kiện kết thúc; không chuyển máy tìm kiếm / bot xem trước link. Trang khác (sản phẩm, landing) không bị đụng.
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i;
+const daXem = (req) => /(?:^|;\s*)v1212=1/.test(req.headers.cookie || '');
+const ghiNho = (res) => res.cookie('v1212', '1', { maxAge: 30 * 864e5, sameSite: 'lax', path: '/' });
+function dayVe(req, res, now = Date.now()) {
+  if (now > END || req.method !== 'GET' || daXem(req) || BOT.test(req.get('user-agent') || '')) return false;
+  ghiNho(res); res.set('Cache-Control', 'no-store');
+  const q = req.originalUrl.indexOf('?'); res.redirect(302, URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
+  return true;
+}
 router.get(['/1212', '/12.12'], (req, res) => res.redirect(301, URL));
 router.get(URL, async (req, res, next) => {
   try {
     const now = Date.now();
+    if (!daXem(req)) ghiNho(res); // đã thấy trang 12.12 → về trang chủ không bị chuyển lại
     const st = now < START ? 'soon' : now <= END ? 'on' : 'ended';
     res.render('su-kien-1212', { title: 'Ngày đôi 12.12 – Sale cuối năm', desc: 'Ngày đôi 12.12 tại Polome: tổng hợp ưu đãi đang chạy – Miến gà, Bò xuyên tiêu, quà tặng.',
       st, start: new Date(START).toISOString(), end: new Date(END).toISOString(), blocks: await blocks(now), extraCss: ['/css/su-kien-1212.css?v=8'] });
   } catch (e) { next(e); }
 });
 
-module.exports = { router, navOn, blocks, START, END, URL };
+module.exports = { router, navOn, blocks, dayVe, START, END, URL };
