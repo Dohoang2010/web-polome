@@ -87,7 +87,7 @@ router.get(URL, async (req, res, next) => {
     const now = Date.now();
     const st = now < START ? 'soon' : now <= END ? 'on' : 'ended';
     res.render('su-kien-1212', { title: 'Ngày đôi 12.12 – Sale cuối năm', desc: 'Ngày đôi 12.12 tại Polome: tổng hợp ưu đãi đang chạy – Miến gà, Bò xuyên tiêu, quà tặng.',
-      st, start: new Date(START).toISOString(), end: new Date(END).toISOString(), blocks: await blocks(now), extraCss: ['/css/su-kien-1212.css?v=4'] });
+      st, start: new Date(START).toISOString(), end: new Date(END).toISOString(), blocks: await blocks(now), extraCss: ['/css/su-kien-1212.css?v=5'] });
   } catch (e) { next(e); }
 });
 
