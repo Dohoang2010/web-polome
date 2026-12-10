@@ -48,6 +48,7 @@ km.ready = (async () => {
   }
 })();
 
+km.dataStore = store; // trang 12.12 đọc danh sách chương trình (chỉ đọc)
 module.exports = km;
 
 // Giá đang hiện khi có flash sale: { idSảnPhẩm: [ {price, strike, pctOff, flash} theo từng phân loại ] } – chỉ sản phẩm đang flash sale

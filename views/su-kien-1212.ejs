@@ -1,0 +1,66 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap ev12">
+  <nav class="crumbs"><a href="/">🏠 Trang chủ</a> / <span class="ev12-crumb"><b>🎁 12.12</b> Ngày đôi</span></nav>
+
+  <section class="ev12-hero">
+    <div class="ev12-poster" aria-hidden="true">
+      <div class="ev12-poster-top"><span>Polome</span><small>Ngày đôi cuối năm</small><b>12.12</b><em>Sale cho cả nhà</em></div>
+      <div class="ev12-tiles">
+        <% blocks.filter(b => b.products.length).slice(0, 6).forEach(b => { %>
+        <div class="ev12-tile"><img src="<%= b.products[0].image %>" alt="" loading="lazy" width="120" height="120"><span><%= b.tag %></span><b><%= b.head %></b></div>
+        <% }) %>
+      </div>
+      <p class="ev12-poster-foot">Kiểm tra hàng rồi mới trả tiền</p>
+    </div>
+    <div class="ev12-hero-txt">
+      <span class="ev12-state ev12-state--<%= st %>"><%= st === 'soon' ? '⏰ Sắp diễn ra' : st === 'on' ? '🔥 Đang diễn ra' : 'Đã kết thúc' %></span>
+      <p class="ev12-kicker">Ngày đôi</p>
+      <h1 class="ev12-big">12.12</h1>
+      <p class="ev12-slogan">Sale cuối năm cho cả nhà</p>
+      <% if (st !== 'ended') { %>
+      <div class="ev12-count"><span><%= st === 'soon' ? 'Bắt đầu sau' : 'Kết thúc sau' %></span>
+        <span class="ev12-boxes" data-countdown data-end="<%= st === 'soon' ? start : end %>"><i><b>00</b><small>giờ</small></i><i><b>00</b><small>phút</small></i><i><b>00</b><small>giây</small></i></span>
+      </div>
+      <% } %>
+      <ul class="ev12-notes">
+        <li>Ưu đãi bên dưới là các chương trình đang chạy trên web – giá và quà được tính tự động khi bạn thêm vào giỏ.</li>
+        <li>Ưu đãi giảm giá / quà không cộng dồn với nhau – mỗi đơn 1 chương trình, web tự chọn mức có lợi nhất cho bạn.</li>
+        <li>Kiểm tra hàng rồi mới trả tiền · Freeship đơn từ <%= money(site.freeship_min || 500000) %>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <% if (!blocks.length) { %><p class="box">Các chương trình ưu đãi đang được cập nhật – bạn quay lại sau nhé.</p><% } %>
+  <div class="ev12-grid">
+    <% blocks.forEach((b, i) => { %>
+    <section class="ev12-card<%= b.products.length > 1 ? ' ev12-card--wide' : '' %><%= b.products.length ? '' : ' ev12-card--txt' %>" style="--c:<%= ['#E8432F','#F0A21A','#8B5CF6','#0EA5A4','#EC4899','#2563EB'][i % 6] %>">
+      <div class="ev12-info">
+        <div class="ev12-pills"><span class="ev12-ico"><%= b.icon %></span><span class="ev12-tag"><%= b.tag %></span><% if (b.date) { %><span class="ev12-date"><%= b.date %></span><% } %></div>
+        <h2><%= b.title %></h2>
+        <p class="ev12-head"><%= b.head %></p><% if (b.sub) { %><p class="ev12-sub"><%= b.sub %></p><% } %>
+        <% if (b.lines.length) { %><ul class="ev12-ticks"><% b.lines.forEach(l => { %><li><%= l %></li><% }) %></ul><% } %>
+      </div>
+      <% if (b.products.length) { %>
+      <div class="ev12-prods">
+        <% b.products.forEach(p => { const _f = fp[p.id] && fp[p.id][0]; const pr = _f && _f.flash ? _f.price : p.minPrice; %>
+        <article class="ev12-p">
+          <a href="/san-pham/<%= p.slug %>" class="ev12-pimg"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300"></a>
+          <div class="ev12-pbody">
+            <% if (p.brand || p.cat_name) { %><small class="ev12-brand"><%= p.brand || p.cat_name %></small><% } %>
+            <a href="/san-pham/<%= p.slug %>" class="ev12-pname"><%= p.short_desc || p.name %></a>
+            <div class="ev12-pmeta"><%= p.sold >= 10 ? 'Đã bán ' + p.sold : '' %></div>
+            <div class="ev12-price"><%= p.variants.length > 1 ? 'từ ' : '' %><b><%= money(pr) %></b></div>
+            <% if (p.stock > 0) { %>
+            <div class="ev12-acts"><button class="btn btn-sm add-cart" data-id="<%= p.id %>" data-go="1">⚡ Mua ngay</button><button class="ev12-cart add-cart" data-id="<%= p.id %>" aria-label="Thêm vào giỏ" title="Thêm vào giỏ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg></button></div>
+            <% } else { %><span class="muted">Tạm hết hàng</span><% } %>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+      <% } %>
+    </section>
+    <% }) %>
+  </div>
+</div>
+<%- include('partials/footer') %>

@@ -464,3 +464,7 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 @media (max-width: 760px) { .bm-form { grid-template-columns: 1fr 1fr; padding: 14px; } .bm-list { grid-template-columns: 1fr; } }
 /* Hàng đặt trước */
 .preorder-note{margin:8px 0;padding:8px 12px;border-radius:10px;background:#fff7e6;border:1px solid #ffd591;color:#ad4e00;font-size:14px;line-height:1.45}
+
+/* Tab 12.12 trên menu (10/12/2026) */
+.nav-in a.nav-1212 { color: #fff; background: linear-gradient(135deg, #7C3AED, #6366F1); border-radius: 10px; margin: 4px 4px; padding: 7px 13px; border-bottom: 0; }
+.nav-in a.nav-1212:hover, .nav-in a.nav-1212.on { color: #FFE08A; }

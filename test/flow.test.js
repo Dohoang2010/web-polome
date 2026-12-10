@@ -808,3 +808,16 @@ test('Ảnh phân loại: admin chọn ảnh cho phân loại → trang SP có d
   assert.match(q.lines[0].image, /\/img\/sample\/a-test\.jpg/);
   run('UPDATE products SET variants = ?, price = ?, old_price = ? WHERE id = 1', p0.variants, p0.price, p0.old_price);
 });
+
+test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang chạy kèm sản phẩm', async () => {
+  const ev = require('../src/su-kien-1212');
+  const home = (await req('GET', '/')).text;
+  if (ev.navOn()) assert.match(home, /href="\/12-12" class="nav-1212/);
+  const r = await req('GET', '/12-12');
+  assert.strictEqual(r.status, 200);
+  assert.match(r.text, /Ngày đôi/); assert.match(r.text, /class="ev12-big">12\.12</);
+  if (Date.now() <= ev.END) assert.match(r.text, /data-countdown data-end="2026-12-1\dT/);
+  const bl = await ev.blocks();
+  for (const b of bl) { assert.ok(b.tag && b.head, 'khối có nhãn + tiêu đề'); if (b.products.length) assert.ok(r.text.includes(`data-id="${b.products[0].id}" data-go="1"`)); }
+  assert.strictEqual((await req('GET', '/1212')).status, 301);
+});
