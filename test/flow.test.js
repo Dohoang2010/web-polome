@@ -849,6 +849,10 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   const bl2 = await ev.blocks(ev.START - 3600e3);
   assert.ok(!bl2.some(b => b.tag === 't ngay thuong'), 'quà ngày thường (hết lúc 12/12 bắt đầu) không lên trang 12.12');
   const b12 = bl2.find(b => b.tag === 't ngay 1212'); assert.ok(b12 && b12.lines[0] === 'Mua 1 thùng tặng 5 gói quà thử', 'quà theo thùng ghi tên quà');
+  // quà áp cho nhiều sản phẩm → tiêu đề là tên chương trình, không phải tên sản phẩm đầu tiên
+  await km.dataStore.upsertItem('gift', g('t-nhieu', ev.START, ev.END + 1, { name: 'TNhieu – Đơn mỹ phẩm tặng quà', mainProducts: [1, 2] }));
+  const bn = (await ev.blocks(ev.START - 3600e3)).find(b => b.tag === 'TNhieu'); assert.strictEqual(bn && bn.title, 'Đơn mỹ phẩm tặng quà');
+  await km.dataStore.deleteItem('gift', 't-nhieu');
   await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
 });
 
