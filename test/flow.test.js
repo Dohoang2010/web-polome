@@ -860,7 +860,7 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
 
 test('Menu: bỏ nút Tra cứu đơn, thay bằng nút Chương trình đang giảm giá', async () => {
   const r = await req('GET', '/san-pham');
-  assert.match(r.text, /class="nav-ct">🏷️ Chương trình đang giảm giá</);
+  assert.match(r.text, /class="nav-ct" title="Chương trình đang giảm giá">🏷️ CT đang giảm giá</);
   assert.ok(!r.text.includes('<a href="/tra-cuu-don">Tra cứu đơn</a>'), 'nút Tra cứu đơn đã bỏ khỏi menu');
 });
 
