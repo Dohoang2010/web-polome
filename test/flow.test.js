@@ -858,6 +858,12 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
 });
 
+test('Menu: bỏ nút Tra cứu đơn, thay bằng nút Chương trình đang giảm giá', async () => {
+  const r = await req('GET', '/san-pham');
+  assert.match(r.text, /class="nav-ct">🏷️ Chương trình đang giảm giá</);
+  assert.ok(!r.text.includes('<a href="/tra-cuu-don">Tra cứu đơn</a>'), 'nút Tra cứu đơn đã bỏ khỏi menu');
+});
+
 test('Khách mới vào trang chủ → tự sang trang 12.12 một lần; có cookie / bot / sau sự kiện thì không', () => {
   const ev = require('../src/su-kien-1212');
   const mk = (cookie, ua = 'Mozilla/5.0 (iPhone)', url = '/?utm_source=fb') => ({ method: 'GET', originalUrl: url, headers: { cookie }, get: () => ua });
