@@ -1,6 +1,6 @@
 <% if (hero) { %>
 <section class="wrap spotlight">
-  <a href="/san-pham/<%= hero.slug %>" class="spot-img"><img src="<%= hero.image %>" alt="<%= hero.name %>" loading="lazy"><% if (hero.off) { %><span class="tag-off big">-<%= hero.off %>%</span><% } %></a>
+  <a href="/san-pham/<%= hero.slug %>" class="spot-img"><img src="<%= site.food_img || hero.image %>" alt="<%= hero.name %>" loading="lazy"><% if (hero.off) { %><span class="tag-off big">-<%= hero.off %>%</span><% } %></a>
   <div class="spot-txt">
     <span class="eyebrow">🍜 <%= site.food_title %></span>
     <h2><a href="/san-pham/<%= hero.slug %>"><%= hero.short_desc || hero.name %></a></h2>

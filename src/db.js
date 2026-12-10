@@ -104,7 +104,7 @@ const DEFAULT_SETTINGS = {
   topbar: 'Miến gà sấy thăng hoa – nấu 3 phút như quán · Freeship đơn từ 500K · Thanh toán khi nhận hàng · Đổi trả 7 ngày',
   ship_fee: 30000, freeship_min: 500000, primary: '#E8552B',
   seo_title: '', seo_desc: 'Miến gà sấy thăng hoa, đặc sản, đồ ăn vặt và thực phẩm chính hãng. Giao nhanh toàn quốc, thanh toán khi nhận hàng.',
-  flash_title: 'Giá sốc hôm nay', flash_end: '', food_title: 'Món ngon nổi bật',
+  flash_title: 'Giá sốc hôm nay', flash_end: '', food_title: 'Món ngon nổi bật', food_img: '',
   // Thông tin pháp lý người bán – bắt buộc công khai trên website bán hàng (Luật Thương mại điện tử 2025)
   company: 'CÔNG TY CỔ PHẦN SẢN XUẤT VÀ THƯƠNG MẠI POLO ME', company_en: 'POLO ME PRODUCTION AND TRADING JOINT STOCK COMPANY',
   tax_code: '0111720758', license: '', representative: 'TA TẤN SANG', bct_link: '',

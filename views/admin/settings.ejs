@@ -43,6 +43,7 @@
     <div class="card">
       <h3>Trang chủ & SEO</h3>
       <div class="row2"><label>Tiêu đề khối sản phẩm chủ lực<input name="food_title" value="<%= site.food_title %>"></label><label>Tiêu đề khối giá sốc<input name="flash_title" value="<%= site.flash_title %>"></label></div>
+      <label>Ảnh khối sản phẩm chủ lực (dán link ảnh từ Thư viện ảnh; để trống = ảnh bìa sản phẩm)<input name="food_img" value="<%= site.food_img || '' %>" placeholder="/uploads/..."></label>
       <label>Giá sốc kết thúc lúc <small class="muted">(trống = không hiện đồng hồ đếm ngược; chỉ đặt khi đợt giảm giá thật sự có hạn)</small><input type="datetime-local" name="flash_end" value="<%= site.flash_end %>"></label>
       <label>Tiêu đề trang chủ (SEO)<input name="seo_title" value="<%= site.seo_title %>" placeholder="<%= site.name %> – <%= site.slogan %>" maxlength="70"></label>
       <label>Mô tả trang chủ (SEO)<textarea name="seo_desc" rows="2" maxlength="170"><%= site.seo_desc %></textarea></label>

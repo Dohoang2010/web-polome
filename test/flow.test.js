@@ -238,6 +238,15 @@ test('Đồng hồ giá sốc chỉ hiện khi admin đặt ngày kết thúc th
   assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
 });
 
+test('Khối sản phẩm chủ lực: admin đặt ảnh riêng → trang chủ dùng ảnh đó, để trống → ảnh bìa', async () => {
+  const fd = new FormData(); fd.append('name', 'Polome Test'); fd.append('food_img', '/uploads/mien-ga-bay.jpg');
+  await req('POST', '/admin/settings', { form: fd, who: 'adm' });
+  assert.match((await req('GET', '/')).text, /class="spot-img"><img src="\/uploads\/mien-ga-bay\.jpg"/);
+  const fd2 = new FormData(); fd2.append('name', 'Polome Test'); fd2.append('food_img', '');
+  await req('POST', '/admin/settings', { form: fd2, who: 'adm' });
+  assert.doesNotMatch((await req('GET', '/')).text, /mien-ga-bay/);
+});
+
 test('Không hiện số sao giả; "Đã bán" chỉ là đơn thật của Polome', async () => {
   const home = (await req('GET', '/')).text;
   assert.doesNotMatch(home, /★/);
