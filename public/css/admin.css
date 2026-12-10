@@ -197,3 +197,14 @@ body { font-size: 13.5px; }
 .quick input { width: 84px; }
 .kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); } a.kpi { display: block; } a.kpi:hover { box-shadow: 0 0 0 1px var(--p); }
 .role-row { padding: 12px 0; border-bottom: 1px solid var(--line); } .role-row:last-child { border: 0; } .role-row p { margin: 2px 0 6px; } .role-row .pill { margin: 2px 2px 0 0; }
+
+/* Ảnh phân loại (10/12/2026) */
+.vimg { width: 52px; height: 52px; border-radius: 8px; border: 1px dashed var(--line); background: var(--bg); color: var(--muted, #888); font-size: 11px; cursor: pointer; padding: 0; overflow: hidden; }
+.vimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vimg-pop { position: absolute; z-index: 60; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 12px; width: 320px; max-width: calc(100vw - 24px); }
+.vimg-pop p { margin: 0 0 8px; font-size: 13px; }
+.vimg-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vimg-grid button { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; padding: 0; overflow: hidden; cursor: pointer; background: var(--bg); }
+.vimg-grid button:hover { box-shadow: 0 0 0 2px var(--p); }
+.vimg-grid img { width: 100%; height: 100%; object-fit: cover; }
+.vimg-act { margin-top: 10px; display: flex; gap: 6px; }

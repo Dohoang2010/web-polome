@@ -46,9 +46,9 @@
       <label class="btn btn-light btn-sm mt">⬆ Thêm giấy tờ<input type="file" name="docfiles" accept=".pdf,.doc,.docx,image/*" multiple hidden onchange="this.nextElementSibling.textContent = [...this.files].map(f => f.name).join(', ')"></label><small class="muted"></small>
     </div>
     <div class="card">
-      <h3>Phân loại & giá <small class="muted">– bỏ trống nếu sản phẩm chỉ có 1 loại</small></h3>
-      <table class="tbl variants-tbl"><thead><tr><th>Tên phân loại</th><th>Giá bán</th><th>Giá gốc (gạch ngang)</th><th></th></tr></thead><tbody id="vRows">
-        <% p.variants.forEach(v => { %><tr><td><input name="v_label" value="<%= v.label %>"></td><td><input name="v_price" type="number" value="<%= v.price %>"></td><td><input name="v_old" type="number" value="<%= v.old_price || 0 %>"></td><td><button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr><% }) %>
+      <h3>Phân loại & giá <small class="muted">– bỏ trống nếu sản phẩm chỉ có 1 loại. Cột Ảnh: khách bấm phân loại thì ảnh lớn đổi sang ảnh này</small></h3>
+      <table class="tbl variants-tbl"><thead><tr><th>Ảnh</th><th>Tên phân loại</th><th>Giá bán</th><th>Giá gốc (gạch ngang)</th><th></th></tr></thead><tbody id="vRows">
+        <% p.variants.forEach(v => { %><tr><td><input type="hidden" name="v_img" value="<%= v.image || '' %>"><button type="button" class="vimg" data-vimg title="Chọn ảnh cho phân loại"><% if (v.image) { %><img src="<%= v.image %>" alt=""><% } else { %>+ Ảnh<% } %></button></td><td><input name="v_label" value="<%= v.label %>"></td><td><input name="v_price" type="number" value="<%= v.price %>"></td><td><input name="v_old" type="number" value="<%= v.old_price || 0 %>"></td><td><button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr><% }) %>
       </tbody></table>
       <button type="button" class="btn btn-sm btn-light" id="vAdd">+ Thêm phân loại</button>
     </div>
@@ -81,5 +81,5 @@
     </div>
   </div>
 </form>
-<template id="vTpl"><tr><td><input name="v_label" placeholder="VD: Hộp 6 gói"></td><td><input name="v_price" type="number"></td><td><input name="v_old" type="number" value="0"></td><td><button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr></template>
+<template id="vTpl"><tr><td><input type="hidden" name="v_img" value=""><button type="button" class="vimg" data-vimg title="Chọn ảnh cho phân loại">+ Ảnh</button></td><td><input name="v_label" placeholder="VD: Hộp 6 gói"></td><td><input name="v_price" type="number"></td><td><input name="v_old" type="number" value="0"></td><td><button type="button" class="btn btn-sm btn-light" data-del-row>×</button></td></tr></template>
 <%- include('_foot') %>

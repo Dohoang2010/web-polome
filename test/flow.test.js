@@ -785,3 +785,26 @@ test('Chat website ↔ CRM: chatApi ds/xem/traLoi/webhook, đẩy tin mới sang
   assert.match((await req('GET', '/js/data.js')).text, /^window\.PRODUCTS = \[\{"id":"1"/);
   assert.match((await req('GET', '/product.html?id=1')).location, /^\/san-pham\//);
 });
+
+test('Ảnh phân loại: admin chọn ảnh cho phân loại → trang SP có data-img, giỏ dùng ảnh phân loại', async () => {
+  const { get, run } = require('../src/db');
+  const p0 = get('SELECT * FROM products WHERE id = 1');
+  const fd = new FormData();
+  fd.append('id', '1'); fd.append('name', p0.name); fd.append('slug', p0.slug); fd.append('category_id', String(p0.category_id || 1));
+  fd.append('stock', String(p0.stock)); fd.append('active', 'on'); fd.append('priority', String(p0.priority || 0));
+  for (const img of JSON.parse(p0.images || '[]')) fd.append('images', img);
+  fd.append('v_label', 'Vị A'); fd.append('v_price', '100000'); fd.append('v_old', '0'); fd.append('v_img', '/img/sample/a-test.jpg?v=3');
+  fd.append('v_label', 'Vị B'); fd.append('v_price', '120000'); fd.append('v_old', '0'); fd.append('v_img', 'javascript:alert(1)');
+  assert.strictEqual((await req('POST', '/admin/products/save', { form: fd, who: 'adm' })).status, 302);
+  const vs = JSON.parse(get('SELECT variants FROM products WHERE id = 1').variants);
+  assert.strictEqual(vs[0].image, '/img/sample/a-test.jpg', 'bỏ ?v=, giữ đường dẫn nội bộ');
+  assert.strictEqual(vs[1].image, undefined, 'đường dẫn lạ bị bỏ');
+  const html = (await req('GET', '/san-pham/' + p0.slug)).text;
+  assert.match(html, /data-img="\/img\/sample\/a-test\.jpg[^"]*">Vị A</);
+  assert.doesNotMatch(html, /javascript:alert/);
+  assert.match((await req('GET', '/admin/products/1', { who: 'adm' })).text, /name="v_img" value="\/img\/sample\/a-test\.jpg/);
+  const qr = await req("POST", "/api/quote", { json: { items: [{ id: 1, v: 0, q: 1 }] } }); const q = JSON.parse(qr.text);
+  assert.ok(q.lines && q.lines[0], "quote: " + qr.text.slice(0, 300));
+  assert.match(q.lines[0].image, /\/img\/sample\/a-test\.jpg/);
+  run('UPDATE products SET variants = ?, price = ?, old_price = ? WHERE id = 1', p0.variants, p0.price, p0.old_price);
+});

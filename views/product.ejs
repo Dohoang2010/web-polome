@@ -22,7 +22,7 @@
       <% if (p.highlightList.length) { %><ul class="ticks"><% p.highlightList.forEach(h => { %><li><%= h %></li><% }) %></ul><% } %>
       <% if (p.variants.length) { %>
       <div class="field"><label>Phân loại</label><div class="variants">
-        <% p.variants.forEach((v, i) => { %><button type="button" class="<%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-price="<%= vp(i).price %>" data-old="<%= vp(i).old %>"><%= v.label %></button><% }) %>
+        <% p.variants.forEach((v, i) => { %><button type="button" class="<%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-price="<%= vp(i).price %>" data-old="<%= vp(i).old %>"<% if (v.image) { %> data-img="<%= v.image %>"<% } %>><%= v.label %></button><% }) %>
       </div></div>
       <% } %>
       <div class="field"><label>Số lượng</label>

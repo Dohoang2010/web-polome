@@ -76,6 +76,7 @@
     vi = Number(b.dataset.i); $$('.variants button').forEach(x => x.classList.toggle('on', x === b));
     const p = Number(b.dataset.price), o = Number(b.dataset.old);
     $('#pPrice').textContent = money(p); $('#pOld').textContent = o > p ? money(o) : ''; const s = $('#sPrice'); if (s) s.textContent = money(p);
+    if (b.dataset.img && gMain) { gMain.src = b.dataset.img; $$('.g-thumbs button').forEach(x => x.classList.toggle('on', x.dataset.src === b.dataset.img)); }
   }));
   const qtyIn = $('#pQty');
   $$('.qty button[data-d]').forEach(b => b.addEventListener('click', () => { qtyIn.value = Math.max(1, Math.min(Number(qtyIn.max) || 99, (Number(qtyIn.value) || 1) + Number(b.dataset.d))); }));

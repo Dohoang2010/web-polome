@@ -12,7 +12,7 @@ function prep(p) {
   if (!p) return p;
   p.images = JSON.parse(p.images || '[]').map(imgV);
   p.docs = JSON.parse(p.docs || '[]');
-  p.variants = JSON.parse(p.variants || '[]');
+  p.variants = JSON.parse(p.variants || '[]').map(v => (v.image ? { ...v, image: imgV(v.image) } : v));
   p.image = p.images[0] || '/img/no-image.svg';
   p.highlightList = String(p.highlights || '').split('\n').map(s => s.trim()).filter(Boolean);
   // Giá "từ": phân loại rẻ nhất
@@ -78,7 +78,7 @@ function quote(items = [], couponCode = '') {
     let qty = Math.max(1, Math.min(99, parseInt(it.q, 10) || 1));
     if (p.stock <= 0) { errors.push(`"${p.name}" đã hết hàng`); continue; }
     if (qty > p.stock) { qty = p.stock; errors.push(`"${p.name}" chỉ còn ${p.stock} sản phẩm`); }
-    lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: p.image, variant: v ? v.label : '', price: v ? v.price : p.price, basePrice: p.variants.length ? p.variants[0].price : p.price, qty, stock: p.stock });
+    lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: (v && v.image) || p.image, variant: v ? v.label : '', price: v ? v.price : p.price, basePrice: p.variants.length ? p.variants[0].price : p.price, qty, stock: p.stock });
   }
   const subtotal = lines.reduce((t, l) => t + l.price * l.qty, 0);
   const c = couponCode ? checkCoupon(couponCode, subtotal) : { ok: false };
@@ -102,6 +102,8 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
     q = toPolomeQuote(k.quote); summary = k.summary;
   } else q = await km.quote(b, user);
   q.errors = [...base.errors, ...(q.errors || [])];
+  // Ảnh phân loại (10/12/2026): dòng giỏ hiện ảnh của phân loại khách chọn (gói 09 chỉ biết ảnh chính của SP)
+  if (Array.isArray(q.lines)) q.lines = q.lines.map(l => { const b = base.lines.find(x => x.id === Number(l.id) && x.v === (Number(l.v) || 0)); return b && b.image ? { ...l, image: b.image } : l; });
   // Gói 07: giảm giới thiệu / voucher / điểm (chương trình tắt → 0)
   const L = body.loyalty || {}, loyal = require('./tich-diem');
   const lin = { orderCode, phone: body.phone, goodsTotal: q.subtotal - q.discount, otherDiscount: q.discount, orderTotal: q.total,

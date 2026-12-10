@@ -62,6 +62,29 @@
   const vRows = $('#vRows'), vTpl = $('#vTpl');
   $('#vAdd') && $('#vAdd').addEventListener('click', () => vRows.append(vTpl.content.cloneNode(true)));
   document.addEventListener('click', e => { if (e.target.matches('[data-del-row]')) e.target.closest('tr').remove(); });
+  // Ảnh phân loại (10/12/2026): bấm ô Ảnh → chọn một ảnh của sản phẩm (danh sách ảnh phía trên) hoặc từ thư viện.
+  let vPop = null;
+  const closeVPop = () => { if (vPop) { vPop.remove(); vPop = null; } };
+  const setVImg = (btn, url) => {
+    btn.previousElementSibling.value = url || '';
+    btn.innerHTML = url ? '<img alt="">' : '+ Ảnh';
+    if (url) btn.querySelector('img').src = url;
+  };
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('[data-vimg]');
+    if (!btn) { if (vPop && !vPop.contains(e.target)) closeVPop(); return; }
+    e.preventDefault(); closeVPop();
+    const urls = $$('#imgList input[name="images"]').map(i => i.value).filter(Boolean);
+    vPop = document.createElement('div'); vPop.className = 'vimg-pop';
+    vPop.innerHTML = '<p>' + (urls.length ? 'Chọn ảnh cho phân loại:' : 'Sản phẩm chưa có ảnh – thêm ảnh ở mục Ảnh phía trên, hoặc chọn từ thư viện.') + '</p><div class="vimg-grid"></div>' +
+      '<div class="vimg-act"><button type="button" class="btn btn-sm btn-light" data-vlib>🖼 Từ thư viện</button> <button type="button" class="btn btn-sm btn-light" data-vnone>Bỏ ảnh</button></div>';
+    urls.forEach(u => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<img alt="">'; b.querySelector('img').src = u; b.onclick = () => { setVImg(btn, u); closeVPop(); }; vPop.querySelector('.vimg-grid').append(b); });
+    vPop.querySelector('[data-vnone]').onclick = () => { setVImg(btn, ''); closeVPop(); };
+    vPop.querySelector('[data-vlib]').onclick = () => { closeVPop(); window.pickMedia && window.pickMedia(u => setVImg(btn, u), false); };
+    document.body.append(vPop);
+    const r = btn.getBoundingClientRect();
+    vPop.style.top = (window.scrollY + r.bottom + 6) + 'px'; vPop.style.left = (window.scrollX + r.left) + 'px';
+  });
 
   // Tự tạo slug từ tên khi slug đang trống
   const slugSrc = $('[data-slug-src]'), slug = $('[data-slug]');

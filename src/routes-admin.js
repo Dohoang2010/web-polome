@@ -144,7 +144,13 @@ r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCo
   const titles = [].concat(b.doc_title || []);
   const docs = [].concat(b.doc_url || []).map((url, i) => ({ title: String(titles[i] || '').trim() || 'Giấy tờ', url })).filter(d => d.url)
     .concat((req.files.docfiles || []).map(f => ({ title: f.originalname.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), url: '/uploads/' + f.filename })));
-  const variants = [].concat(b.v_label || []).map((label, i) => ({ label: String(label).trim(), price: int([].concat(b.v_price)[i]), old_price: int([].concat(b.v_old)[i]) })).filter(v => v.label && v.price > 0);
+  // Ảnh phân loại (10/12/2026): khách bấm phân loại → ảnh lớn đổi theo. Chỉ nhận đường dẫn nội bộ /uploads/…, /img/….
+  const vImg = (u) => { const s = String(u || '').trim().replace(/\?v=\d+$/, ''); return /^\/(uploads|img)\/[^\s"'<>?#]+$/.test(s) ? s : ''; };
+  const variants = [].concat(b.v_label || []).map((label, i) => {
+    const v = { label: String(label).trim(), price: int([].concat(b.v_price)[i]), old_price: int([].concat(b.v_old)[i]) };
+    const image = vImg([].concat(b.v_img || [])[i]); if (image) v.image = image;
+    return v;
+  }).filter(v => v.label && v.price > 0);
   let slug = slugify(b.slug || b.name);
   if (get('SELECT 1 FROM products WHERE slug = ? AND id != ?', slug, id)) slug += '-' + Date.now().toString(36).slice(-4);
   const data = {
