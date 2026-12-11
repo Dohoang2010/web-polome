@@ -45,7 +45,7 @@ export function createPayService({ store, config, hooks = {}, now = Date.now }) 
 
   function productOut(p) {
     if (!p || p.hidden) return null;
-    const variants = Array.isArray(p.variants) && p.variants.length ? p.variants.map((v) => ({ label: String(v.label || ''), price: Number(v.price) || 0, oldPrice: Number(v.oldPrice) || 0, stock: v.stock == null ? null : Number(v.stock) })) : [];
+    const variants = Array.isArray(p.variants) && p.variants.length ? p.variants.map((v) => ({ label: String(v.label || ''), price: Number(v.price) || 0, oldPrice: Number(v.oldPrice) || 0, stock: v.stock == null ? null : Number(v.stock), image: String(v.image || '') })) : [];
     return { id: Number(p.id), name: String(p.name || ''), slug: String(p.slug || ''), image: String(p.image || ''), price: Number(p.price) || (variants[0] ? variants[0].price : 0),
       oldPrice: Number(p.oldPrice) || 0, stock: p.stock == null ? null : Number(p.stock), variants, preorder: !!p.preorder };
   }

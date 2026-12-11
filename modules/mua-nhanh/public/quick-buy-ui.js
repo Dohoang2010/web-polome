@@ -47,6 +47,7 @@ export async function openQuickBuy(id, { v = 0, q = 1 } = {}) {
 }
 function failLoad(msg) { const s = sheet(); s.body.innerHTML = `<div class="pl-qb__head"><h2>⚡ Mua nhanh</h2><button type="button" class="pl-x" data-pl-close aria-label="Đóng">×</button></div><p class="pl-err" role="alert">${esc(msg)}</p>`; }
 
+const unitImg = () => (S.p.variants[S.v] && S.p.variants[S.v].image) || S.p.image; // ảnh theo phân loại đang chọn
 const unitPrice = () => (S.p.variants[S.v] ? S.p.variants[S.v].price : S.p.price);
 const provList = () => (DIA && DIA.length ? DIA.map((x) => x.t) : S.cfg.provinces);
 const wardsOf = (t) => ((DIA || []).find((x) => x.t === t) || { x: [] }).x;
@@ -60,7 +61,7 @@ function render() {
   const vars = p.variants.length > 1 ? `<div class="pl-qb__vars" role="group" aria-label="Phân loại">${p.variants.map((x, i) => `<button type="button" class="pl-chip ${i === S.v ? 'on' : ''}" data-pl-v="${i}" aria-pressed="${i === S.v}" ${x.stock === 0 ? 'disabled' : ''}>${esc(x.label)} · ${x.stock === 0 ? 'tạm hết' : money(x.price)}</button>`).join('')}</div>` : '';
   s.body.innerHTML = `
     <div class="pl-qb__head"><h2>⚡ Mua nhanh · chỉ 30 giây</h2><button type="button" class="pl-x" data-pl-close aria-label="Đóng">×</button></div>
-    <div class="pl-qb__prod"><img src="${esc(p.image)}" alt="" width="64" height="64"><div><div class="pl-qb__name">${esc(p.name)}</div><div class="pl-price" id="plQbUnit">${money(unitPrice())}</div></div></div>
+    <div class="pl-qb__prod"><img id="plQbImg" src="${esc(unitImg())}" alt="" width="64" height="64"><div><div class="pl-qb__name">${esc(p.name)}</div><div class="pl-price" id="plQbUnit">${money(unitPrice())}</div></div></div>
     ${p.preorder ? '<p class="pl-preorder">⏳ <b>Hàng đặt trước</b> – Polome sẽ gọi bạn để xác nhận thời gian giao hàng.</p>' : ''}
     ${vars}
     <div class="pl-qb__qty" role="group" aria-label="Số lượng"><button type="button" data-pl-q="-1" aria-label="Giảm số lượng">−</button><input id="plQbQty" type="number" inputmode="numeric" min="1" max="99" value="${S.q}" aria-label="Số lượng"><button type="button" data-pl-q="1" aria-label="Tăng số lượng">+</button></div>
@@ -97,7 +98,7 @@ function bind() {
   const s = sheet(), f = $('#plQbForm');
   s.body.onclick = (e) => {
     const vb = e.target.closest('[data-pl-v]'), qb = e.target.closest('[data-pl-q]');
-    if (vb) { S.v = Number(vb.dataset.plV); $$('[data-pl-v]').forEach((x) => { x.classList.toggle('on', x === vb); x.setAttribute('aria-pressed', String(x === vb)); }); $('#plQbUnit').textContent = money(unitPrice()); refreshQuote(); }
+    if (vb) { S.v = Number(vb.dataset.plV); $$('[data-pl-v]').forEach((x) => { x.classList.toggle('on', x === vb); x.setAttribute('aria-pressed', String(x === vb)); }); $('#plQbUnit').textContent = money(unitPrice()); const im = $('#plQbImg'); if (im) im.src = unitImg(); refreshQuote(); }
     if (qb) { S.q = Math.max(1, Math.min(99, S.q + Number(qb.dataset.plQ))); $('#plQbQty').value = S.q; refreshQuote(); }
     if (e.target.closest('[data-pl-cp]')) { S.coupon = $('#plCp').value.trim().toUpperCase(); refreshQuote(true); }
     if (e.target.closest('[data-pl-look]')) lookup();

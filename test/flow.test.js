@@ -765,6 +765,15 @@ test('Email báo đơn: form Gmail ở Bảo mật, gửi qua SMTP (máy chủ g
   assert.ok(got.includes('RCPT TO:<b@gmail.com>')); assert.ok(got.includes(Buffer.from('abcdefgh').toString('base64')));
 });
 
+test('Ảnh phân loại: Mua nhanh nhận ảnh riêng của từng phân loại', async () => {
+  const { run, get } = require('../src/db');
+  const old = get('SELECT variants FROM products WHERE id = 1').variants;
+  const vs = [{ label: 'Gói A', price: 100000, old_price: 0 }, { label: 'Gói B', price: 200000, old_price: 0, image: '/img/pl-test.jpg' }]; run('UPDATE products SET variants = ? WHERE id = 1', JSON.stringify(vs));
+  const j = JSON.parse((await req('GET', '/api/mua-nhanh/product/1')).text), pv = (j.product || j.data || j).variants;
+  assert.ok(String(pv[1].image).startsWith('/img/pl-test.jpg')); assert.strictEqual(pv[0].image, '');
+  run('UPDATE products SET variants = ? WHERE id = 1', old);
+});
+
 test('Hàng đặt trước: tích trong admin → trang SP và Mua nhanh hiện thông báo', async () => {
   const { run, get } = require('../src/db');
   run('UPDATE products SET preorder = 1 WHERE id = 1');

@@ -7,7 +7,7 @@ import { $, $$, esc, money, api, API, store, toast, PCart, openSheet, payBoxHTML
 import { createOrderQueue, tryLock, unlock } from './lib/order-queue.js';
 import { newClientOrderId, buildOrderBody, shipToSave, normPhone, PROVINCES } from './lib/quick-buy.js';
 import { mergeIntoCart, pickLatest, summary, shortDate, snapshotOrder, LAST_ORDER_KEY } from './lib/reorder.js';
-import { initQuickBuy, openQuickBuy, sendOrder } from './quick-buy-ui.js?v=6';
+import { initQuickBuy, openQuickBuy, sendOrder } from './quick-buy-ui.js?v=7';
 
 const FALLBACK = { features: { quick: true, bank: false, reorder: true, queue: true }, bank: null, provinces: PROVINCES, queueMaxHours: 72, transferFormat: '{name}_thanhtoan_{code}', noteMax: 50, hotline: '', shopName: 'Polome', user: null };
 const TAB = Math.random().toString(36).slice(2);
