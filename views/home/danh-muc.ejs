@@ -1,7 +1,7 @@
 <section class="wrap cats-strip">
   <% cats.forEach(c => { %>
   <a href="/danh-muc/<%= c.slug %>" class="cat-chip">
-    <span class="cat-ico"><% if (c.image) { %><img src="<%= c.image %>" alt=""><% } else { %><%= c.icon %><% } %></span>
+    <span class="cat-ico"><% if (c.image) { %><img src="<%= c.image %>" alt="<%= c.name %>"><% } else { %><%= c.icon %><% } %></span>
     <b><%= c.name %></b><small><%= c.n %> sản phẩm</small>
   </a>
   <% }) %>

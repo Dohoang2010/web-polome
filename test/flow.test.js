@@ -874,7 +874,7 @@ test('Trang Tháng mua sắm cuối năm: liệt kê chương trình ĐANG chạ
   await km.dataStore.upsertItem('gift', g('TCNdahet', now - 2 * 864e5, now - 864e5));
   const r = await req('GET', ev.URL_CN);
   assert.strictEqual(r.status, 200);
-  assert.ok(r.text.includes('Chào mừng tháng mua sắm') && r.text.includes('ev12-big--txt">CUỐI NĂM<'), 'tiêu đề cuối năm');
+  assert.ok(r.text.includes('Chào mừng tháng mua sắm') && r.text.includes('ev12-big--txt"><span class="sr-only">Chào mừng tháng mua sắm </span>CUỐI NĂM<'), 'tiêu đề cuối năm');
   assert.ok(r.text.includes('TCNdangchay') && !r.text.includes('TCNdahet'), 'chỉ hiện chương trình đang chạy');
   assert.ok(!r.text.includes('>12.12</h1>'), 'không còn chữ 12.12 to');
   for (const id of ['TCNdangchay', 'TCNdahet']) await km.dataStore.deleteItem('gift', id);
@@ -950,4 +950,17 @@ test('Banner trang chủ: ảnh ...-pc.jpg tự dùng bản điện thoại ...-
   const t = (await req('GET', '/')).text;
   assert.match(t, /<source media="\(max-width: 760px\)" srcset="\/uploads\/thu-bn-mb\.jpg[^"]*"><img src="\/uploads\/thu-bn-pc\.jpg/);
   run('DELETE FROM banners WHERE id = ?', id);
+});
+
+test('SEO: H1 trang chủ, alt ảnh, breadcrumb, og:image, sitemap có /thang-mua-sam', async () => {
+  const h = await req('GET', '/');
+  assert.ok(/<h1 class="sr-only">[^<]+<\/h1>/.test(h.text), 'trang chủ có H1');
+  assert.ok(h.text.includes('<meta property="og:image" content="') && h.text.includes('/img/og-polome.jpg'), 'ảnh chia sẻ mặc định');
+  const p = require('../src/db').get('SELECT slug, name FROM products WHERE active = 1 ORDER BY id LIMIT 1');
+  const r = await req('GET', '/san-pham/' + p.slug);
+  assert.ok(r.text.includes('"@type":"BreadcrumbList"') && r.text.includes('<meta property="og:type" content="product">'), 'breadcrumb + og:type product');
+  const noAlt = (r.text.match(/<img [^>]*>/g) || []).filter(x => !/alt="[^"]+"/.test(x) && !/facebook\.com\/tr/.test(x));
+  assert.deepStrictEqual(noAlt.filter(x => !/logo-mark/.test(x)), [], 'ảnh trang sản phẩm đều có alt (trừ logo chân trang)');
+  const s = await req('GET', '/sitemap.xml');
+  assert.ok(s.text.includes('/thang-mua-sam</loc>'), 'sitemap có trang tháng mua sắm');
 });

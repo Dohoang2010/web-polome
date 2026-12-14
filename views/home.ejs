@@ -1,5 +1,6 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
+<h1 class="sr-only"><%= site.seo_title || (site.name + " – " + site.slogan) %></h1>
 <script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Store', name: site.name, url: baseUrl, telephone: site.hotline, address: site.address }) %></script>
 
 <%# Các khối trang chủ – thứ tự và bật/tắt sửa ở Admin › Trình chỉnh sửa giao diện (gói 13) %>

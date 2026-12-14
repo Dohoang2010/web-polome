@@ -1,13 +1,14 @@
 <%- include('partials/head') %>
 <% const _fl = fp[p.id] || []; const vp = i => { const d = _fl[i], v = p.variants[i]; return d && d.flash ? { price: d.price, old: d.strike } : { price: v ? v.price : p.price, old: v ? v.old_price || 0 : p.old_price }; }; %>
 <%- include('partials/header') %>
-<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, aggregateRating: rating || undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, image: p.images.map(i => baseUrl + i), description: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 300), sku: p.sku || String(p.id), brand: p.brand ? { '@type': 'Brand', name: p.brand } : undefined, aggregateRating: rating || undefined, offers: { '@type': 'Offer', priceCurrency: 'VND', price: p.minPrice, availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', url: baseUrl + path } }).replace(/</g, '\\u003c') %></script>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ name: 'Trang chủ', url: baseUrl + '/' }].concat(p.cat_slug ? [{ name: p.cat_name, url: baseUrl + '/danh-muc/' + p.cat_slug }] : [], [{ name: p.name, url: baseUrl + path }]).map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, item: x.url })) }).replace(/</g, '\\u003c') %></script>
 <div class="wrap">
   <nav class="crumbs"><a href="/">Trang chủ</a> / <% if (p.cat_slug) { %><a href="/danh-muc/<%= p.cat_slug %>"><%= p.cat_name %></a> / <% } %><span><%= p.short_desc || p.name %></span></nav>
   <div class="pd">
     <div class="gallery">
       <div class="g-main"><img id="gMain" src="<%= p.image %>" alt="<%= p.name %>" width="600" height="600"></div>
-      <% if (p.images.length > 1) { %><div class="g-thumbs"><% p.images.forEach((img, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" data-src="<%= img %>"><img src="<%= img %>" alt="" loading="lazy"></button><% }) %></div><% } %>
+      <% if (p.images.length > 1) { %><div class="g-thumbs"><% p.images.forEach((img, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" data-src="<%= img %>"><img src="<%= img %>" alt="<%= p.name %> – ảnh <%= i + 1 %>" loading="lazy"></button><% }) %></div><% } %>
     </div>
     <div class="pd-info">
       <h1><%= p.name %></h1>

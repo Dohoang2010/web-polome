@@ -68,7 +68,7 @@ export function renderBundleBlock({ bundle, byId, combos = [], cfg }) {
   const item = (r, i) => `<li class="mk-item${r.main ? ' is-main' : ''}">
     <label class="mk-label">
       <input type="checkbox" checked${r.main ? ' disabled' : ''} data-mk-item data-id="${esc(r.id)}" data-v="${esc(r.v)}" data-q="${esc(r.q)}" data-price="${esc(priceOf(r.p, r.v))}"${r.main ? ' data-main' : ''} aria-label="${esc(r.p.name)}">
-      <img src="${img(r.p)}" alt="" width="64" height="64" loading="lazy">
+      <img src="${img(r.p)}" alt="${esc(r.p.name)}" width="64" height="64" loading="lazy">
       <span class="mk-text"><span class="mk-n">${r.main ? esc(r.p.name) : `<a href="${url(r.p)}">${esc(r.p.name)}</a>`}${r.main ? ' <small>(sản phẩm này)</small>' : ''}<span class="mk-var" data-mk-var>${vLabel(r)}</span></span>
       <span class="mk-p"><b data-mk-price>${money(priceOf(r.p, r.v))}</b>${r.q > 1 ? ` <small>× ${r.q}</small>` : ''}</span></span>
     </label>${i < rows.length - 1 ? '<span class="mk-plus" aria-hidden="true">+</span>' : ''}

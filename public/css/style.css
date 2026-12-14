@@ -494,3 +494,4 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 .pd-qua b { color: #c2410c; }
 .pd-qua ul { margin: 6px 0 0; padding-left: 18px; }
 .pd-qua li { margin: 2px 0; }
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

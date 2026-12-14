@@ -30,7 +30,7 @@
       <div class="ev12-tiles">
         <% const used = new Set(), tiles = []; for (const b of blocks) { const p = b.products.find(x => !used.has(x.id)); if (p && tiles.length < 6) { used.add(p.id); tiles.push([b, p]); } } %>
         <% tiles.forEach(([b, p]) => { /* mỗi ô 1 sản phẩm khác nhau */ %>
-        <div class="ev12-tile"><i class="ev12-ti"><img src="<%= p.image %>" alt="" loading="lazy" width="120" height="120"></i><span><%= b.tag %></span><b><%= b.head %></b></div>
+        <div class="ev12-tile"><i class="ev12-ti"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="120" height="120"></i><span><%= b.tag %></span><b><%= b.head %></b></div>
         <% }) %>
       </div>
       <p class="ev12-poster-foot">Kiểm tra hàng rồi mới trả tiền</p>
@@ -38,7 +38,7 @@
     <div class="ev12-hero-txt">
       <span class="ev12-state ev12-state--<%= st %>"><%= st === 'soon' ? '⏰ Sắp diễn ra' : st === 'on' ? '🔥 Đang diễn ra' : 'Đã kết thúc' %></span>
       <p class="ev12-kicker"><%= E.kicker %></p>
-      <h1 class="ev12-big<%= E.bigTxt ? ' ev12-big--txt' : '' %>"><%= E.big %></h1>
+      <h1 class="ev12-big<%= E.bigTxt ? ' ev12-big--txt' : '' %>"><% if (E.bigTxt) { %><span class="sr-only"><%= E.kicker %> </span><% } %><%= E.big %></h1>
       <p class="ev12-slogan"><%= E.slogan %></p>
       <% if (st !== 'ended') { %>
       <div class="ev12-count"><span><%= st === 'soon' ? 'Bắt đầu sau' : 'Kết thúc sau' %></span>
