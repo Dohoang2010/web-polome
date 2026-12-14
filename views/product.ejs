@@ -17,6 +17,7 @@
         <s id="pOld"><%= vp(0).old > vp(0).price ? money(vp(0).old) : '' %></s>
         <% if (_fl[0] && _fl[0].flash) { %><span class="tag-hot">⚡ <%= _fl[0].flash.name %></span><% } %>
       </div>
+      <% if (locals.qua && qua.length) { %><div class="pd-qua"><b>🎁 Quà tặng đang chạy</b><ul><% qua.forEach(q => { q.split(' · ').forEach(x => { %><li><%= x %></li><% }) }) %></ul></div><% } %>
       <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">⚠️ <b>Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</b> Đọc kỹ hướng dẫn sử dụng trước khi dùng.</p><% } %>
       <% if (p.cat_slug === 'cho-be' && /sữa/i.test(p.name)) { %><p class="tpcn-note">🤱 <b>Sữa mẹ là thức ăn tốt nhất cho sức khỏe và sự phát triển toàn diện của trẻ nhỏ.</b></p><% } %>
       <% if (p.highlightList.length) { %><ul class="ticks"><% p.highlightList.forEach(h => { %><li><%= h %></li><% }) %></ul><% } %>

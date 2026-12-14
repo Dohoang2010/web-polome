@@ -489,3 +489,8 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 @keyframes sub1212 { 50% { transform: scale(1.07); box-shadow: 0 6px 18px rgba(217, 58, 42, .5); } }
 @media (prefers-reduced-motion: reduce) { .sub1212-ev b { animation: none; } }
 @media (max-width: 760px) { .sub1212-in { gap: 14px; min-height: 42px; } .sub1212 a { font-size: 14px; padding: 8px 2px; } }
+/* Trang sản phẩm: quà tặng đang chạy */
+.pd-qua { margin: 10px 0 4px; padding: 10px 12px; border: 1px dashed #f0a23a; border-radius: 10px; background: #fff8ec; font-size: 14px; }
+.pd-qua b { color: #c2410c; }
+.pd-qua ul { margin: 6px 0 0; padding-left: 18px; }
+.pd-qua li { margin: 2px 0; }

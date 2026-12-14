@@ -867,6 +867,19 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
 });
 
+test('Trang sản phẩm hiện quà tặng đang chạy của đúng sản phẩm', async () => {
+  const km = require('../src/khuyen-mai'); await km.ready;
+  const now = Date.now(), g = (id, x) => ({ id, name: id, start: now - 864e5, end: now + 864e5, off: false, kind: 'count', scope: 'products', mainProducts: [1], unit: 'hộp', factors: {}, tiers: [{ min: 2, qty: 1 }], giftName: 'quà thử', giftOptions: [{ label: 'quà' }], description: 'Mua 2 hộp tặng QuaThuSP · Mua 3 hộp tặng QuaThuSP2', ...x });
+  await km.dataStore.upsertItem('gift', g('t-sp-chay'));
+  await km.dataStore.upsertItem('gift', g('t-sp-het', { end: now - 1000, description: 'QuaDaHet' }));
+  await km.dataStore.upsertItem('gift', g('t-sp-khac', { mainProducts: [2], description: 'QuaSPKhac' }));
+  const p = require('../src/db').get('SELECT slug FROM products WHERE id = 1');
+  const r = await req('GET', '/san-pham/' + p.slug);
+  assert.ok(r.text.includes('class="pd-qua"') && r.text.includes('<li>Mua 2 hộp tặng QuaThuSP</li><li>Mua 3 hộp tặng QuaThuSP2</li>'), 'hiện quà đang chạy, mỗi mốc 1 dòng');
+  assert.ok(!r.text.includes('QuaDaHet') && !r.text.includes('QuaSPKhac'), 'không hiện quà đã hết hạn / của sản phẩm khác');
+  for (const id of ['t-sp-chay', 't-sp-het', 't-sp-khac']) await km.dataStore.deleteItem('gift', id);
+});
+
 test('Menu: bỏ nút Tra cứu đơn, thay bằng nút Chương trình đang giảm giá', async () => {
   const r = await req('GET', '/san-pham');
   assert.match(r.text, /class="nav-ct" title="Chương trình đang giảm giá">🏷️ CT đang giảm giá</);

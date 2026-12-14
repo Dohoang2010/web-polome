@@ -62,3 +62,15 @@ km.flashMap = async () => {
   }
   return out;
 };
+
+// Trang sản phẩm: các chương trình quà tặng đang chạy có áp cho sản phẩm này → ['Mua 2 hộp tặng …', …]
+const giftMod = require('../modules/khuyen-mai/server/gift.js');
+const { pausingEvent } = require('../modules/khuyen-mai/server/flash.js');
+km.giftsFor = async (id, t = Date.now()) => {
+  await km.ready;
+  const [gifts, events] = await Promise.all([store.listItems('gift'), store.listItems('event')]);
+  const ps = products(), byId = (pid) => ps.find(p => p.id === Number(pid));
+  return giftMod.activeGifts(gifts, t, { pausing: pausingEvent(events, t), productById: byId })
+    .filter(({ g }) => g.scope === 'products' && (g.mainProducts || []).map(Number).includes(Number(id)))
+    .map(({ g }) => giftMod.giftText(g));
+};
