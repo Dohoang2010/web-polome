@@ -384,6 +384,7 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
   .nav-in > a.on, .nav-in > a:hover, .nav-dd > a.on, .nav-dd:hover > a { background: var(--primary); color: #fff; }
   .nav-pop { position: absolute; left: 16px; right: 16px; top: 100%; z-index: 60; background: #fff; border-radius: 14px; box-shadow: 0 16px 40px rgba(42,30,23,.16); padding: 14px; }
   .nav-dd:hover .nav-pop, .nav-dd:focus-within .nav-pop { display: block; }
+  .nav-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; } /* cầu nối khe giữa nút và bảng xổ: rê chuột xuống không bị đóng */
   .nav-pop-in { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .nav-pop .nav-pi { border: 0; white-space: normal; display: grid; grid-template-columns: 64px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 8px; border-radius: 10px; color: var(--ink); }
   .nav-pop .nav-pi:hover { background: #FFF6EE; color: var(--ink); }

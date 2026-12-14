@@ -999,3 +999,8 @@ test('Trang chủ: khối Cẩm nang (bài đã lên) và banner phụ dạng �
   db.run("DELETE FROM banners WHERE subtitle = 'PhuAnhNguyen'");
   for (const r of [r0, r1]) if (r.ok) await nd.service.deletePost(r.post.id, 'test');
 });
+
+test('Menu xổ sản phẩm: có cầu nối khe giữa nút và bảng (rê chuột xuống không đóng)', () => {
+  const css = require('fs').readFileSync(require('path').join(__dirname, '../public/css/style.css'), 'utf8');
+  assert.match(css, /\.nav-pop::before\s*\{[^}]*top:\s*-16px[^}]*height:\s*16px/);
+});
