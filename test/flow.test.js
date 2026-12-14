@@ -975,3 +975,12 @@ test('Danh mục: đoạn đầu là mô tả ngắn, phần sau dòng trống l
   assert.ok(!r2.text.includes('cat-intro'), 'trang 2 không lặp bài giới thiệu');
   db.run('UPDATE categories SET description = ? WHERE id = ?', c.description, c.id);
 });
+
+test('Thẻ sản phẩm: mỹ phẩm/thời trang không gắn nhãn "Cả gia đình"; trang Tháng mua sắm dời chùm SALE', async () => {
+  const cardTag = require('../src/card-tag');
+  assert.strictEqual(cardTag('khong-co-slug', 'thoi-trang'), '');
+  assert.strictEqual(cardTag('khong-co-slug', 'my-pham'), '');
+  assert.ok(cardTag('khong-co-slug', 'food').includes('Cả gia đình'));
+  const r = await req('GET', '/thang-mua-sam');
+  assert.ok(r.text.includes('class="ev12-hero ev12-hero--txt"'));
+});

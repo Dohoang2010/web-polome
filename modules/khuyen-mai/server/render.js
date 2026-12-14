@@ -21,7 +21,7 @@ export function eventState(ev, now) {
 export function productCard(p, dp) {
   const off = dp.strike ? `<span class="tag-off">-${dp.pctOff}%</span>` : '';
   return `<article class="card"><a class="card-img" href="/san-pham/${esc(p.slug)}"><img src="${esc(p.image || '')}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${off}</a>` +
-    `<div class="card-body"><a class="card-name" href="/san-pham/${esc(p.slug)}">${esc(p.name)}</a>` +
+    `<div class="card-body"><a class="card-name" href="/san-pham/${esc(p.slug)}">${esc(p.short_desc || p.name)}</a>` +
     `${p.tag ? '<div class="card-ok">✓ Chính hãng</div>' : ''}` +
     `<div class="price"><b>${money(dp.price)}</b>${dp.strike ? ` <s>${money(dp.strike)}</s>` : ''}</div>` +
     `${p.tag ? `<span class="card-tag">${esc(p.tag)}</span>` : ''}` +
