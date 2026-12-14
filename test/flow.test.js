@@ -1004,3 +1004,17 @@ test('Menu xổ sản phẩm: có cầu nối khe giữa nút và bảng (rê ch
   const css = require('fs').readFileSync(require('path').join(__dirname, '../public/css/style.css'), 'utf8');
   assert.match(css, /\.nav-pop::before\s*\{[^}]*top:\s*-16px[^}]*height:\s*16px/);
 });
+
+test('Menu xổ ghi giá "Từ" phân loại rẻ nhất như thẻ; trang SP dùng tên ngắn ở tiêu đề, giữ tên đầy đủ cho SEO', async () => {
+  const db = require('../src/db');
+  const r = db.run("INSERT INTO products (name, slug, short_desc, price, variants, images, active, category_id) VALUES ('TenDayDuMenuXo Dai Dong Thu Hai', 'sp-menu-xo-test', 'TenNganMenuXo', 999000, ?, '[]', 1, (SELECT id FROM categories LIMIT 1))",
+    JSON.stringify([{ name: 'A', price: 999000 }, { name: 'B', price: 123000 }]));
+  const id = r.lastInsertRowid;
+  db.run('UPDATE products SET priority = 9999 WHERE id = ?', id);
+  const h = await req('GET', '/');
+  assert.match(h.text, /href="\/san-pham\/sp-menu-xo-test" class="nav-pi">[\s\S]*?<b>Từ 123\.000/, 'menu xổ ghi Từ giá rẻ nhất');
+  const p = await req('GET', '/san-pham/sp-menu-xo-test');
+  assert.ok(p.text.includes('<h1>TenNganMenuXo</h1>'), 'h1 tên ngắn');
+  assert.ok(p.text.includes('"name":"TenDayDuMenuXo Dai Dong Thu Hai"'), 'JSON-LD giữ tên đầy đủ');
+  db.run('DELETE FROM products WHERE id = ?', id);
+});

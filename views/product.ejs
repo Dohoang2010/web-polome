@@ -11,7 +11,7 @@
       <% if (p.images.length > 1) { %><div class="g-thumbs"><% p.images.forEach((img, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" data-src="<%= img %>"><img src="<%= img %>" alt="<%= p.name %> – ảnh <%= i + 1 %>" loading="lazy"></button><% }) %></div><% } %>
     </div>
     <div class="pd-info">
-      <h1><%= p.name %></h1>
+      <h1><%= p.short_desc || p.name %></h1>
       <div class="card-meta"><%= [p.sold >= 10 ? 'Đã bán ' + p.sold : '', p.sku ? 'Mã: ' + p.sku : ''].filter(Boolean).join(' · ') %></div>
       <div class="pd-price">
         <b id="pPrice"><%= money(vp(0).price) %></b>
