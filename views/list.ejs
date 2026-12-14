@@ -35,5 +35,6 @@
       <% if (data.pages > 1) { %><div class="pager"><% for (let i = 1; i <= data.pages; i++) { %><a href="<%= qs({ page: i > 1 ? i : '' }) %>" class="<%= i === data.page ? 'on' : '' %>"><%= i %></a><% } %></div><% } %>
     </div>
   </div>
+  <% if (locals.intro) { %><section class="cat-intro rich"><% intro.split(/\n\s*\n/).forEach(b => { b = b.trim(); if (b.startsWith('## ')) { %><h2><%= b.slice(3) %></h2><% } else if (/^- /.test(b)) { %><ul><% b.split('\n').forEach(l => { %><li><%= l.replace(/^- /, '') %></li><% }) %></ul><% } else { %><p><%= b %></p><% } }) %></section><% } %>
 </div>
 <%- include('partials/footer') %>

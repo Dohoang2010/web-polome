@@ -41,7 +41,9 @@ async function list(req, res, cat) {
   const pages = Math.max(1, Math.ceil(f.list.length / opt.per));
   const data = { items: f.list.slice((opt.page - 1) * opt.per, opt.page * opt.per), total: f.list.length, page: opt.page, pages };
   const title = f.title || (cat ? cat.name : q ? `Tìm kiếm: ${q}` : opt.sale ? 'Đang giảm giá' : 'Tất cả sản phẩm');
-  res.render('list', { title, cat, opt, data, f, desc: cat ? cat.description : '', noindex: f.active, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'] });
+  const [desc, ...gt] = String((cat && cat.description) || '').split(/\n\s*\n/); // dòng đầu = mô tả ngắn; sau dòng trống = bài giới thiệu cuối trang (SEO)
+  const intro = !f.active && opt.page === 1 && !q && !opt.sale && !opt.min && !opt.max ? gt.join('\n\n').trim() : '';
+  res.render('list', { title, cat, opt, data, f, desc: desc.trim(), intro, noindex: f.active, extraCss: ['/loc-ship/assets/loc-ship.css?v=1'] });
 }
 r.get('/san-pham', (req, res) => list(req, res, null));
 r.get('/danh-muc/:slug', (req, res, next) => {

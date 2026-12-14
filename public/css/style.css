@@ -495,3 +495,5 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 .pd-qua ul { margin: 6px 0 0; padding-left: 18px; }
 .pd-qua li { margin: 2px 0; }
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.cat-intro{margin:32px 0 8px;padding:24px 28px;background:#fff;border-radius:14px;line-height:1.7}
+.cat-intro h2{font-size:20px;margin:18px 0 8px}.cat-intro h2:first-child{margin-top:0}.cat-intro ul{padding-left:20px}

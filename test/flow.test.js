@@ -964,3 +964,14 @@ test('SEO: H1 trang chủ, alt ảnh, breadcrumb, og:image, sitemap có /thang-m
   const s = await req('GET', '/sitemap.xml');
   assert.ok(s.text.includes('/thang-mua-sam</loc>'), 'sitemap có trang tháng mua sắm');
 });
+
+test('Danh mục: đoạn đầu là mô tả ngắn, phần sau dòng trống là bài giới thiệu cuối trang', async () => {
+  const db = require('../src/db'); const c = db.get('SELECT id, slug, description FROM categories ORDER BY id LIMIT 1');
+  db.run('UPDATE categories SET description = ? WHERE id = ?', 'MoTaNganDM\n\n## TieuDeGT\n\nDoanGT1\n\n- y1\n- y2', c.id);
+  const r = await req('GET', '/danh-muc/' + c.slug);
+  assert.ok(r.text.includes('<meta name="description" content="MoTaNganDM">') && !r.text.includes('content="MoTaNganDM\n'), 'meta chỉ lấy đoạn đầu');
+  assert.ok(r.text.includes('class="cat-intro rich"><h2>TieuDeGT</h2><p>DoanGT1</p><ul><li>y1</li><li>y2</li></ul>'), 'bài giới thiệu cuối trang');
+  const r2 = await req('GET', '/danh-muc/' + c.slug + '?page=2');
+  assert.ok(!r2.text.includes('cat-intro'), 'trang 2 không lặp bài giới thiệu');
+  db.run('UPDATE categories SET description = ? WHERE id = ?', c.description, c.id);
+});
