@@ -18,8 +18,8 @@
   </div>
   <div class="hero-side">
     <% sides.forEach(b => { %>
-    <a href="<%= b.link || '#' %>" class="side-card" style="--bg:<%= b.color || '#FFF1D6' %>">
-      <div><b><%= b.title %></b><span><%= b.subtitle %></span><% if (b.button) { %><em><%= b.button %> →</em><% } %></div>
+    <a href="<%= b.link || '#' %>" class="side-card<%= b.title ? '' : ' full' %>" style="--bg:<%= b.color || '#FFF1D6' %>">
+      <% if (b.title) { %><div><b><%= b.title %></b><span><%= b.subtitle %></span><% if (b.button) { %><em><%= b.button %> →</em><% } %></div><% } %>
       <img src="<%= imgV(b.image) %>" alt="<%= b.title || b.subtitle || site.name %>" loading="lazy">
     </a>
     <% }) %>

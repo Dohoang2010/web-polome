@@ -1,0 +1,8 @@
+<% if (locals.posts && posts.length) { %>
+<section class="wrap block home-cn">
+  <div class="block-hd"><h2>📖 Cẩm nang</h2><a href="/cam-nang">Xem thêm →</a></div>
+  <div class="cn-grid"><% posts.forEach(p => { %>
+    <a class="cn-card" href="<%= p.url %>"><span class="cn-img"><%- p.img || '' %></span><span class="cn-body"><% if (p.category) { %><small><%= p.category %></small><% } %><b><%= p.title %></b><span><%= p.excerpt %></span></span></a>
+  <% }) %></div>
+</section>
+<% } %>

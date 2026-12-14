@@ -21,9 +21,10 @@ r.get('/', async (req, res) => {
   const ageHtml = await require('./loc-ship').homeAgeChooser(); // gói 04: Chọn sản phẩm theo tuổi bé
   const flashHtml = await require('./khuyen-mai').flashBlockHtml(); // gói 09: flash sale có giờ thật
   const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
+  const posts = await (await require('./noi-dung')).service.latestArticles(4).catch(() => []); // khối Cẩm nang
   res.render('home', {
     blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
-    hero, ageHtml, flashHtml, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
+    hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,

@@ -497,3 +497,18 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .cat-intro{margin:32px 0 8px;padding:24px 28px;background:#fff;border-radius:14px;line-height:1.7}
 .cat-intro h2{font-size:20px;margin:18px 0 8px}.cat-intro h2:first-child{margin-top:0}.cat-intro ul{padding-left:20px}
+/* Banner phụ dạng ảnh nguyên (không tiêu đề) */
+.side-card.full { padding: 0; display: block; }
+.side-card.full img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; margin: 0; }
+/* Khối Cẩm nang trang chủ */
+.cn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.cn-card { display: flex; flex-direction: column; background: #fff; border-radius: 16px; overflow: hidden; color: inherit; box-shadow: 0 1px 0 rgba(0,0,0,.04); transition: transform .15s; }
+.cn-card:hover { transform: translateY(-2px); }
+.cn-img img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
+.cn-body { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+.cn-body small { color: var(--primary-d); font-weight: 600; font-size: 12px; }
+.cn-body b { font: 700 15px/1.35 var(--display); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cn-body span { font-size: 13px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 900px) { .cn-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .cn-body b { font-size: 14px; } .cn-body span { display: none; } }
+/* Về chúng tôi: ảnh KOC bám mép trên (trước canh giữa → hở khoảng trắng phía trên) */
+.vp { align-items: start; } .vp-pics { position: sticky; top: 140px; }

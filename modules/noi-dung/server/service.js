@@ -6,7 +6,7 @@ import { makeVariants } from './image-pipeline.js';
 import { normalizePost, isPublic, postStatus, sortPostsAdmin, publicPosts, normalizeMenu, visibleMenu, claimWarnings } from './content.js';
 import { normalizeSeoEntry, resolveSeo, renderHeadTags, articleJsonLd, sitemapEntries, renderSitemap, mergeSitemap } from './seo.js';
 import { sanitizeHtml } from './sanitize.js';
-import { renderSlider, renderMenuLinks, renderArticleList, renderArticle, noticesFor, ARTICLE_CSS } from './render.js';
+import { renderSlider, renderMenuLinks, renderArticleList, renderArticle, noticesFor, ARTICLE_CSS, imgTag } from './render.js';
 
 const norm = (s) => stripDiacritics(s).toLowerCase();
 const PER_PAGE = 12;   // số bài mỗi trang Cẩm nang
@@ -198,6 +198,13 @@ export function createContentService({ store, files, config: cfg, hooks = {}, im
 
   // =============================== TRANG CHO KHÁCH ===============================
   /** Trang danh sách Cẩm nang. Trả { status, title, headHtml, bodyHtml } để Polome bọc header/footer (hooks.renderLayout). */
+  /** N bài Cẩm nang mới nhất đã lên (khối "Cẩm nang" trang chủ Polome). img = thẻ <img> ảnh bìa (có srcset). */
+  async function latestArticles(n = 4) {
+    const posts = publicPosts(await store.listPosts({ kind: 'article' }), now()).slice(0, n);
+    const mm = await mediaMap(posts.map((p) => p.coverId));
+    return posts.map((p) => ({ title: p.title, url: cfg.articlePath + '/' + p.slug, excerpt: p.excerpt, category: p.category, date: vnISODate(p.publishAt),
+      img: mm[p.coverId] ? imgTag(mm[p.coverId], { alt: p.coverAlt || mm[p.coverId].alt, sizes: '(min-width: 900px) 25vw, 50vw', minWidth: 400 }) : '' }));
+  }
   async function articleListPage({ category = '', page = 1 } = {}) {
     const all = publicPosts(await store.listPosts({ kind: 'article' }), now());
     const categories = [...new Set(all.map((p) => p.category).filter(Boolean))];
@@ -240,7 +247,7 @@ export function createContentService({ store, files, config: cfg, hooks = {}, im
     listPostsAdmin, getPostAdmin, savePost, deletePost, previewHtml,
     getMenuAdmin, saveMenu, publicMenu,
     listSeoAdmin, saveSeo, deleteSeo, seoFor, sitemap,
-    articleListPage, articlePage: (slug) => postPage('article', slug), pagePage: (slug) => postPage('page', slug),
+    articleListPage, latestArticles, articlePage: (slug) => postPage('article', slug), pagePage: (slug) => postPage('page', slug),
     productsForAdmin, products,
     listLog: (n) => store.listLog(n),
     excerptOf: (html) => cutWords(html, 160),

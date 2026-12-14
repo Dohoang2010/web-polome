@@ -984,3 +984,18 @@ test('Thẻ sản phẩm: mỹ phẩm/thời trang không gắn nhãn "Cả gia 
   const r = await req('GET', '/thang-mua-sam');
   assert.ok(r.text.includes('class="ev12-hero ev12-hero--txt"'));
 });
+
+test('Trang chủ: khối Cẩm nang (bài đã lên) và banner phụ dạng ảnh nguyên', async () => {
+  const nd = await require('../src/noi-dung');
+  const now = Date.now();
+  const r0 = await nd.service.savePost({ title: 'BaiCNTrangChu thử', category: 'Ăn ngon', excerpt: 'tóm tắt', html: '<p>nội dung thử</p>', status: 'published', publishAt: new Date(now - 864e5).toISOString().slice(0, 16).replace('T', ' ') }, 'test');
+  const r1 = await nd.service.savePost({ title: 'BaiHenSau thử', category: 'Ăn ngon', excerpt: 'x', html: '<p>nội dung</p>', status: 'published', publishAt: '2099-01-01 08:00' }, 'test');
+  const db = require('../src/db');
+  db.run("INSERT INTO banners (title, subtitle, image, link, position, sort, active) VALUES ('', 'PhuAnhNguyen', '/img/no-image.svg', '/danh-muc/cho-be', 'side', 0, 1)");
+  const h = await req('GET', '/');
+  assert.ok(h.text.includes('class="wrap block home-cn"') && h.text.includes('BaiCNTrangChu thử'), 'có khối Cẩm nang');
+  assert.ok(!h.text.includes('BaiHenSau thử'), 'bài hẹn giờ chưa hiện');
+  assert.ok(/class="side-card full"[^>]*>\s*<img[^>]*alt="PhuAnhNguyen"/.test(h.text), 'banner phụ ảnh nguyên');
+  db.run("DELETE FROM banners WHERE subtitle = 'PhuAnhNguyen'");
+  for (const r of [r0, r1]) if (r.ok) await nd.service.deletePost(r.post.id, 'test');
+});
