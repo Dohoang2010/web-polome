@@ -87,3 +87,7 @@
 }
 /* điện thoại / máy tính bảng: đặt cuối file để thắng các rule gốc */
 @media (max-width: 900px) { .ev12-notes { max-width: none; } .ev12-conf { display: none; } }
+
+/* Trang Tháng mua sắm cuối năm: chữ dài thay cho 12.12 */
+.ev12-big--txt { font-size: clamp(44px, 7.5vw, 84px); letter-spacing: -.01em; }
+.ev12-poster-top b.ev12-pbig-txt { font-size: 34px; line-height: 1.1; }

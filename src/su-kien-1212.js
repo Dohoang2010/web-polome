@@ -24,10 +24,11 @@ function products(where, args) {
 const byIds = (ids) => (ids.length ? products(`p.id IN (${ids.map(() => '?').join(',')})`, ids.map(Number)) : []);
 const bySlugs = (slugs) => (slugs.length ? products(`p.slug IN (${slugs.map(() => '?').join(',')})`, slugs) : []);
 
-const live = (x, now) => x && !x.off && !x.hidden && (x.end == null || Number(x.end) > Math.max(now, START)) && (x.start == null || Number(x.start) <= END);
+// w = khung thời gian của trang: 12.12 → [START, END]; trang Tháng mua sắm → [now, now] (chương trình đang chạy lúc này)
+const live = (x, now, w = { s: START, e: END }) => x && !x.off && !x.hidden && (x.end == null || Number(x.end) > Math.max(now, w.s)) && (x.start == null || Number(x.start) <= w.e);
 
 // Các khối chương trình: { icon, tag, date, title, head, sub, lines[], products[] }
-async function blocks(now = Date.now()) {
+async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }) {
   const out = [];
   const c = ctkm.cfg();
   if (ctkm.active(c)) {
@@ -47,12 +48,12 @@ async function blocks(now = Date.now()) {
       out.push({ icon: '🎁', tag: 'Combo Bò + Miến', date, title: 'Combo khởi đầu cho cả nhà', head: money(bo[0].price + c.mienPrice2), sub: '1 gói Bò + 1 thùng Miến',
         lines: [...(c.combo || []).map(([n, pct]) => `Tổng ${n} món trở lên (gói Bò + thùng Miến) giảm ${pct}%`)], products: [mien[0], bo[0]] });
     }
-    if ((c.saleDay || ctkm.saleDates(c).includes('2026-12-12')) && c.saleGift) out.push({ icon: '🧂', tag: 'Quà ngày sale', date: c.saleDay ? 'Hôm nay' : '12/12', title: 'Quà tặng kèm đơn Foods', head: `Tặng ${c.saleGift}`, lines: ['Áp dụng cùng các ưu đãi Foods ở trên'], products: [] });
+    if (w.ngaySale && (c.saleDay || ctkm.saleDates(c).includes('2026-12-12')) && c.saleGift) out.push({ icon: '🧂', tag: 'Quà ngày sale', date: c.saleDay ? 'Hôm nay' : '12/12', title: 'Quà tặng kèm đơn Foods', head: `Tặng ${c.saleGift}`, lines: ['Áp dụng cùng các ưu đãi Foods ở trên'], products: [] });
   }
   const km = require('./khuyen-mai');
   await km.ready;
   for (const g of await km.dataStore.listItems('gift')) {
-    if (!live(g, now) || !(g.tiers || []).length) continue;
+    if (!live(g, now, w) || !(g.tiers || []).length) continue;
     const ps = g.scope === 'products' ? byIds(g.mainProducts || []) : [];
     const gift = g.giftName || 'quà';
     const unit = g.unit || 'sản phẩm';
@@ -63,7 +64,7 @@ async function blocks(now = Date.now()) {
       lines: g.tiers.map(line), products: ps });
   }
   for (const f of await km.dataStore.listItems('flash')) {
-    if (!live(f, now)) continue;
+    if (!live(f, now, w)) continue;
     const it = (f.items || []).filter((i) => Number(i.pct) > 0 || Number(i.price) > 0);
     if (!it.length) continue;
     const top = Math.max(0, ...it.map((i) => Number(i.pct) || 0));
@@ -72,7 +73,7 @@ async function blocks(now = Date.now()) {
       sub: f.dailyFrom && f.dailyTo && !(f.dailyFrom === '00:00' && f.dailyTo === '23:59') ? `${f.dailyFrom}–${f.dailyTo} mỗi ngày` : '', lines: [], products: byIds([...new Set(it.map((i) => i.productId))]).slice(0, 8) });
   }
   for (const cb of await km.dataStore.listItems('combo')) {
-    if (!live(cb, now)) continue;
+    if (!live(cb, now, w)) continue;
     const ids = (cb.items || cb.products || []).map((i) => (typeof i === 'object' ? i.productId : i)).filter(Boolean);
     out.push({ icon: '🧺', tag: 'Combo', date: range(cb.start && dm(cb.start), cb.end && dm(cb.end)), title: cb.name, head: cb.price ? money(cb.price) : 'Combo ưu đãi', lines: [cb.description].filter(Boolean), products: byIds(ids) });
   }
@@ -99,8 +100,22 @@ router.get(URL, async (req, res, next) => {
     if (!daXem(req)) ghiNho(res); // đã thấy trang 12.12 → về trang chủ không bị chuyển lại
     const st = now < START ? 'soon' : now <= END ? 'on' : 'ended';
     res.render('su-kien-1212', { title: 'Ngày đôi 12.12 – Sale cuối năm', desc: 'Ngày đôi 12.12 tại Polome: tổng hợp ưu đãi đang chạy – Miến gà, Bò xuyên tiêu, quà tặng.',
-      st, start: new Date(START).toISOString(), end: new Date(END).toISOString(), blocks: await blocks(now), extraCss: ['/css/su-kien-1212.css?v=8'] });
+      st, start: new Date(START).toISOString(), end: new Date(END).toISOString(), blocks: await blocks(now), extraCss: ['/css/su-kien-1212.css?v=9'] });
   } catch (e) { next(e); }
 });
 
-module.exports = { router, navOn, blocks, dayVe, START, END, URL };
+// Trang "Chào mừng tháng mua sắm cuối năm" (14/12/2026): cùng giao diện trang 12.12, tự liệt kê chương trình ĐANG chạy.
+// Nút "CT đang giảm giá" trên menu và loạt banner cuối năm dẫn về đây.
+const URL_CN = '/thang-mua-sam', END_CN = Date.parse('2026-12-31T23:59:59+07:00');
+const EV_CN = { crumbB: '🛍️ Tháng mua sắm', crumbT: 'cuối năm', pSmall: 'Chào mừng tháng mua sắm', pBig: 'CUỐI NĂM', pEm: 'Ưu đãi cho cả nhà', hang: 'SALE',
+  kicker: 'Chào mừng tháng mua sắm', big: 'CUỐI NĂM', bigTxt: true, slogan: 'Quà tặng & giá tốt đến hết 31/12' };
+router.get(URL_CN, async (req, res, next) => {
+  try {
+    const now = Date.now();
+    res.render('su-kien-1212', { title: 'Chào mừng tháng mua sắm cuối năm', desc: 'Tháng mua sắm cuối năm tại Polome: tổng hợp ưu đãi, quà tặng đang chạy – Miến gà, Lotte, Váng sữa canxi, Gạc Sumo…',
+      ev: EV_CN, st: now <= END_CN ? 'on' : 'ended', start: new Date(now).toISOString(), end: new Date(END_CN).toISOString(),
+      blocks: await blocks(now, { s: now, e: now, ngaySale: false }), extraCss: ['/css/su-kien-1212.css?v=9'] });
+  } catch (e) { next(e); }
+});
+
+module.exports = { router, navOn, blocks, dayVe, START, END, URL, URL_CN };

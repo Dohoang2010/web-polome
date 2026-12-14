@@ -867,6 +867,21 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
 });
 
+test('Trang Tháng mua sắm cuối năm: liệt kê chương trình ĐANG chạy, menu CT đang giảm giá dẫn về đây', async () => {
+  const ev = require('../src/su-kien-1212'), km = require('../src/khuyen-mai'); await km.ready;
+  const now = Date.now(), g = (id, start, end) => ({ id, name: id + ' – quà thử', start, end, off: false, kind: 'count', scope: 'products', mainProducts: [1], unit: 'thùng', factors: {}, tiers: [{ min: 1, qty: 5 }], giftName: 'gói quà thử', giftOptions: [{ label: 'quà' }] });
+  await km.dataStore.upsertItem('gift', g('TCNdangchay', now - 864e5, now + 864e5));
+  await km.dataStore.upsertItem('gift', g('TCNdahet', now - 2 * 864e5, now - 864e5));
+  const r = await req('GET', ev.URL_CN);
+  assert.strictEqual(r.status, 200);
+  assert.ok(r.text.includes('Chào mừng tháng mua sắm') && r.text.includes('ev12-big--txt">CUỐI NĂM<'), 'tiêu đề cuối năm');
+  assert.ok(r.text.includes('TCNdangchay') && !r.text.includes('TCNdahet'), 'chỉ hiện chương trình đang chạy');
+  assert.ok(!r.text.includes('>12.12</h1>'), 'không còn chữ 12.12 to');
+  for (const id of ['TCNdangchay', 'TCNdahet']) await km.dataStore.deleteItem('gift', id);
+  const home = (await req('GET', '/')).text;
+  if (!ev.navOn()) assert.match(home, /href="\/thang-mua-sam" class="nav-ct"/);
+});
+
 test('Trang sản phẩm hiện quà tặng đang chạy của đúng sản phẩm', async () => {
   const km = require('../src/khuyen-mai'); await km.ready;
   const now = Date.now(), g = (id, x) => ({ id, name: id, start: now - 864e5, end: now + 864e5, off: false, kind: 'count', scope: 'products', mainProducts: [1], unit: 'hộp', factors: {}, tiers: [{ min: 2, qty: 1 }], giftName: 'quà thử', giftOptions: [{ label: 'quà' }], description: 'Mua 2 hộp tặng QuaThuSP · Mua 3 hộp tặng QuaThuSP2', ...x });
