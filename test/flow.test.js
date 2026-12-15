@@ -1018,3 +1018,19 @@ test('Menu xổ ghi giá "Từ" phân loại rẻ nhất như thẻ; trang SP d�
   assert.ok(p.text.includes('"name":"TenDayDuMenuXo Dai Dong Thu Hai"'), 'JSON-LD giữ tên đầy đủ');
   db.run('DELETE FROM products WHERE id = ?', id);
 });
+
+test('Mua nhanh đặt thành công → gửi Pixel Purchase (1 lần / mã đơn), cả đơn gửi lại khi có mạng', async () => {
+  const h = await req('GET', '/');
+  assert.match(h.text, /mua-nhanh\.js\?v=9/, 'footer tăng ?v=');
+  const ui = (await req('GET', '/mua-nhanh/assets/quick-buy-ui.js')).text;
+  const main = (await req('GET', '/mua-nhanh/assets/mua-nhanh.js')).text;
+  assert.match(ui, /async function success\(o, items\) \{\n\s+pixelPurchase\(o\.code, o\.total, items\)/, 'khung thành công gọi Purchase');
+  assert.match(main, /pixelPurchase\(result\.code, result\.total, b\.items\)/, 'đơn gửi lại từ hàng đợi gọi Purchase');
+  // chạy thử hàm: đúng tham số, eventID = mã đơn, không gửi trùng
+  const src = ui.slice(ui.indexOf('export function pixelPurchase'), ui.indexOf('async function success')).replace('export ', '');
+  const calls = [], ls = new Map();
+  const sb = { window: { fbq: (...a) => calls.push(a) }, localStorage: { getItem: k => ls.get(k) || null, setItem: (k, v) => ls.set(k, String(v)) } };
+  require('vm').runInNewContext(src + '; pixelPurchase("PL123", 435000, [{ id: 1, q: 2 }]); pixelPurchase("PL123", 435000, [{ id: 1, q: 2 }]);', sb);
+  assert.strictEqual(calls.length, 1, 'chỉ 1 lần');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(calls[0])), ['track', 'Purchase', { value: 435000, currency: 'VND', content_type: 'product', content_ids: ['1'], num_items: 2 }, { eventID: 'PL123' }]);
+});
