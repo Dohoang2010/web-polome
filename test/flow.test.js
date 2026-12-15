@@ -1035,3 +1035,11 @@ test('Mua nhanh đặt thành công → gửi Pixel Purchase (1 lần / mã đơ
   assert.strictEqual(calls.length, 1, 'chỉ 1 lần');
   assert.deepStrictEqual(JSON.parse(JSON.stringify(calls[0])), ['track', 'Purchase', { value: 435000, currency: 'VND', content_type: 'product', content_ids: ['1'], num_items: 2 }, { eventID: 'PL123' }]);
 });
+
+test('Đối tác › Hoa hồng SP: SP hưởng % nhóm tính là "Đang áp dụng", mặc định lọc Đang áp dụng, 10 SP / trang', async () => {
+  const js = (await req('GET', '/doi-tac/assets/admin-rates.js')).text;
+  assert.match(js, /filter: 'dang'/, 'mặc định Đang áp dụng');
+  assert.match(js, /const PER = 10;/, '10 SP mỗi trang');
+  assert.match(js, /nhom: 'dang', macdinh: 'dang'/, '% nhóm / mặc định = đang áp dụng');
+  assert.match(js, /data-rpage=/, 'có nút chia trang');
+});

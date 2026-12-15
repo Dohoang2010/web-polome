@@ -9,14 +9,20 @@
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 
   /* ================= HOA HỒNG SẢN PHẨM ================= */
-  const R = { filter: 'dang', sel: new Set() };
+  const R = { filter: 'dang', sel: new Set(), q: '', page: 1 }; const PER = 10;
   AA.tab('hoa-hong', 'Hoa hồng sản phẩm', async (b) => {
     const d = await api('/rates'); if (!d.ok) { b.innerHTML = `<div class="aa-card">${empty('Chưa tải được', esc(d.msg))}</div>`; return; }
     const ed = AA.perms.settings;
-    const state = (p) => (!p.rate ? 'chua' : p.rate.excluded ? 'loai' : 'dang');
-    const list = d.products.filter((p) => R.filter === 'tat' || state(p) === R.filter);
-    const on = d.products.filter((p) => state(p) === 'dang'); const sum = (k) => d.products.reduce((a, p) => a + (p.perf[k] || 0), 0);
     const catRate = Object.fromEntries(d.categories.map((c) => [c.category, c.rate]));
+    // Nguồn % thực tế: riêng SP → nhóm hàng → mặc định. SP hưởng % nhóm / mặc định cũng là "Đang áp dụng".
+    const src = (p) => { if (p.rate) return p.rate.excluded ? 'loai' : 'rieng'; const cr = catRate[p.category];
+      if (cr) return cr.excluded ? 'loai-nhom' : 'nhom'; return d.onlyListedProducts === false ? 'macdinh' : 'chua'; };
+    const state = (p) => ({ rieng: 'dang', nhom: 'dang', macdinh: 'dang', loai: 'loai', 'loai-nhom': 'loai', chua: 'chua' })[src(p)];
+    const rateCell = (p) => { const k = src(p), cr = catRate[p.category];
+      return k === 'rieng' ? (p.rate.rate != null ? pct(p.rate.rate) : pct(d.defaults.link) + ' <small>(mặc định)</small>')
+        : k === 'nhom' ? pct(cr.rate ?? d.defaults.link) + ' <small>(nhóm)</small>' : k === 'macdinh' ? pct(d.defaults.link) + ' <small>(mặc định)</small>'
+        : k === 'loai-nhom' ? '0% <small>(nhóm)</small>' : '0%'; };
+    const on = d.products.filter((p) => p.rate && !p.rate.excluded); const sum = (k) => d.products.reduce((a, p) => a + (p.perf[k] || 0), 0);
     b.innerHTML = `<div class="aa-kpis">${kpi('Sản phẩm có % riêng', n0(on.length), `/ ${n0(d.products.length)} sản phẩm của shop`, 'aa-kpi--g')}
         ${kpi('Dòng sản phẩm đã bán qua đối tác', n0(sum('orders')))}${kpi('Doanh thu', money(sum('goods')))}${kpi('Hoa hồng phát sinh', money(sum('commission')), '', 'aa-kpi--p')}</div>
       <p class="aa-note">Thứ tự tính: <b>chiến dịch riêng</b> (cao nhất) → <b>% sản phẩm</b> → <b>% nhóm hàng</b> → ${d.onlyListedProducts ? 'sản phẩm chưa tham gia: <b>0%</b>' : '% mặc định theo nguồn'} (đổi ở tab Cấu hình). Đơn đã ghi nhận giữ % lúc đặt.</p>
@@ -28,29 +34,40 @@
               <button class="aa-btn aa-btn--sm" data-cat="set" data-c="${esc(c.category)}">Đặt</button><button class="aa-btn aa-btn--sm aa-btn--light" data-cat="exclude" data-c="${esc(c.category)}">Loại bỏ</button>
               ${c.rate ? `<button class="aa-btn aa-btn--sm aa-btn--light" data-cat="clear" data-c="${esc(c.category)}">Bỏ mức nhóm</button>` : ''}</div></td>` : ''}</tr>`).join('')}</tbody></table></div>` : empty('Sản phẩm chưa có nhóm hàng')}</div>
       <div class="aa-card"><h2>Theo sản phẩm</h2>
-        <div class="aa-filters"><label>Tìm<input id="rQ" type="search" placeholder="Tên hoặc mã sản phẩm…" autocomplete="off"></label>
+        <div class="aa-filters"><label>Tìm<input id="rQ" type="search" placeholder="Tên hoặc mã sản phẩm…" autocomplete="off" value="${esc(R.q)}"></label>
           <label>Hiển thị<select id="rF">${[['dang', 'Đang áp dụng'], ['loai', 'Đã loại bỏ'], ['chua', 'Chưa tham gia'], ['tat', 'Tất cả']].map(([v, t]) => `<option value="${v}" ${R.filter === v ? 'selected' : ''}>${t} (${v === 'tat' ? d.products.length : d.products.filter((p) => state(p) === v).length})</option>`).join('')}</select></label></div>
         ${ed ? `<div class="aa-bulk" id="rBulk" ${R.sel.size ? '' : 'hidden'}><b id="rSelN">Đã chọn ${R.sel.size}</b><input id="rPt" type="number" min="0" max="50" step="0.5" placeholder="%" aria-label="Tỉ lệ %">
           <button class="aa-btn aa-btn--sm" data-bulk="set">Đặt %</button><button class="aa-btn aa-btn--sm aa-btn--light" data-bulk="default">Về mức mặc định</button>
           <button class="aa-btn aa-btn--sm aa-btn--light" data-bulk="exclude">Loại bỏ</button><button class="aa-btn aa-btn--sm aa-btn--light" data-bulk="restore">Khôi phục</button>
           <button class="aa-btn aa-btn--sm aa-btn--light" data-bulk="clear">Bỏ chọn</button></div>` : ''}
-        ${list.length ? `<div class="aa-tbl"><table class="aa-cards"><thead><tr>${ed ? '<th><input type="checkbox" id="rAll" aria-label="Chọn tất cả"></th>' : ''}<th>Sản phẩm</th><th>Trạng thái</th><th class="aa-num">Tỉ lệ</th><th>Áp dụng từ</th><th class="aa-num">Hiệu quả</th></tr></thead><tbody>
-          ${list.map((p) => { const s = state(p); const cr = catRate[p.category];
-            return `<tr data-row="${esc(norm(p.name + ' ' + p.id))}">${ed ? `<td><input type="checkbox" data-sel="${esc(p.id)}" ${R.sel.has(p.id) ? 'checked' : ''} aria-label="Chọn ${esc(p.name)}"></td>` : ''}
+        <div id="rList"></div></div>`;
+    drawList();
+    function drawList() {
+      const k = norm(R.q).trim();
+      const list = d.products.filter((p) => (R.filter === 'tat' || state(p) === R.filter) && (!k || norm(p.name + ' ' + p.id).includes(k)));
+      const pages = Math.max(1, Math.ceil(list.length / PER)); R.page = Math.min(Math.max(1, R.page), pages);
+      const shown = list.slice((R.page - 1) * PER, R.page * PER);
+      const pager = pages > 1 ? `<div class="aa-pager">${Array.from({ length: pages }, (_, i) => `<button class="aa-btn aa-btn--sm ${i + 1 === R.page ? '' : 'aa-btn--light'}" data-rpage="${i + 1}">${i + 1}</button>`).join('')}</div>` : '';
+      $('#rList').innerHTML = `
+${list.length ? `<div class="aa-tbl"><table class="aa-cards"><thead><tr>${ed ? '<th><input type="checkbox" id="rAll" aria-label="Chọn tất cả"></th>' : ''}<th>Sản phẩm</th><th>Trạng thái</th><th class="aa-num">Tỉ lệ</th><th>Áp dụng từ</th><th class="aa-num">Hiệu quả</th></tr></thead><tbody>
+          ${shown.map((p) => { const s = state(p);
+            return `<tr>${ed ? `<td><input type="checkbox" data-sel="${esc(p.id)}" ${R.sel.has(p.id) ? 'checked' : ''} aria-label="Chọn ${esc(p.name)}"></td>` : ''}
             <td><div style="display:flex;gap:10px;align-items:center">${thumb(p)}<div><b>${esc(p.name)}</b><br><small>Mã ${esc(p.id)} · ${money(p.price)}${p.category ? ' · ' + esc(p.category) : ''}</small></div></div></td>
             <td data-l="Trạng thái">${s === 'dang' ? tag('Đang áp dụng', 'aa-tag--ok') : s === 'loai' ? tag('Đã loại bỏ', 'aa-tag--no') : tag('Chưa tham gia')}</td>
-            <td class="aa-num" data-l="Tỉ lệ">${s === 'dang' ? (p.rate.rate != null ? pct(p.rate.rate) : pct(d.defaults.link) + ' <small>(mặc định)</small>') : s === 'loai' ? '0%' : cr && !cr.excluded ? pct(cr.rate ?? d.defaults.link) + ' <small>(nhóm)</small>' : d.onlyListedProducts ? '0%' : pct(d.defaults.link) + ' <small>(mặc định)</small>'}</td>
+            <td class="aa-num" data-l="Tỉ lệ">${rateCell(p)}</td>
             <td data-l="Áp dụng từ"><small>${p.rate ? day(p.rate.since) : '—'}</small></td>
             <td class="aa-num" data-l="Hiệu quả"><small>${n0(p.perf.orders)} đơn · ${money(p.perf.goods)}<br>HH <b>${money(p.perf.commission)}</b></small></td></tr>`; }).join('')}
-        </tbody></table></div>` : empty('Không có sản phẩm ở mục này', ed && R.filter === 'dang' ? 'Chọn "Chưa tham gia", tick sản phẩm rồi bấm "Đặt %" để thêm vào chương trình.' : '')}</div>`;
+        </tbody></table></div>${pager}` : empty(R.q ? 'Không tìm thấy sản phẩm' : 'Không có sản phẩm ở mục này', ed && R.filter === 'dang' ? 'Chọn "Chưa tham gia", tick sản phẩm rồi bấm "Đặt %" để thêm vào chương trình.' : '')}`;
+    }
     const syncBulk = () => { const bar = $('#rBulk'); if (bar) { bar.hidden = !R.sel.size; $('#rSelN').textContent = `Đã chọn ${R.sel.size}`; } };
-    b.oninput = (e) => { if (e.target.id === 'rQ') filterRows('rQ', 'data-row'); };
+    b.oninput = (e) => { if (e.target.id === 'rQ') { R.q = e.target.value; R.page = 1; drawList(); } };
     b.onchange = (e) => {
-      if (e.target.id === 'rF') { R.filter = e.target.value; R.sel.clear(); return AA.refresh(); }
+      if (e.target.id === 'rF') { R.filter = e.target.value; R.page = 1; R.sel.clear(); return AA.refresh(); }
       if (e.target.id === 'rAll') { $$('[data-sel]').forEach((c) => { if (c.closest('tr').hidden) return; c.checked = e.target.checked; e.target.checked ? R.sel.add(c.dataset.sel) : R.sel.delete(c.dataset.sel); }); return syncBulk(); }
       const c = e.target.closest('[data-sel]'); if (c) { c.checked ? R.sel.add(c.dataset.sel) : R.sel.delete(c.dataset.sel); syncBulk(); }
     };
     b.onclick = async (e) => {
+      const pg = e.target.closest('[data-rpage]'); if (pg) { R.page = Number(pg.dataset.rpage); drawList(); syncBulk(); return $('#rList').scrollIntoView({ block: 'start' }); }
       const bk = e.target.closest('[data-bulk]');
       if (bk) {
         const act = bk.dataset.bulk; if (act === 'clear') { R.sel.clear(); $$('[data-sel]').forEach((x) => { x.checked = false; }); return syncBulk(); }
