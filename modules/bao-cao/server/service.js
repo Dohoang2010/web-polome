@@ -3,6 +3,7 @@ import { HttpError, resolveRange, previousRange, toCsv, vnDayKey, cut, normPhone
 import { normalizeOrder, filterOrders, summarize, ordersCsvRows } from './orders.js';
 import { computeOverview, compare, peakHours } from './stats.js';
 import { sanitizeEvent, pickOrderSource, sourceReport } from './sources.js';
+import { visitReport, visitSince } from './visits.js';
 import { buildCustomers, filterCustomers, purchaseHistory, favouriteProducts, customersCsvRows, nextTier, GROUPS } from './customers.js';
 import { STATUS, STATUS_KEYS, NEXT, MAIN_FLOW, isValidStatus, statusLabel, nextOf, mapHostStatus } from './statuses.js';
 import { loadConfig } from './config.js';
@@ -42,6 +43,7 @@ export function createReportsService({ store, hooks = {}, config, now = () => Da
     const cur = computeOverview(orders, r, { products: prods, accounts: hooks.listCustomers ? accs : null });
     const before = computeOverview(orders, prev);
     if (!withRecent) delete cur.recent;
+    if (hooks.countCallbacks) { try { cur.callbackRequests = Number(await hooks.countCallbacks(r.start, r.end)) || 0; } catch { cur.callbackRequests = null; } }
     return { ok: true, range: { preset: r.preset, from: r.from, to: r.to, days: r.days }, ...cur, compare: compare(cur, before), peakHours: peakHours(cur.byHour) };
   }
 
@@ -53,6 +55,13 @@ export function createReportsService({ store, hooks = {}, config, now = () => Da
     const orderSources = await store.mapOrderSources(codes);
     return { ok: true, tracking: cfg.tracking, range: { preset: r.preset, from: r.from, to: r.to, days: r.days },
       ...sourceReport({ events, orders, orderSources, range: r, products: prods, paths: cfg.paths }) };
+  }
+
+  /** Khách truy cập website: đang online + lượt xem / phiên trong kỳ (hôm nay theo giờ, dài hơn theo ngày). */
+  async function visits(q = {}) {
+    const r = range(q), t = now();
+    const events = await store.listEvents({ since: visitSince(r, t), until: t + 1 });
+    return { ok: true, tracking: cfg.tracking, range: { preset: r.preset, from: r.from, to: r.to }, ...visitReport(events, r, { now: t, checkoutPaths: cfg.paths.checkoutPaths }) };
   }
 
   /** Sự kiện từ script theo-doi.js (công khai). ip chỉ dùng để giới hạn tần suất, không lưu. */
@@ -175,6 +184,6 @@ export function createReportsService({ store, hooks = {}, config, now = () => Da
     return { ok: true, removed };
   }
 
-  return { config: cfg, overview, sources, trackEvent, orderCreated, listOrders, getOrder, changeStatus, orderStatusChanged, ordersCsv,
+  return { config: cfg, overview, sources, visits, trackEvent, orderCreated, listOrders, getOrder, changeStatus, orderStatusChanged, ordersCsv,
     customers, customer, customersCsv, meta, runScheduled, listLog: (n) => store.listLog(n), logAction: (what, by, detail) => log(what, by, detail) };
 }

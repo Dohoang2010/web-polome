@@ -49,7 +49,7 @@
   }
 
   // ----- Khoảng ngày dùng chung cho các tab (nhớ trong phiên trình duyệt) -----
-  const PRESETS = [['today', 'Hôm nay'], ['7', '7 ngày'], ['30', '30 ngày'], ['90', '90 ngày'], ['month', 'Tháng này'], ['custom', 'Tự chọn']];
+  const PRESETS = [['today', 'Hôm nay'], ['7', '7 ngày'], ['30', '30 ngày'], ['90', '3 tháng'], ['180', '6 tháng'], ['365', '1 năm'], ['month', 'Tháng này'], ['custom', 'Tự chọn']];
   let range = { preset: '30', from: '', to: '' };
   try { range = { ...range, ...JSON.parse(sessionStorage.getItem('bc_range') || '{}') }; } catch { /* bỏ qua */ }
   const saveRange = () => { try { sessionStorage.setItem('bc_range', JSON.stringify(range)); } catch { /* bỏ qua */ } };

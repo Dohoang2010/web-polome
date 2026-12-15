@@ -8,6 +8,18 @@ const { dataFile } = require('./util');
 const STATUS = { pending: 'pending', confirmed: 'confirmed', shipping: 'shipping', done: 'delivered', cancelled: 'cancelled' };
 const ms = s => new Date(String(s).replace(' ', 'T') + '+07:00').getTime();
 
+// Ưu đãi của đơn (cột promo) → tên chương trình cho "Chương trình ra đơn" + đơn có quà
+function promoOf(raw) {
+  let p; try { p = JSON.parse(raw || '{}') || {}; } catch { p = {}; }
+  const out = [];
+  if (p.ctkm && p.ctkm.name) out.push(p.ctkm.name);
+  if (Array.isArray(p.flash) && p.flash.length) out.push('Flash sale');
+  if (Array.isArray(p.combos) && p.combos.length) out.push('Combo');
+  if (p.gift) out.push('Quà tặng');
+  if (p.loyalty && p.loyalty.discount) out.push(p.loyalty.voucher ? 'Voucher ' + p.loyalty.voucher : 'Điểm / giới thiệu');
+  return { promotions: out, hasGift: !!p.gift || !!(p.ctkm && Array.isArray(p.ctkm.gifts) && p.ctkm.gifts.length) };
+}
+
 function listOrders() {
   const items = new Map();
   for (const i of all('SELECT order_id, product_id, name, qty, price FROM order_items')) {
@@ -19,6 +31,7 @@ function listOrders() {
     customer: { name: o.name, phone: o.phone, email: o.email, userId: o.customer_id ? String(o.customer_id) : '' },
     address: [o.address, o.province].filter(Boolean).join(', '), items: items.get(o.id) || [],
     subtotal: o.subtotal, discount: o.discount, shipping: o.shipping, total: o.total, payment: (o.payment || 'cod').toUpperCase(), coupon: o.coupon, note: o.note,
+    ...promoOf(o.promo),
   }));
   // Đơn mua trước đây do CRM báo (chỉ để tính chi tiêu / hạng thành viên)
   for (const c of all('SELECT * FROM crm_customers WHERE spent > 0')) {
@@ -37,6 +50,8 @@ const reports = createAdminReports({
     getOrder: async code => listOrders().find(o => o.code === code) || null,
     listCustomers: async () => all('SELECT id, phone, name, email, address, created_at, password FROM customers')
       .map(c => ({ id: c.id, phone: c.phone, name: c.name, email: c.email, address: c.address, createdAt: c.password ? ms(c.created_at) : null })).filter(c => c.createdAt),
+    // Yêu cầu "Gọi lại cho tôi" (gói cskh) trong kỳ – thẻ "Gọi lại" ở Tổng quan
+    countCallbacks: async (since, until) => (await require('./cskh').store.listCallbacks({})).filter(c => c.createdAt >= since && c.createdAt < until).length,
     listProducts: async () => all('SELECT id, slug, name, price, stock, active FROM products').map(p => ({ id: p.id, slug: p.slug, name: p.name, price: p.price, stock: p.stock, hidden: !p.active })),
   },
 });

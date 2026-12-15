@@ -25,7 +25,7 @@
       || (q.get('ttclid') ? 'tiktok' : '') || (q.get('zarsrc') ? 'zalo' : '') || ref;
     const src = String(srcRaw || '').toLowerCase().replace(/[^\w.-]/g, '').slice(0, 40);
     const cd = String(q.get('cd') || q.get('utm_campaign') || '').replace(/[^\w.-]/g, '').slice(0, 60);
-    const path = location.pathname.slice(0, 160);
+    const path = location.pathname === '/san-pham' && q.get('q') ? '/tim-kiem' : location.pathname.slice(0, 160);   // trang tìm kiếm
 
     const st = ls.get(KEY) || {};
     if (!st.vid) st.vid = rid('v');

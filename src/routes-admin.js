@@ -87,27 +87,12 @@ r.post('/login', (req, res) => {
 r.get('/logout', (req, res) => { if (req.user) bm.log(req, 'Bảo mật', 'Đăng xuất'); res.clearCookie('adm'); res.redirect('/admin/login'); });
 
 // Dashboard
+// Tổng quan: số liệu theo kỳ do public/js/admin-tong-quan.js tải từ gói Báo cáo; ở đây chỉ trạng thái đơn + đơn mới nhất
 r.get('/', need('dashboard'), (req, res) => {
-  const ok = "status != 'cancelled'";
-  const sum = w => get(`SELECT COALESCE(SUM(total),0) s, COUNT(*) n FROM orders WHERE ${ok} AND ${w}`);
-  const days = all(`SELECT date(created_at) d, SUM(total) s, COUNT(*) n FROM orders WHERE ${ok} AND created_at >= date('now','localtime','-29 day') GROUP BY d`);
-  const chart = [];
-  for (let i = 29; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 864e5 + 7 * 36e5).toISOString().slice(0, 10), f = days.find(x => x.d === d);
-    chart.push({ d, s: f ? f.s : 0, n: f ? f.n : 0 });
-  }
   res.render('admin/dashboard', {
     title: 'Tổng quan',
-    today: sum("date(created_at) = date('now','localtime')"),
-    month: sum("strftime('%Y-%m', created_at) = strftime('%Y-%m','now','localtime')"),
-    all: sum('1'),
-    customers: get('SELECT COUNT(*) n FROM customers').n,
-    newCustomers: get("SELECT COUNT(*) n FROM customers WHERE strftime('%Y-%m', created_at) = strftime('%Y-%m','now','localtime')").n,
     byStatus: all('SELECT status, COUNT(*) n FROM orders GROUP BY status'),
-    chart,
     recent: all('SELECT * FROM orders ORDER BY id DESC LIMIT 8'),
-    top: all(`SELECT oi.name, SUM(oi.qty) q, SUM(oi.qty * oi.price) s FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.${ok} GROUP BY oi.product_id ORDER BY q DESC LIMIT 5`),
-    lowStock: all('SELECT id, name, stock FROM products WHERE active = 1 AND stock <= 5 ORDER BY stock LIMIT 8'),
   });
 });
 

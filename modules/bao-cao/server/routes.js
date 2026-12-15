@@ -33,6 +33,7 @@ export function buildRoutes(s) {
       perms: Object.fromEntries(await Promise.all(Object.values(PERMS).map(async (p) => [p, !!(await ctx.can(p))]))) }) },
     { method: 'GET', path: `${API}/tong-quan`, auth: PERMS.DASHBOARD, handler: async (ctx) => s.overview(q(ctx), { withRecent: !!(await ctx.can(PERMS.ORDER_VIEW)) }) },
     { method: 'GET', path: `${API}/nguon-khach`, auth: PERMS.DASHBOARD, handler: (ctx) => s.sources(q(ctx)) },
+    { method: 'GET', path: `${API}/truy-cap`, auth: PERMS.DASHBOARD, handler: (ctx) => s.visits(q(ctx)) },
     { method: 'GET', path: `${API}/don-hang`, auth: PERMS.ORDER_VIEW, handler: (ctx) => s.listOrders(q(ctx)) },
     { method: 'GET', path: `${API}/don-hang.csv`, auth: PERMS.ORDER_VIEW, handler: async (ctx) => {
       const f = await s.ordersCsv(q(ctx)); await s.logAction('Xuất CSV đơn hàng', ctx.actor);

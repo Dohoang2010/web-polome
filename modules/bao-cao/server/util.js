@@ -50,7 +50,7 @@ export const addDays = (key, n) => vnDayKey(vnDayStart(key) + n * DAY_MS);
 export const daysBetween = (from, to) => Math.round((vnDayStart(to) - vnDayStart(from)) / DAY_MS) + 1;
 
 export const MAX_RANGE_DAYS = 400;
-export const PRESETS = ['today', '7', '30', '90', 'month', 'custom'];
+export const PRESETS = ['today', '7', '30', '90', '180', '365', 'month', 'custom'];
 
 /**
  * Khoảng ngày theo giờ Việt Nam (như HCK `datKhoang`): hôm nay / 7 / 30 / 90 ngày gần nhất (tính cả hôm nay) / tháng này / tự chọn.

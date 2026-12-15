@@ -84,7 +84,7 @@ test('Admin: đăng nhập, chặn khi chưa đăng nhập', async () => {
   assert.strictEqual((await req('GET', '/admin')).location, '/admin/login');
   assert.match((await req('POST', '/admin/login', { body: { username: 'admin', password: 'sai' } })).text, /Sai tài khoản/);
   assert.strictEqual((await req('POST', '/admin/login', { body: { username: 'admin', password: 'test-pass-123' }, who: 'adm' })).status, 302);
-  assert.match((await req('GET', '/admin', { who: 'adm' })).text, /Doanh thu hôm nay/);
+  assert.match((await req('GET', '/admin', { who: 'adm' })).text, /id="tq"[\s\S]*admin-tong-quan\.js/);
 });
 
 test('Admin: xử lý đơn, huỷ đơn hoàn kho', async () => {
@@ -1042,4 +1042,25 @@ test('Đối tác › Hoa hồng SP: SP hưởng % nhóm tính là "Đang áp d�
   assert.match(js, /const PER = 10;/, '10 SP mỗi trang');
   assert.match(js, /nhom: 'dang', macdinh: 'dang'/, '% nhóm / mặc định = đang áp dụng');
   assert.match(js, /data-rpage=/, 'có nút chia trang');
+});
+
+test('Tổng quan admin như HCK: 8 thẻ số, nguồn ra đơn, khách truy cập (online, theo giờ), đơn có quà, gọi lại, kỳ 6 tháng / 1 năm', async () => {
+  const html = (await req('GET', '/admin', { who: 'adm' })).text;
+  assert.match(html, /admin-tong-quan\.css\?v=3/); assert.match(html, /admin-tong-quan\.js\?v=4/);
+  const js = (await req('GET', '/js/admin-tong-quan.js')).text;
+  for (const s of ['Đơn có quà', 'Gọi lại', 'Sắp hết hàng', 'Bán hàng theo nguồn', 'Nguồn ra đơn', 'Chương trình ra đơn', 'Giờ khách đặt hàng', 'Khách truy cập website', 'Xem khách đang online', "['365', '1 năm']"]) assert.ok(js.includes(s), s);
+  // Khách vừa xem web (theo-doi.js) → đang online + lượt xem hôm nay theo giờ
+  const ev = { t: 'view', vid: 'vtongquan1', sid: 'stongquan1', page: '/tim-kiem', dev: 'mobile' };
+  assert.ok(JSON.parse((await req('POST', '/api/admin-bao-cao/su-kien', { json: ev })).text).ok);
+  assert.strictEqual((await req('GET', '/api/admin-bao-cao/truy-cap?preset=today')).status, 403, 'cần đăng nhập admin');
+  const v = JSON.parse((await req('GET', '/api/admin-bao-cao/truy-cap?preset=today', { who: 'adm' })).text);
+  assert.ok(v.ok); assert.ok(v.online >= 1, 'đang online'); assert.ok(v.searches >= 1, 'đếm tìm kiếm');
+  assert.strictEqual(v.series.unit, 'hour'); assert.strictEqual(v.series.values.length, 24);
+  const v7 = JSON.parse((await req('GET', '/api/admin-bao-cao/truy-cap?preset=7', { who: 'adm' })).text);
+  assert.strictEqual(v7.series.values.length, 7);
+  const tq = JSON.parse((await req('GET', '/api/admin-bao-cao/tong-quan?preset=365', { who: 'adm' })).text);
+  assert.ok(tq.ok); assert.strictEqual(tq.range.preset, '365');
+  assert.strictEqual(typeof tq.giftOrders, 'number'); assert.ok(tq.callbackRequests >= 1, 'đếm yêu cầu gọi lại của gói cskh');
+  // Theo dõi: trang tìm kiếm ghi thành /tim-kiem
+  assert.match((await req('GET', '/bao-cao/assets/theo-doi.js')).text, /'\/tim-kiem'/);
 });

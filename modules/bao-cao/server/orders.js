@@ -51,6 +51,7 @@ export function normalizeOrder(o) {
     promotions: (Array.isArray(x.promotions) ? x.promotions : []).map((p) => cut(p, 60)).filter(Boolean).slice(0, 10),
     note: cut(x.note, 500),
     isCallback: !!(x.isCallback || x.type === 'callback'),
+    hasGift: !!x.hasGift,
   };
 }
 

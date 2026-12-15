@@ -15,7 +15,7 @@ export const LOW_STOCK = 5;         // HCK: "Sắp hết hàng" khi còn ≤ 5
  */
 export function computeOverview(orders, range, extra = {}) {
   const r = { from: range.from, to: range.to, days: range.days,
-    revenue: 0, orders: 0, aov: 0, buyers: 0, newBuyers: 0, cancelled: 0, cancelledAmount: 0, callbacks: 0,
+    revenue: 0, orders: 0, aov: 0, buyers: 0, newBuyers: 0, cancelled: 0, cancelledAmount: 0, callbacks: 0, giftOrders: 0,
     byHour: Array(24).fill(0), byDay: {}, topProducts: [], recent: [] };
   const buyers = new Set(), before = new Set(), products = new Map(), recent = [];
   for (const o of orders) {
@@ -25,7 +25,7 @@ export function computeOverview(orders, range, extra = {}) {
     if (o.isCallback) { r.callbacks++; continue; }
     recent.push(o);
     if (isExcluded(o.status)) { r.cancelled++; r.cancelledAmount += o.total; continue; }
-    r.revenue += o.total; r.orders++;
+    r.revenue += o.total; r.orders++; if (o.hasGift) r.giftOrders++;
     if (o.customer.phone) buyers.add(o.customer.phone);
     const k = vnDayKey(t); const d = r.byDay[k] || (r.byDay[k] = { day: k, revenue: 0, orders: 0 }); d.revenue += o.total; d.orders++;
     r.byHour[vnHour(t)]++;
