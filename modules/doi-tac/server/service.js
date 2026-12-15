@@ -153,7 +153,7 @@ export function createAffiliateService({ store, hooks = {}, now = () => Date.now
       const m = partnerProductRate(x, p.code, t, ctx); if (!m) return null;
       const c = m.campaign ? camps[m.campaign] : null;
       return { id: x.id, name: x.name, slug: x.slug, price: x.price, image: x.image, category: x.category, rate: m.rate, approx: Math.round(x.price * m.rate / 100),
-        campaign: c ? { name: c.name, end: c.end ? vnDate(c.end) : '' } : null, link: link(p.code, x.slug), shortLink: shortLink(p.code, x.slug), soldByYou: sold[x.id] || 0 };
+        campaign: c ? { name: c.name, end: c.end ? vnDate(c.end) : '' } : null, link: link(p.code, x.slug), shortLink: shortLink(p.code, x.id), soldByYou: sold[x.id] || 0 };
     }).filter(Boolean);
     return {
       partner: { code: p.code, name: p.name, phone: maskPhone(p.phone), email: maskEmail(p.email), bankName: p.bankName, bankAccount: maskTail(p.bankAccount),
@@ -541,5 +541,6 @@ export function createAffiliateService({ store, hooks = {}, now = () => Date.now
     adminPartners, partnerAction, adminOrders, manualAssign, adminRates, setProductRates, setCategoryRate,
     adminCampaigns, saveCampaign, setCampaignStatus, deleteCampaign, adminPeriods, payPeriod, adminConfig, saveConfig, exportCsv,
     listLog: (n) => store.listLog(n),
+    slugById: async (id) => ((await products()).find((x) => x.id === String(id)) || {}).slug || '',
   };
 }

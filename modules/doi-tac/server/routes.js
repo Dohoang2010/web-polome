@@ -36,8 +36,8 @@ export function buildRoutes(s) {
       return r;
     } },
     { method: 'POST', path: `${A}/link-phone`, auth: 'public', handler: (ctx) => s.linkPhone({ clickId: ctx.clickId || ctx.body.clickId, phone: ctx.body.phone }) },
-    { method: 'GET', path: '/r/:code', auth: 'public', handler: (ctx) => ({ __redirect: shortTarget(ctx.params.code) }) },
-    { method: 'GET', path: '/r/:code/:slug', auth: 'public', handler: (ctx) => ({ __redirect: shortTarget(ctx.params.code, ctx.params.slug) }) },
+    { method: 'GET', path: '/r/:code', auth: 'public', handler: async (ctx) => ({ __redirect: await shortTarget(s, ctx.params.code) }) },
+    { method: 'GET', path: '/r/:code/:slug', auth: 'public', handler: async (ctx) => ({ __redirect: await shortTarget(s, ctx.params.code, ctx.params.slug) }) },
 
     // ----- đối tác (tài khoản Polome đang đăng nhập) -----
     { method: 'GET', path: `${A}/me`, auth: 'public', handler: (ctx) => s.getMe(ctx.user) },
@@ -70,11 +70,12 @@ export function buildRoutes(s) {
   ];
 }
 
-/** Link rút gọn /r/MÃ hoặc /r/MÃ/slug-san-pham → trang thật kèm ?aff=MÃ. Chỉ chuyển trong cùng web (không mở chuyển hướng ra ngoài). */
-function shortTarget(code, slug) {
+/** Link rút gọn /r/MÃ, /r/MÃ/số-sản-phẩm (ngắn) hoặc /r/MÃ/slug-san-pham (link cũ) → trang thật kèm ?aff=MÃ. Chỉ chuyển trong cùng web. */
+async function shortTarget(s, code, slug) {
   const ma = normCode(code); if (ma.length < 2) return '/';
-  const sl = String(slug || '').toLowerCase();
-  return slug && /^[a-z0-9-]{1,150}$/.test(sl) ? `/san-pham/${sl}?aff=${ma}` : `/?aff=${ma}`;
+  let sl = String(slug || '').toLowerCase();
+  if (/^\d{1,9}$/.test(sl)) sl = (s.slugById && await s.slugById(sl)) || '';
+  return sl && /^[a-z0-9-]{1,150}$/.test(sl) ? `/san-pham/${sl}?aff=${ma}` : `/?aff=${ma}`;
 }
 
 /** Tìm route khớp method + đường dẫn. Trả { route, params } hoặc null. */

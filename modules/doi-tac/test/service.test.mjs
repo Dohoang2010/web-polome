@@ -175,6 +175,7 @@ test('API: quyền, chuyển hướng link rút gọn an toàn, cookie lượt b
   assert.equal((await call('POST', '/api/doi-tac/register', { body: FORM })).status, 401);
   assert.equal((await call('GET', '/r/thunghiem/mien-ga-mau')).redirect, '/san-pham/mien-ga-mau?aff=THUNGHIEM');
   assert.equal((await call('GET', '/r/THUNGHIEM/..%2F..%2Fevil.com')).redirect, '/?aff=THUNGHIEM', 'slug lạ → về trang chủ, không chuyển ra ngoài');
+  assert.equal((await call('GET', '/r/THUNGHIEM/999999')).redirect, '/?aff=THUNGHIEM', 'số sản phẩm không có → về trang chủ');
   const c = await call('POST', '/api/doi-tac/click', { body: { code: 'THUNGHIEM', vid: 'v1' } });
   assert.equal(c.status, 200); assert.match(c.cookies[0], /^pl_aff=LB[0-9A-F]{16}; Max-Age=604800/);
 });

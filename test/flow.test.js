@@ -201,6 +201,7 @@ test('Đối tác (affiliate): đăng ký → duyệt → bấm link → đặt 
   assert.ok(JSON.parse((await req('POST', '/api/doi-tac/admin/partners/TESTDT', { json: { action: 'approve' }, who: 'adm' })).text).ok);
   // Khách mới bấm link rồi đặt hàng
   assert.strictEqual((await req('GET', '/r/TESTDT/' + p.slug)).location, `/san-pham/${p.slug}?aff=TESTDT`);
+  assert.strictEqual((await req('GET', '/r/TESTDT/' + p.id)).location, `/san-pham/${p.slug}?aff=TESTDT`, 'link ngắn theo số sản phẩm');
   assert.ok(JSON.parse((await req('POST', '/api/doi-tac/click', { json: { code: 'TESTDT', vid: 'v1', page: '/' }, who: 'k2' })).text).ok);
   const o = JSON.parse((await req('POST', '/api/orders', { who: 'k2', json: { name: 'Khách 2', phone: '0987000111', address: '1 Phố A', province: 'Hà Nội', items: [{ id: p.id, q: 2 }] } })).text);
   await new Promise(r => setTimeout(r, 50));
