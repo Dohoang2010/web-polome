@@ -1064,3 +1064,16 @@ test('Tổng quan admin như HCK: 8 thẻ số, nguồn ra đơn, khách truy c�
   // Theo dõi: trang tìm kiếm ghi thành /tim-kiem
   assert.match((await req('GET', '/bao-cao/assets/theo-doi.js')).text, /'\/tim-kiem'/);
 });
+
+test('Meta Pixel: tắt tự đoán sự kiện; Purchase chỉ khi đặt đơn thành công (trang đơn + Mua nhanh)', async () => {
+  const { saveSettings } = require('../src/db');
+  saveSettings({ pixels: [{ id: '1801382261090723', on: true }] });
+  try {
+    const t = (await req('GET', '/')).text;
+    assert.match(t, /fbq\('set', 'autoConfig', false, '1801382261090723'\)[^]*fbq\('init', '1801382261090723'\)/);
+    assert.doesNotMatch(t, /'Purchase'|"Purchase"/, 'trang thường không bắn Purchase');
+  } finally { saveSettings({ pixels: [] }); }
+  const qb = fs.readFileSync(path.join(__dirname, '..', 'modules', 'mua-nhanh', 'public', 'quick-buy-ui.js'), 'utf8');
+  assert.match(qb, /async function success\(o, items\) \{\n  pixelPurchase\(o\.code/);
+  assert.strictEqual((qb.match(/'Purchase'/g) || []).length, 1, 'chỉ 1 chỗ bắn Purchase');
+});
