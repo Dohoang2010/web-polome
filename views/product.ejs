@@ -40,7 +40,7 @@
       <% } else { %><a class="btn btn-lg btn-block" href="tel:<%= site.hotline.replace(/\s/g,'') %>">Hết hàng – Gọi đặt trước</a><% } %>
       <button type="button" class="btn btn-light btn-block mt" data-cskh-goi-lai="<%= p.id %>" data-cskh-name="<%= p.short_desc || p.name %>">📞 Để lại số, shop gọi lại tư vấn</button>
       <div class="pd-perks">
-        <span>🚚 Freeship đơn từ <%= money(site.freeship_min) %></span><span>💵 Thanh toán khi nhận hàng</span><span>🔄 Đổi trả 7 ngày</span>
+        <span>🚚 Phí ship từ <%= money(site.ship_fee) %></span><span>💵 Thanh toán khi nhận hàng</span><span>🔄 Đổi trả 7 ngày</span>
       </div>
       <dl class="specs"><% if (p.unit) { %><dt>Quy cách</dt><dd><%= p.unit %></dd><% } %><% if (p.origin) { %><dt>Xuất xứ</dt><dd><%= p.origin %></dd><% } %><% if (p.brand) { %><dt>Thương hiệu</dt><dd><%= p.brand %></dd><% } %></dl>
     </div>

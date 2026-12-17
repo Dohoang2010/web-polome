@@ -73,7 +73,7 @@ ${SELLER}` },
 </ul>
 <h2>2. Phí giao hàng</h2>
 <ul>
-<li>Đồng giá <b>{ship_fee}</b>/đơn; <b>miễn phí cho đơn từ {freeship_min}</b> (tính sau giảm giá) hoặc khi dùng mã miễn phí giao hàng.</li>
+<li>Phí giao hàng tối thiểu <b>{ship_fee}</b>/đơn, đơn nặng hoặc cồng kềnh tính thêm theo cân nặng (cân thật hoặc quy đổi theo kích thước thùng) và khu vực nhận, theo bảng giá đơn vị vận chuyển.</li>
 <li>Phí giao hàng luôn được hiển thị rõ ở trang Thanh toán trước khi bạn đặt hàng. Cửa hàng không thu thêm khoản phí nào khác ngoài số tiền đã hiển thị.</li>
 </ul>
 <h2>3. Chính sách kiểm hàng</h2>

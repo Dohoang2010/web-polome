@@ -1,6 +1,7 @@
 // TÍNH PHÍ SHIP – hàm thuần, không I/O. Làm lại đúng cách HCK (js/app.js: vungShip, canNang, ghnQuote, shipFee, shipFrom):
-//  - Hà Nội (nội tỉnh): thu cố định homeFixedFee (30.000đ).
-//  - Tỉnh khác: bảng giá hãng (gói đầu theo vùng + mỗi 500g thêm) nhưng không thấp hơn minFee (30.000đ).
+//  - homeFixedFee > 0: Hà Nội (nội tỉnh) thu cố định mức này. = 0 (Polome từ 17/12/2026): Hà Nội cũng tính theo cân.
+//  - Bảng giá hãng (gói đầu theo vùng + mỗi 500g thêm) nhưng không thấp hơn minFee (30.000đ).
+//  - Cân tính phí = max(cân thật, cân quy đổi dài×rộng×cao÷volDivisor) – như Nhanh.vn.
 //  - Giao tiêu chuẩn: đơn từ freeshipFrom (tính trên tiền hàng SAU giảm giá) thì miễn phí; giỏ trống = 0.
 //  - Hoả tốc: phí cố định express.fee, chỉ ở tỉnh trong express.provinces, không được freeship.
 import { vnKey } from './address.js';
@@ -26,11 +27,22 @@ export function orderGrams(cfg, lines) {
   const ls = (lines || []).filter((l) => l && Number(l.qty) > 0);
   if (!ls.length) return 0;
   return ls.reduce((sum, l) => {
-    const g = Number(l.grams) > 0 ? Number(l.grams) : (cfg.gramsByCategory[l.category] || cfg.defaultGrams);
+    const that = Number(l.grams) > 0 ? Number(l.grams) : (cfg.gramsByCategory[l.category] || cfg.defaultGrams);
+    const g = Math.max(that, volumeGrams(cfg, l));
     const goc = Number(l.basePrice) || Number(l.price) || 0;
     const heSo = goc ? Math.max(0.5, (Number(l.price) || goc) / goc) : 1;
     return sum + g * heSo * Number(l.qty);
   }, cfg.packaging || 0);
+}
+
+/**
+ * Cân quy đổi theo kích thước (gram) của 1 đơn vị, như hãng vận chuyển trên Nhanh.vn: dài × rộng × cao (cm) ÷ volDivisor (kg).
+ * Thiếu một trong ba số → 0 (chỉ tính theo cân thật).
+ */
+export function volumeGrams(cfg, l) {
+  const d = Number(l && l.dai), r = Number(l && l.rong), c = Number(l && l.cao);
+  if (!(d > 0 && r > 0 && c > 0) || !(cfg.volDivisor > 0)) return 0;
+  return (d * r * c) / cfg.volDivisor * 1000;
 }
 
 /** Phí theo bảng giá hãng (trước khi áp mức Hà Nội cố định / mức tối thiểu). */

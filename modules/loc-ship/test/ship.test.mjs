@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SHIP_CONFIG, normalizeShipConfig, configFromEnv } from '../server/config.js';
-import { quoteShipping, orderGrams, carrierFee, zoneOf, canExpress, shipText, standardFee } from '../server/ship.js';
+import { quoteShipping, orderGrams, carrierFee, zoneOf, canExpress, shipText, standardFee, volumeGrams } from '../server/ship.js';
 
 const cfg = normalizeShipConfig({}, DEFAULT_SHIP_CONFIG);
 const line = (grams, qty = 1, extra = {}) => ({ grams, qty, price: 100000, basePrice: 100000, ...extra });
@@ -85,4 +85,17 @@ test('cấu hình: số sai lấy giá trị gốc, chặn biên; biến môi tr
   const e = normalizeShipConfig(configFromEnv({ POLOME_SHIP_FREESHIP_FROM: '3000000', POLOME_SHIP_EXPRESS_PROVINCES: 'Hà Nội, TP. Hồ Chí Minh', POLOME_SHIP_HANOI_FEE: '' }), cfg);
   assert.equal(e.freeshipFrom, 3000000); assert.deepEqual(e.express.provinces, ['Hà Nội', 'TP. Hồ Chí Minh']); assert.equal(e.homeFixedFee, 30000);
   assert.equal(DEFAULT_SHIP_CONFIG.homeFixedFee, 30000); assert.equal(DEFAULT_SHIP_CONFIG.minFee, 30000); assert.equal(DEFAULT_SHIP_CONFIG.express.fee, 35000);
+});
+
+test('như Nhanh.vn (Polome 17/12/2026): Hà Nội cũng theo cân, tối thiểu 30k, cân quy đổi theo kích thước', () => {
+  const cfg = normalizeShipConfig({ freeshipFrom: 0, homeFixedFee: 0, minFee: 30000 });
+  // 60×40×30 cm ÷ 5000 = 14,4 kg quy đổi > 1 kg cân thật
+  assert.equal(Math.round(volumeGrams(cfg, { dai: 60, rong: 40, cao: 30 })), 14400);
+  assert.equal(volumeGrams(cfg, { dai: 60, rong: 40 }), 0, 'thiếu một chiều → chỉ cân thật');
+  const nho = quoteShipping(cfg, { province: 'Hà Nội', subtotal: 50000, lines: [{ qty: 1, grams: 200 }] });
+  assert.equal(nho.fee, 30000, 'đơn nhỏ Hà Nội 30k');
+  const nang = quoteShipping(cfg, { province: 'Hà Nội', subtotal: 2000000, lines: [{ qty: 1, grams: 1000, dai: 60, rong: 40, cao: 30 }] });
+  assert.equal(nang.grams, 14500, 'cân tính phí = cân quy đổi + 100g đóng gói');
+  assert.equal(nang.fee, carrierFee(cfg, 'noiTinh', 14500));
+  assert.ok(nang.fee > 30000 && !nang.free, 'thùng to tính thêm, không freeship dù đơn 2tr');
 });

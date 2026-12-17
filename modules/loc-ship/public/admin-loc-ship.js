@@ -74,7 +74,10 @@
         + '<fieldset><legend>Độ tuổi</legend>' + cb('ages', META.ages, x.ages) + '</fieldset>'
         + '<details><summary>Nhu cầu (' + x.needs.length + ')</summary><fieldset>' + cb('needs', META.needs, x.needs) + '</fieldset></details>'
         + '<div class="ad-grid"><label>Thương hiệu<select name="brand"><option value="">– Chưa chọn –</option>' + META.brands.map(function (b) { return '<option value="' + esc(b.key) + '"' + (b.key === x.brand ? ' selected' : '') + '>' + esc(b.label) + '</option>'; }).join('') + '</select></label>'
-        + '<label>Cân 1 sản phẩm (gram)<input name="grams" type="number" min="1" value="' + esc(x.grams == null ? '' : x.grams) + '" placeholder="theo danh mục"></label></div>'
+        + '<label>Cân 1 sản phẩm (gram)<input name="grams" type="number" min="1" value="' + esc(x.grams == null ? '' : x.grams) + '" placeholder="theo danh mục"></label>'
+        + '<label>Dài (cm)<input name="dai" type="number" min="0.1" step="0.1" value="' + esc(x.dai == null ? '' : x.dai) + '"></label>'
+        + '<label>Rộng (cm)<input name="rong" type="number" min="0.1" step="0.1" value="' + esc(x.rong == null ? '' : x.rong) + '"></label>'
+        + '<label>Cao (cm)<input name="cao" type="number" min="0.1" step="0.1" value="' + esc(x.cao == null ? '' : x.cao) + '"></label></div>'
         + '<div class="ad-actions"><button class="ad-btn" type="submit">Lưu</button>' + (x.edited ? '<button class="ad-btn ad-btn--ghost" type="button" data-reset>Bỏ sửa</button>' : '') + '</div></form>';
     }).join('') || '<p class="ad-help">Không còn sản phẩm nào cần xem lại.</p>';
   }
@@ -82,7 +85,7 @@
   $('#metaList').addEventListener('submit', function (e) {
     e.preventDefault(); var fm = e.target, slug = fm.dataset.slug;
     var pick = function (n) { return $$('input[name="' + n + '"]:checked', fm).map(function (i) { return i.value; }); };
-    api('/meta/' + encodeURIComponent(slug), { ages: pick('ages'), needs: pick('needs'), brand: fm.elements.brand.value, grams: fm.elements.grams.value })
+    api('/meta/' + encodeURIComponent(slug), { ages: pick('ages'), needs: pick('needs'), brand: fm.elements.brand.value, grams: fm.elements.grams.value, dai: fm.elements.dai.value, rong: fm.elements.rong.value, cao: fm.elements.cao.value })
       .then(function (r) { if (!r.ok) return say(r.msg || 'Chưa lưu được', true); say('Đã lưu nhãn: ' + slug); loadMeta(); });
   });
   $('#metaList').addEventListener('click', function (e) {

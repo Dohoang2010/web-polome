@@ -46,7 +46,7 @@ test('Tìm kiếm không dấu', async () => {
   assert.ok(r.length && /bò xuyên tiêu/i.test(r[0].name));
 });
 
-test('Giỏ hàng: tính tiền, mã giảm giá, freeship', async () => {
+test('Giỏ hàng: tính tiền, mã giảm giá, không freeship', async () => {
   const p = get('SELECT * FROM products WHERE priority = 100');
   const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, v: 0, q: 1 }], coupon: 'POLOME10' } })).text);
   assert.strictEqual(q.subtotal, p.price);
@@ -54,7 +54,7 @@ test('Giỏ hàng: tính tiền, mã giảm giá, freeship', async () => {
   const bad = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], coupon: 'SAIMA' } })).text);
   assert.strictEqual(bad.discount, 0); assert.match(bad.couponMsg, /không hợp lệ/);
   const big = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 5 }] } })).text);
-  assert.strictEqual(big.shipping, 0, 'đơn lớn được freeship');
+  assert.ok(big.shipping >= 30000, 'đơn lớn KHÔNG còn freeship (17/12/2026)');
 });
 
 let orderCode;
@@ -290,7 +290,11 @@ test('Gói 04: lọc theo tuổi, phí ship theo gói, kiểm phường/xã', as
   assert.match(l, /Độ tuổi/); assert.match(l, /noindex/);
   const p = get("SELECT * FROM products WHERE slug = 'muoi-xuyen-tieu-chef-hai-100g'");
   const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], province: 'Cà Mau' } })).text);
-  assert.strictEqual(q.shipping, 30000, 'giữ đồng giá như cũ');
+  assert.strictEqual(q.shipping, 30000, 'đơn nhỏ: tối thiểu 30k');
+  const heavy = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 60 }], province: 'Cà Mau' } })).text);
+  if (heavy.lines.length && heavy.lines[0].qty >= 40) assert.ok(heavy.shipping > 30000, 'đơn nặng tính theo cân: ' + heavy.shipping);
+  const hn = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], province: 'Hà Nội' } })).text);
+  assert.strictEqual(hn.shipping, 30000, 'Hà Nội đơn nhỏ 30k');
   const bad = await req('POST', '/api/orders', { json: { name: 'A', phone: '0911222333', province: 'Hà Nội', ward: 'Xã Không Có', address: '1 Phố A', items: [{ id: p.id, q: 1 }] } });
   assert.strictEqual(bad.status, 400); assert.match(bad.text, /không thuộc Hà Nội/);
   assert.strictEqual((await req('GET', '/admin/loc-ship')).location, '/admin/login');
@@ -555,8 +559,8 @@ test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song s
   const bo = (variant, price, qty = 1) => ({ slug: B, variant, price, qty }), mien = (qty, variant = '1 thùng miến', price = 435000) => ({ slug: M, variant, price, qty });
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói 200g', 339000), mien(1)]).discount, 45000, '1 Bò + 1 Miến = 729k');
   const m3 = ctkm.apply({ shipping: 30000 }, [mien(3)]);
-  assert.strictEqual(m3.discount, 135000); assert.strictEqual(m3.ship, 0, '3 thùng freeship');
-  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [mien(1, '2 thùng miến', 780000)]).ship, 20000, '2 thùng ship 20k');
+  assert.strictEqual(m3.discount, 135000); assert.strictEqual(m3.ship, null, 'bỏ freeship theo thùng (17/12/2026)');
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [mien(1, '2 thùng miến', 780000)]), null, 'bỏ ship 20k theo thùng → không còn ưu đãi gì');
   assert.deepStrictEqual(ctkm.apply({ shipping: 30000 }, [mien(5)]).gifts, ['1 hộp Miến gà sấy thăng hoa']);
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('2 gói', 678000)]).discount, 33900, '2 gói Bò −5%');
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói', 339000, 5)]).discount, 169500, '5 gói Bò −10%');

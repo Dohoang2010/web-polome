@@ -9,7 +9,7 @@ const DEFAULT = {
   mienSlug: 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai',
   bo: [[2, 5], [3, 8], [5, 10]],                         // [từ số gói, % giảm]
   mienPrice2: 390000,                                    // giá/thùng khi mua từ 2 thùng (hoặc trong combo)
-  mienShip: [[1, 30000], [2, 20000], [3, 0]],            // [từ số thùng, phí ship] – chỉ áp khi rẻ hơn phí ship thường của web
+  mienShip: [],                                          // [từ số thùng, phí ship] – chỉ áp khi rẻ hơn phí ship thường. Bỏ 17/12/2026 (chủ: không freeship)
   mienGiftFrom: 5, mienGift: '1 hộp Miến gà sấy thăng hoa',
   combo: [[3, 8], [4, 10]],                              // combo Bò + Miến: [từ tổng số món (gói Bò + thùng Miến), % giảm]; 1 Bò + 1 Miến = Bò giá gốc + Miến giá thùng combo
   saleDay: false, saleGift: '1 lọ muối xuyên tiêu',      // bật "Hôm nay là ngày sale" → tặng thêm

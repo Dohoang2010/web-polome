@@ -53,7 +53,7 @@ export function createLocShipService(o = {}) {
    */
   async function quote(q = {}) {
     const cfg = await getShipConfig(); const m = await metaMap();
-    const lines = (q.lines || []).map((l) => { const x = m.get(l.slug) || {}; return { ...l, grams: l.grams ?? x.gram ?? null, category: l.category || x.danhMuc || '' }; });
+    const lines = (q.lines || []).map((l) => { const x = m.get(l.slug) || {}; return { ...l, grams: l.grams ?? x.gram ?? null, dai: l.dai ?? x.dai ?? null, rong: l.rong ?? x.rong ?? null, cao: l.cao ?? x.cao ?? null, category: l.category || x.danhMuc || '' }; });
     const r = quoteShipping(cfg, { ...q, lines });
     return { ok: true, ...r, text: shipText(r) };
   }
@@ -142,6 +142,7 @@ export function createLocShipService(o = {}) {
       const x = m.get(p.slug);
       return { id: p.id, slug: p.slug, name: p.name, category: p.category, hidden: !!p.hidden,
         ages: x ? x.doTuoi || [] : [], needs: x ? x.nhuCau || [] : [], brand: x ? x.thuongHieu || '' : '', grams: x ? x.gram ?? null : null,
+        dai: x ? x.dai ?? null : null, rong: x ? x.rong ?? null : null, cao: x ? x.cao ?? null : null,
         status: x ? x.trangThai || '' : 'chua-co-nhan', source: x ? x.nguon || '' : '', note: x ? x.ghiChu || '' : '', edited: !!ov[p.slug] };
     });
     return { ok: true, rows, ages: AGES, needs: NEEDS, brands: BRANDS };
@@ -154,10 +155,12 @@ export function createLocShipService(o = {}) {
     if (brand && !BRAND_KEYS.includes(brand)) throw new HttpError(400, 'Thương hiệu không có trong danh sách');
     const g = body.grams === '' || body.grams == null ? null : Math.round(Number(body.grams));
     if (g !== null && !(g > 0 && g <= 1e6)) throw new HttpError(400, 'Cân nặng phải là số gram > 0');
-    const rec = { doTuoi: pick(body.ages, AGE_KEYS), nhuCau: pick(body.needs, NEED_KEYS), thuongHieu: brand, gram: g,
+    const cm = (k, ten) => { const v = body[k]; if (v === '' || v == null) return null; const n = Math.round(Number(v) * 10) / 10; if (!(n > 0 && n <= 500)) throw new HttpError(400, ten + ' phải là số cm từ 0,1 đến 500'); return n; };
+    const dai = cm('dai', 'Chiều dài'), rong = cm('rong', 'Chiều rộng'), cao = cm('cao', 'Chiều cao');
+    const rec = { doTuoi: pick(body.ages, AGE_KEYS), nhuCau: pick(body.needs, NEED_KEYS), thuongHieu: brand, gram: g, dai, rong, cao,
       trangThai: 'chu-shop-da-sua', capNhat: new Date(now()).toISOString(), nguoiSua: String(actor || '').slice(0, 60) };
     await store.upsertMetaOverride(s, rec);
-    await log('sua-nhan-san-pham', `${s}: tuổi [${rec.doTuoi}] · nhu cầu [${rec.nhuCau}] · hãng ${rec.thuongHieu || '–'} · ${rec.gram ?? 'gram theo danh mục'}`, actor);
+    await log('sua-nhan-san-pham', `${s}: tuổi [${rec.doTuoi}] · nhu cầu [${rec.nhuCau}] · hãng ${rec.thuongHieu || '–'} · ${rec.gram ?? 'gram theo danh mục'}${dai && rong && cao ? ` · ${dai}×${rong}×${cao}cm` : ''}`, actor);
     return { ok: true, slug: s, meta: rec };
   }
   async function resetMeta(slug, actor) {

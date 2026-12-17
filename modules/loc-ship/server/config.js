@@ -17,6 +17,7 @@ export const DEFAULT_SHIP_CONFIG = Object.freeze({
     noiVung: { label: 'Nội vùng', base: 18000, per500: 3500, per500Heavy: 5000 },
     lienVung: { label: 'Liên vùng', base: 19000, per500: 3500, per500Heavy: 5000 },
   },
+  volDivisor: 5000,                  // cân quy đổi (kg) = dài × rộng × cao (cm) ÷ số này – GHN trên Nhanh.vn dùng 5000
   packaging: 100,                    // gram thùng/hộp cộng thêm mỗi đơn
   defaultGrams: 500,                 // sản phẩm không có cân nặng riêng và danh mục không có trong bảng dưới
   gramsByCategory: {                 // gram cho 1 đơn vị (phân loại đầu) theo danh mục Polome; quy từ danh mục HCK tương ứng
@@ -72,6 +73,7 @@ export function normalizeShipConfig(saved = {}, base = DEFAULT_SHIP_CONFIG) {
     firstWeight: num(s.firstWeight, 0, MAX_G, base.firstWeight),
     heavyFrom: num(s.heavyFrom, 0, MAX_G, base.heavyFrom),
     rates,
+    volDivisor: num(s.volDivisor, 0, 1e5, base.volDivisor ?? 5000),
     packaging: num(s.packaging, 0, MAX_G, base.packaging),
     defaultGrams: num(s.defaultGrams, 1, MAX_G, base.defaultGrams),
     gramsByCategory,

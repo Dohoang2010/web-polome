@@ -83,7 +83,7 @@ function quote(items = [], couponCode = '') {
   const subtotal = lines.reduce((t, l) => t + l.price * l.qty, 0);
   const c = couponCode ? checkCoupon(couponCode, subtotal) : { ok: false };
   const discount = c.ok ? c.discount : 0;
-  const freeship = c.ok && c.freeship || subtotal - discount >= Number(s.freeship_min || 0);
+  const freeship = c.ok && c.freeship || (Number(s.freeship_min) > 0 && subtotal - discount >= Number(s.freeship_min));
   const shipping = !lines.length || freeship ? 0 : Number(s.ship_fee || 0);
   return { lines, subtotal, discount, shipping, total: Math.max(0, subtotal - discount + shipping), coupon: c.ok ? c.code : '', couponMsg: couponCode && !c.ok ? c.msg : (c.ok ? 'Đã áp dụng mã ' + c.code : ''), errors, freeshipMin: Number(s.freeship_min || 0), freeshipCoupon: !!(c.ok && c.freeship) };
 }
@@ -115,6 +115,7 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
   const ship = await loc.quote({ province: body.province, method: body.shipMethod, subtotal: q.subtotal - q.discount, freeshipCoupon: q.shipping === 0,
     lines: base.lines.map(l => ({ slug: l.slug, qty: l.qty, price: l.price, basePrice: l.basePrice })) });
   if (ship.method === 'express') { q.shipping = ship.fee; q.freeshipMin = 0; } // hoả tốc: phí cố định, không freeship
+  else if (ship.fee !== null) q.shipping = ship.fee; // phí theo cân của gói 04 (có giá phân loại) là số cuối
   q.ship = ship; q.shippingText = ship.fee === null && q.shipping ? ship.text : '';
   // CTKM Foods: các chương trình KHÔNG chạy song song → chọn bên lợi hơn cho khách (CTKM hoặc mã/flash sale/điểm)
   const baseShip = ship.fee === null ? q.shipping : ship.fee;

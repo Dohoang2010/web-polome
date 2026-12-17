@@ -27,7 +27,8 @@ const km = createPromo({
     // Phí ship tiêu chuẩn theo tỉnh (gói 04); mức miễn phí do gói 09 áp (cùng ngưỡng của gói 04)
     shippingFor: async ({ items, province }) => {
       const bySlug = new Map(all('SELECT id, slug, price, variants FROM products').map(p => [p.id, p]));
-      const lines = items.map(i => { const p = bySlug.get(Number(i.id)); return p && { slug: p.slug, qty: Number(i.q) || 1 }; }).filter(Boolean);
+      const lines = items.map(i => { const p = bySlug.get(Number(i.id)); if (!p) return null; const vs = JSON.parse(p.variants || '[]'), v = vs[Number(i.v) || 0];
+        return { slug: p.slug, qty: Number(i.q) || 1, price: v ? v.price : p.price, basePrice: vs[0] ? vs[0].price : p.price }; }).filter(Boolean);
       const s = await loc.quote({ province, method: 'standard', subtotal: 0, lines });
       return { fee: s.fee == null ? s.shipFrom : s.fee, freeshipMin: s.freeshipFrom };
     },
