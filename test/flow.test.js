@@ -560,7 +560,7 @@ test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song s
   const bo = (variant, price, qty = 1) => ({ slug: B, variant, price, qty }), mien = (qty, variant = '1 thùng miến', price = 435000) => ({ slug: M, variant, price, qty });
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói 200g', 339000), mien(1)]).discount, 45000, '1 Bò + 1 Miến = 729k');
   const m3 = ctkm.apply({ shipping: 30000 }, [mien(3)]);
-  assert.strictEqual(m3.discount, 135000); assert.strictEqual(m3.ship, null, 'bỏ freeship theo thùng (17/12/2026)');
+  assert.strictEqual(m3.discount, 135000); assert.strictEqual(m3.ship, 0, '3 thùng vẫn freeship (chủ giữ 17/12/2026)');
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [mien(1, '2 thùng miến', 780000)]), null, 'bỏ ship 20k theo thùng → không còn ưu đãi gì');
   assert.deepStrictEqual(ctkm.apply({ shipping: 30000 }, [mien(5)]).gifts, ['1 hộp Miến gà sấy thăng hoa']);
   assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('2 gói', 678000)]).discount, 33900, '2 gói Bò −5%');
