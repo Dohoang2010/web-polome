@@ -34,7 +34,7 @@ app.use((req, res, next) => {
 app.use(async (req, res, next) => {
   res.locals.site = settings();
   const ship = await require('./src/loc-ship').config(); // phí ship & freeship do gói 04 quản lý
-  res.locals.site.ship_fee = ship.homeFixedFee; res.locals.site.freeship_min = ship.freeshipFrom;
+  res.locals.site.ship_fee = ship.homeFixedFee || ship.minFee; res.locals.site.freeship_min = ship.freeshipFrom; // HN theo cân (homeFixedFee 0) → hiện mức tối thiểu
   res.locals.money = money;
   res.locals.imgV = imgV;
   res.locals.path = req.path;

@@ -295,6 +295,7 @@ test('Gói 04: lọc theo tuổi, phí ship theo gói, kiểm phường/xã', as
   if (heavy.lines.length && heavy.lines[0].qty >= 40) assert.ok(heavy.shipping > 30000, 'đơn nặng tính theo cân: ' + heavy.shipping);
   const hn = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 1 }], province: 'Hà Nội' } })).text);
   assert.strictEqual(hn.shipping, 30000, 'Hà Nội đơn nhỏ 30k');
+  assert.match((await req('GET', '/')).text, /Phí ship từ 30\.000₫/, 'chân trang hiện mức tối thiểu, không phải 0₫');
   const bad = await req('POST', '/api/orders', { json: { name: 'A', phone: '0911222333', province: 'Hà Nội', ward: 'Xã Không Có', address: '1 Phố A', items: [{ id: p.id, q: 1 }] } });
   assert.strictEqual(bad.status, 400); assert.match(bad.text, /không thuộc Hà Nội/);
   assert.strictEqual((await req('GET', '/admin/loc-ship')).location, '/admin/login');
