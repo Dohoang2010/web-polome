@@ -1,7 +1,7 @@
 // Nối gói 04 "Lọc theo tuổi – Địa chỉ 2 cấp – Phí ship" (modules/loc-ship) với Polome.
 // Phí ship do gói này tính (Admin › Phí ship & nhãn lọc). Lần đầu chạy: giữ đúng cách tính cũ của Polome
 // Từ 17/12/2026 (chủ shop): như Nhanh.vn – tối thiểu 30.000đ/đơn rồi tính theo cân (cân thật hoặc quy đổi theo kích thước),
-// Hà Nội cũng theo cân, KHÔNG freeship. Cấu hình đang lưu được đổi bằng scripts/ship-theo-can.js.
+// Hà Nội cũng theo cân, KHÔNG freeship. Cấu hình lưu trước đó đã đổi tay trên máy chủ 17/12/2026.
 const { createLocShip, createJsonStore } = require('../modules/loc-ship/server/index.js');
 const { all, settings } = require('./db');
 const { dataFile } = require('./util');
