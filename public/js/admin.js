@@ -130,10 +130,23 @@
 
   // ===== Hộp chọn ảnh từ thư viện =====
   const modal = $('#mediaModal');
-  let onPick = null, keepOpen = false;
+  let onPick = null, keepOpen = false, mList = [], mShown = 0;
+  const PAGE = 60; // mỗi lần hiện 60 ảnh, bấm "Xem thêm" để hiện tiếp
+  const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  function renderMedia(more) {
+    const q = norm($('#mmSearch') && $('#mmSearch').value).trim();
+    const list = q ? mList.filter(m => norm(m.name).includes(q)) : mList;
+    mShown = more ? mShown + PAGE : PAGE;
+    const grid = $('#mmGrid');
+    grid.innerHTML = list.length ? list.slice(0, mShown).map(m => `<button type="button" data-url="${esc(m.url)}" title="${esc(m.name)}"><img src="${esc(m.url)}" alt="" loading="lazy"></button>`).join('')
+      : `<p class="muted">${q ? 'Không có ảnh nào khớp “' + esc(q) + '”.' : 'Thư viện trống – bấm “Tải ảnh mới”.'}</p>`;
+    $('#mmMore').hidden = mShown >= list.length;
+    $('#mmCount').textContent = list.length ? `Hiện ${Math.min(mShown, list.length)} / ${list.length} ảnh (mới nhất trước)` : '';
+  }
   async function loadMedia() {
-    const list = await fetch('/admin/media.json').then(r => r.json());
-    $('#mmGrid').innerHTML = list.length ? list.map(m => `<button type="button" data-url="${m.url}" title="${m.name.replace(/"/g, '')}"><img src="${m.url}" alt="" loading="lazy"></button>`).join('') : '<p class="muted">Thư viện trống – bấm “Tải ảnh mới”.</p>';
+    mList = await fetch('/admin/media.json').then(r => r.json()).catch(() => []);
+    renderMedia(false); $('#mmGrid').scrollTop = 0;
   }
   function pickMedia(cb, multi) { onPick = cb; keepOpen = !!multi; modal.hidden = false; loadMedia(); }
   window.pickMedia = pickMedia;
@@ -142,12 +155,14 @@
       if (e.target === modal || e.target.matches('[data-close]')) modal.hidden = true;
       const b = e.target.closest('[data-url]'); if (!b) return;
       onPick && onPick(b.dataset.url);
-      if (keepOpen) { b.style.borderColor = '#1F9254'; } else modal.hidden = true;
+      if (keepOpen) b.classList.add('picked'); else modal.hidden = true;
     });
+    $('#mmSearch').addEventListener('input', () => renderMedia(false));
+    $('#mmMore').addEventListener('click', () => renderMedia(true));
     $('#mmUpload').addEventListener('change', async e => {
       const urls = await uploadImages(e.target.files); e.target.value = ''; await loadMedia();
       // Ảnh vừa tải → chọn luôn (không phải tìm lại trong thư viện)
-      urls.forEach(u => { onPick && onPick(u); const b = $(`#mmGrid [data-url="${CSS.escape(u)}"]`); if (b) b.style.borderColor = '#1F9254'; });
+      urls.forEach(u => { onPick && onPick(u); const b = $(`#mmGrid [data-url="${CSS.escape(u)}"]`); if (b) b.classList.add('picked'); });
       if (urls.length && !keepOpen) modal.hidden = true;
     });
   }

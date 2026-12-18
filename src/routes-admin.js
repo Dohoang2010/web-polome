@@ -281,7 +281,7 @@ r.get('/coupons', (req, res) => res.redirect('/admin/ma-giam-gia')); // mã gi�
 
 // ===== Thư viện ảnh =====
 r.get('/media', need('media'), (req, res) => res.render('admin/media', { title: 'Thư viện ảnh', items: all('SELECT * FROM media ORDER BY id DESC'), pick: req.query.pick === '1' }));
-r.get('/media.json', need('media'), (req, res) => res.json(all('SELECT id, url, name FROM media ORDER BY id DESC LIMIT 300')));
+r.get('/media.json', need('media'), (req, res) => res.json(all('SELECT id, url, name FROM media ORDER BY id DESC')));
 r.post('/media/upload', need('media'), upload.array('files', 30), (req, res) => {
   const urls = saveMedia(req.files);
   if (req.query.json) return res.json({ urls });
