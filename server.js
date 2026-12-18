@@ -106,6 +106,9 @@ app.get('/api', chatCrm.api);
 app.get('/js/data.js', chatCrm.dataJs);
 app.get('/product.html', chatCrm.productLink);
 const reports = require('./src/bao-cao'); // gói 10: thống kê, nguồn khách, thành viên
+// Robot (quảng cáo Facebook meta-externalads, Google…) chạy cả script theo dõi → không đếm là khách, không ghi file thống kê
+const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|meta-external|headless|lighthouse|preview/i;
+app.post('/api/admin-bao-cao/su-kien', (req, res, next) => (BOT_UA.test(req.get('user-agent') || '') ? res.json({ ok: true, skipped: true }) : next()));
 app.use(reports.router({ express, hooks: { ...by('dashboard'), clientIp: req => req.ip } }));
 app.use(require('./src/hang-qua').router({ express, hooks: { // gói 16: hạng khách, chọn vị quà
   getCurrentUser: req => req.customer ? { id: req.customer.id, phone: req.customer.phone, name: req.customer.name } : null } }));

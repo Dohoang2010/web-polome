@@ -14,8 +14,9 @@ require('../src/db').saveSettings({ ctkm_foods: { on: false } }); // các bài c
 
 let base, server;
 const jar = {};
-async function req(method, url, { body, json, who = 'guest', form } = {}) {
+async function req(method, url, { body, json, who = 'guest', form, ua } = {}) {
   const headers = { cookie: ['v1212=1', jar[who]].filter(Boolean).join('; ') }; // v1212: coi như đã xem trang 12.12 → trang chủ không tự chuyển (bài riêng kiểm dayVe)
+  if (ua) headers['user-agent'] = ua;
   let payload;
   if (json) { headers['content-type'] = 'application/json'; payload = JSON.stringify(json); }
   else if (body) { headers['content-type'] = 'application/x-www-form-urlencoded'; payload = new URLSearchParams(body).toString(); }
@@ -1057,6 +1058,9 @@ test('Tổng quan admin như HCK: 8 thẻ số, nguồn ra đơn, khách truy c�
   // Khách vừa xem web (theo-doi.js) → đang online + lượt xem hôm nay theo giờ
   const ev = { t: 'view', vid: 'vtongquan1', sid: 'stongquan1', page: '/tim-kiem', dev: 'mobile' };
   assert.ok(JSON.parse((await req('POST', '/api/admin-bao-cao/su-kien', { json: ev })).text).ok);
+  // Robot quảng cáo Facebook chạy script theo dõi → bỏ qua, không ghi
+  const bot = JSON.parse((await req('POST', '/api/admin-bao-cao/su-kien', { json: ev, ua: 'Mozilla/5.0 Chrome/159.0 (compatible; meta-externalads/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler))' })).text);
+  assert.strictEqual(bot.skipped, true, 'robot không được đếm');
   assert.strictEqual((await req('GET', '/api/admin-bao-cao/truy-cap?preset=today')).status, 403, 'cần đăng nhập admin');
   const v = JSON.parse((await req('GET', '/api/admin-bao-cao/truy-cap?preset=today', { who: 'adm' })).text);
   assert.ok(v.ok); assert.ok(v.online >= 1, 'đang online'); assert.ok(v.searches >= 1, 'đếm tìm kiếm');
