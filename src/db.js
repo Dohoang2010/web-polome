@@ -70,6 +70,7 @@ addCol('products', 'ages', "TEXT DEFAULT ''");        // Độ tuổi
 addCol('products', 'needs', "TEXT DEFAULT ''");       // Nhu cầu
 addCol('products', 'expiry', "TEXT DEFAULT ''");      // Hạn sử dụng (trống = dùng câu mặc định trong Cài đặt)
 addCol('products', 'docs', "TEXT DEFAULT '[]'");      // Giấy tờ: [{title, url}]
+addCol('products', 'cover', "TEXT DEFAULT ''");       // Ảnh bìa riêng (thẻ sản phẩm + ảnh đầu trang chi tiết); trống = ảnh đầu tiên
 addCol('orders', 'promo', "TEXT DEFAULT ''");
 addCol('orders', 'paid_at', "TEXT DEFAULT ''");          // Gói 05: đã nhận chuyển khoản lúc nào
 addCol('orders', 'client_order_id', "TEXT DEFAULT ''");  // Gói 05: mã máy khách tạo – chống tạo trùng đơn

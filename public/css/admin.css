@@ -208,3 +208,9 @@ body { font-size: 13.5px; }
 .vimg-grid button:hover { box-shadow: 0 0 0 2px var(--p); }
 .vimg-grid img { width: 100%; height: 100%; object-fit: cover; }
 .vimg-act { margin-top: 10px; display: flex; gap: 6px; }
+/* Ảnh bìa riêng (trang sửa sản phẩm) */
+.cover-box { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.cover-prev { width: 140px; height: 140px; border-radius: 10px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 2px var(--p); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--muted, #888); padding: 0; }
+.cover-prev img { width: 100%; height: 100%; object-fit: cover; }
+.cover-btns { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.has-cover .img-item:first-child { box-shadow: 0 0 0 1px var(--line); } .has-cover .img-item:first-child::after { content: none; }

@@ -842,6 +842,30 @@ test('Ảnh phân loại: admin chọn ảnh cho phân loại → trang SP có d
   run('UPDATE products SET variants = ?, price = ?, old_price = ? WHERE id = 1', p0.variants, p0.price, p0.old_price);
 });
 
+test('Ảnh bìa riêng: lưu cột cover, đứng đầu danh sách ảnh (thẻ SP, ảnh lớn), không lặp; form tách ô ảnh bìa', async () => {
+  const { get, run } = require('../src/db');
+  const p0 = get('SELECT * FROM products WHERE id = 2');
+  const save = async (cover, imgs) => {
+    const fd = new FormData();
+    fd.append('id', '2'); fd.append('name', p0.name); fd.append('slug', p0.slug); fd.append('category_id', String(p0.category_id || 1));
+    fd.append('price', String(p0.price)); fd.append('stock', String(p0.stock)); fd.append('active', 'on'); fd.append('priority', String(p0.priority || 0));
+    fd.append('cover', cover); imgs.forEach(i => fd.append('images', i));
+    assert.strictEqual((await req('POST', '/admin/products/save', { form: fd, who: 'adm' })).status, 302);
+    return get('SELECT cover, images FROM products WHERE id = 2');
+  };
+  let r = await save('/img/sample/bia.jpg?v=3', ['/img/sample/x1.jpg', '/img/sample/bia.jpg', '/img/sample/x2.jpg']);
+  assert.strictEqual(r.cover, '/img/sample/bia.jpg');
+  assert.deepStrictEqual(JSON.parse(r.images), ['/img/sample/bia.jpg', '/img/sample/x1.jpg', '/img/sample/x2.jpg'], 'ảnh bìa đứng đầu, không lặp');
+  assert.match((await req('GET', '/san-pham/' + p0.slug)).text, /id="gMain" src="\/img\/sample\/bia\.jpg/);
+  const form = (await req('GET', '/admin/products/2', { who: 'adm' })).text;
+  assert.match(form, /name="cover" id="coverUrl" value="\/img\/sample\/bia\.jpg"/);
+  assert.doesNotMatch(form, /name="images" value="\/img\/sample\/bia\.jpg/, 'ảnh bìa không nằm trong mục Hình ảnh');
+  assert.match(form, /id="coverFile"/); assert.doesNotMatch(form, /name="files"/, 'ảnh tải lên ngay, không gửi kèm form');
+  r = await save('javascript:alert(1)', ['/img/sample/x1.jpg']);
+  assert.strictEqual(r.cover, '', 'đường dẫn lạ bị bỏ'); assert.deepStrictEqual(JSON.parse(r.images), ['/img/sample/x1.jpg']);
+  run('UPDATE products SET cover = ?, images = ? WHERE id = 2', p0.cover || '', p0.images);
+});
+
 test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang chạy kèm sản phẩm', async () => {
   const ev = require('../src/su-kien-1212');
   const home = (await req('GET', '/')).text;

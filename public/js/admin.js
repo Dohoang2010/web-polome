@@ -35,11 +35,48 @@
     ed.closest('form').addEventListener('submit', () => { if (!htmlMode) ta.value = area.innerHTML; });
   });
 
-  // ===== Ảnh sản phẩm: xoá, kéo thả sắp xếp, xem trước ảnh mới =====
+  // ===== Tải ảnh lên Thư viện ngay (không chờ bấm Lưu) → trả danh sách đường dẫn =====
+  async function uploadImages(fileList, msgEl) {
+    const files = [...fileList].filter(f => f.type.startsWith('image/'));
+    if (!files.length) return [];
+    if (msgEl) msgEl.textContent = '⏳ Đang tải ' + files.length + ' ảnh…';
+    try {
+      const fd = new FormData(); files.forEach(f => fd.append('files', f));
+      const r = await fetch('/admin/media/upload?json=1', { method: 'POST', body: fd, credentials: 'same-origin' });
+      const j = r.ok ? await r.json() : null;
+      if (!j || !Array.isArray(j.urls) || !j.urls.length) throw new Error(r.status === 413 ? 'ảnh quá nặng' : 'mã lỗi ' + r.status);
+      if (msgEl) { msgEl.textContent = '✓ Đã tải ' + j.urls.length + ' ảnh – nhớ bấm “Lưu sản phẩm”'; }
+      return j.urls;
+    } catch (err) {
+      if (msgEl) msgEl.textContent = '';
+      alert('Tải ảnh không được (' + err.message + '). Kiểm tra mạng rồi thử lại, ảnh nên dưới 10MB, dạng JPG/PNG/WEBP.');
+      return [];
+    }
+  }
+  window.uploadImages = uploadImages;
+
+  // ===== Ảnh bìa riêng =====
+  const coverUrl = $('#coverUrl');
+  if (coverUrl) {
+    const prev = $('#coverPrev'), del = $('#coverDel');
+    const setCover = url => {
+      coverUrl.value = url || '';
+      prev.innerHTML = url ? '<img alt="">' : '<span>Chưa có ảnh bìa</span>';
+      if (url) prev.querySelector('img').src = url;
+      del.hidden = !url;
+      const gl = $('#imgList'); if (gl) gl.classList.toggle('has-cover', !!url); // có ảnh bìa → bỏ nhãn "Ảnh chính" ở mục Hình ảnh
+    };
+    $('#coverFile').addEventListener('change', async e => { const [u] = await uploadImages(e.target.files, prev.querySelector('span')); e.target.value = ''; if (u) setCover(u); });
+    $('#coverLib').addEventListener('click', () => pickMedia(setCover, false));
+    del.addEventListener('click', () => setCover(''));
+  }
+
+  // ===== Ảnh sản phẩm: xoá, kéo thả sắp xếp, tải lên ngay =====
   const imgList = $('#imgList');
   if (imgList) {
-    const addImg = url => { const d = document.createElement('div'); d.className = 'img-item'; d.draggable = true; d.innerHTML = `<img src="${url}" alt=""><input type="hidden" name="images" value="${url}"><button type="button" class="x" title="Bỏ ảnh">×</button>`; imgList.append(d); };
-    imgList.addEventListener('click', e => { if (e.target.matches('.x')) e.target.parentElement.remove(); });
+    const empty = $('#imgEmpty'), refresh = () => { if (empty) empty.hidden = !!imgList.children.length; };
+    const addImg = url => { const d = document.createElement('div'); d.className = 'img-item'; d.draggable = true; d.innerHTML = `<img alt=""><input type="hidden" name="images"><button type="button" class="x" title="Bỏ ảnh">×</button>`; d.querySelector('img').src = url; d.querySelector('input').value = url; imgList.append(d); refresh(); };
+    imgList.addEventListener('click', e => { if (e.target.matches('.x')) { e.target.parentElement.remove(); refresh(); } });
     let drag;
     imgList.addEventListener('dragstart', e => { drag = e.target.closest('.img-item'); drag && drag.classList.add('dragging'); });
     imgList.addEventListener('dragend', () => drag && drag.classList.remove('dragging'));
@@ -48,8 +85,8 @@
       const r = over.getBoundingClientRect(); imgList.insertBefore(drag, e.clientX < r.left + r.width / 2 ? over : over.nextSibling);
     });
     $('[data-pick]') && $('[data-pick]').addEventListener('click', () => pickMedia(addImg, true));
-    const files = $('#imgFiles'), news = $('#imgNew');
-    files && files.addEventListener('change', () => { news.innerHTML = ''; [...files.files].forEach(f => { const d = document.createElement('div'); d.className = 'img-item'; d.innerHTML = `<img src="${URL.createObjectURL(f)}" alt="">`; news.append(d); }); });
+    const files = $('#imgFiles');
+    files && files.addEventListener('change', async () => { (await uploadImages(files.files, $('#imgMsg'))).forEach(addImg); files.value = ''; });
   }
 
   // Chọn 1 ảnh vào ô ẩn (banner)
@@ -76,10 +113,11 @@
     e.preventDefault(); closeVPop();
     const urls = $$('#imgList input[name="images"]').map(i => i.value).filter(Boolean);
     vPop = document.createElement('div'); vPop.className = 'vimg-pop';
-    vPop.innerHTML = '<p>' + (urls.length ? 'Chọn ảnh cho phân loại:' : 'Sản phẩm chưa có ảnh – thêm ảnh ở mục Ảnh phía trên, hoặc chọn từ thư viện.') + '</p><div class="vimg-grid"></div>' +
-      '<div class="vimg-act"><button type="button" class="btn btn-sm btn-light" data-vlib>🖼 Từ thư viện</button> <button type="button" class="btn btn-sm btn-light" data-vnone>Bỏ ảnh</button></div>';
+    vPop.innerHTML = '<p>' + (urls.length ? 'Chọn ảnh cho phân loại:' : 'Sản phẩm chưa có ảnh – tải ảnh từ máy hoặc chọn từ thư viện.') + '</p><div class="vimg-grid"></div>' +
+      '<div class="vimg-act"><label class="btn btn-sm btn-light">⬆ Tải từ máy<input type="file" accept="image/*" hidden data-vup></label> <button type="button" class="btn btn-sm btn-light" data-vlib>🖼 Thư viện</button> <button type="button" class="btn btn-sm btn-light" data-vnone>Bỏ ảnh</button></div><small class="muted" data-vmsg></small>';
     urls.forEach(u => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<img alt="">'; b.querySelector('img').src = u; b.onclick = () => { setVImg(btn, u); closeVPop(); }; vPop.querySelector('.vimg-grid').append(b); });
     vPop.querySelector('[data-vnone]').onclick = () => { setVImg(btn, ''); closeVPop(); };
+    vPop.querySelector('[data-vup]').onchange = async e => { const [u] = await uploadImages(e.target.files, vPop && vPop.querySelector('[data-vmsg]')); if (u) setVImg(btn, u); closeVPop(); };
     vPop.querySelector('[data-vlib]').onclick = () => { closeVPop(); window.pickMedia && window.pickMedia(u => setVImg(btn, u), false); };
     document.body.append(vPop);
     const r = btn.getBoundingClientRect();
@@ -107,8 +145,10 @@
       if (keepOpen) { b.style.borderColor = '#1F9254'; } else modal.hidden = true;
     });
     $('#mmUpload').addEventListener('change', async e => {
-      const fd = new FormData(); [...e.target.files].forEach(f => fd.append('files', f));
-      await fetch('/admin/media/upload?json=1', { method: 'POST', body: fd }); e.target.value = ''; loadMedia();
+      const urls = await uploadImages(e.target.files); e.target.value = ''; await loadMedia();
+      // Ảnh vừa tải → chọn luôn (không phải tìm lại trong thư viện)
+      urls.forEach(u => { onPick && onPick(u); const b = $(`#mmGrid [data-url="${CSS.escape(u)}"]`); if (b) b.style.borderColor = '#1F9254'; });
+      if (urls.length && !keepOpen) modal.hidden = true;
     });
   }
 

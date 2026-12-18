@@ -4,7 +4,7 @@
 // Trả về Promise (gói khởi tạo bất đồng bộ).
 const path = require('path');
 const { createNoiDungAnh, createJsonStore } = require('../modules/noi-dung/server/index.js');
-const { all, settings } = require('./db');
+const { all, get, update, settings } = require('./db');
 const { dataFile, imgV } = require('./util');
 
 // Ảnh của bài viết: trong public/uploads (nginx phục vụ, có trong bản sao lưu hằng ngày)
@@ -22,5 +22,12 @@ module.exports = createNoiDungAnh({
     listProducts: async () => all('SELECT p.*, c.slug cat FROM products p LEFT JOIN categories c ON c.id = p.category_id').map(p => ({
       id: p.id, name: p.name, slug: p.slug, price: p.price, oldPrice: p.old_price, category: p.cat || '',
       image: imgV(JSON.parse(p.images || '[]')[0] || ''), hidden: !p.active })),
+    // "Dùng ảnh này" ở Admin › Ảnh bìa sản phẩm → thành ảnh bìa của sản phẩm (ô Ảnh bìa ở trang sửa sản phẩm), đứng đầu danh sách ảnh
+    setProductCover: async (productId, { url }) => {
+      const p = get('SELECT id, cover, images FROM products WHERE id = ?', Number(productId)); if (!p || !url) return;
+      const cover = String(url).replace(/\?v=\d+$/, '');
+      const rest = JSON.parse(p.images || '[]').filter(u => u !== cover && u !== p.cover);
+      update('products', p.id, { cover, images: JSON.stringify([cover, ...rest]) });
+    },
   },
 });

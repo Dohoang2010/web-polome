@@ -20,16 +20,32 @@
         <label>Xuất xứ<input name="origin" value="<%= p.origin || '' %>"></label>
       </div>
     </div>
+    <% const _cover = p.cover || '', _gal = (p.images || []).filter(u => u.replace(/\?v=\d+$/, '') !== _cover); %>
     <div class="card">
-      <h3>Hình ảnh <small class="muted">– ảnh đầu tiên là ảnh đại diện, kéo thả để sắp xếp</small></h3>
-      <div class="img-list" id="imgList">
-        <% p.images.forEach(img => { %><div class="img-item" draggable="true"><img src="<%= img %>" alt=""><input type="hidden" name="images" value="<%= img %>"><button type="button" class="x" title="Bỏ ảnh">×</button></div><% }) %>
+      <h3>Ảnh bìa</h3>
+      <p class="hint">Hiện ở thẻ sản phẩm, danh sách, khi chia sẻ link và là ảnh lớn đầu tiên. Bỏ trống = dùng ảnh đầu tiên ở mục Hình ảnh. Muốn ảnh bìa có khung Polome: Admin › Ảnh bìa sản phẩm.</p>
+      <div class="cover-box">
+        <input type="hidden" name="cover" id="coverUrl" value="<%= _cover %>">
+        <div class="cover-prev" id="coverPrev"><% if (_cover) { %><img src="<%= _cover %>" alt=""><% } else { %><span>Chưa có ảnh bìa</span><% } %></div>
+        <div class="cover-btns">
+          <label class="btn btn-light btn-sm">⬆ Tải ảnh từ máy<input type="file" accept="image/*" hidden id="coverFile"></label>
+          <button type="button" class="btn btn-light btn-sm" id="coverLib">🖼 Chọn từ thư viện</button>
+          <button type="button" class="btn btn-light btn-sm" id="coverDel" <%= _cover ? '' : 'hidden' %>>× Bỏ ảnh bìa</button>
+        </div>
       </div>
+    </div>
+    <div class="card">
+      <h3>Hình ảnh</h3>
+      <p class="hint">Ảnh chi tiết, kéo thả để sắp xếp. Ảnh tải từ máy được lưu ngay vào Thư viện ảnh (nhớ bấm “Lưu sản phẩm”).</p>
+      <div class="img-list<%= _cover ? " has-cover" : "" %>" id="imgList">
+        <% _gal.forEach(img => { %><div class="img-item" draggable="true"><img src="<%= img %>" alt=""><input type="hidden" name="images" value="<%= img %>"><button type="button" class="x" title="Bỏ ảnh">×</button></div><% }) %>
+      </div>
+      <p class="muted" id="imgEmpty" <%= _gal.length ? 'hidden' : '' %>>Chưa có ảnh – bấm “Tải ảnh từ máy” hoặc “Chọn từ thư viện”.</p>
       <div class="row-btns">
-        <label class="btn btn-light">⬆ Tải ảnh từ máy<input type="file" name="files" accept="image/*" multiple hidden id="imgFiles"></label>
+        <label class="btn btn-light">⬆ Tải ảnh từ máy<input type="file" accept="image/*" multiple hidden id="imgFiles"></label>
         <button type="button" class="btn btn-light" data-pick="#imgList">🖼 Chọn từ thư viện</button>
+        <span class="muted" id="imgMsg"></span>
       </div>
-      <div class="img-list" id="imgNew"></div>
     </div>
     <div class="card">
       <h3>Thông tin sản phẩm <small class="muted">– bảng trên trang chi tiết</small></h3>

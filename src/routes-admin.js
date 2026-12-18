@@ -124,13 +124,16 @@ r.get('/products/:id', need('products'), (req, res, next) => {
 });
 r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCount: 20 }, { name: 'docfiles', maxCount: 20 }]), (req, res) => {
   const b = req.body, id = int(b.id);
-  const images = [].concat(b.images || []).filter(Boolean).map(u => u.replace(/\?v=\d+$/, '')).concat(saveMedia(req.files.files));
+  // Ảnh phân loại / ảnh bìa: chỉ nhận đường dẫn nội bộ /uploads/…, /img/…
+  const vImg = (u) => { const s = String(u || '').trim().replace(/\?v=\d+$/, ''); return /^\/(uploads|img)\/[^\s"'<>?#]+$/.test(s) ? s : ''; };
+  // Ảnh bìa riêng (18/12/2026): lưu ở cột cover và đứng đầu danh sách ảnh → thẻ sản phẩm, ảnh lớn, chia sẻ, CRM… đều lấy ảnh bìa
+  const cover = vImg(b.cover);
+  const images = [].concat(b.images || []).filter(Boolean).map(u => u.replace(/\?v=\d+$/, '')).concat(saveMedia(req.files.files)).filter(u => u !== cover);
+  if (cover) images.unshift(cover);
   // Giấy tờ: giữ các dòng cũ (đổi tên được), thêm file mới (tên lấy theo tên file)
   const titles = [].concat(b.doc_title || []);
   const docs = [].concat(b.doc_url || []).map((url, i) => ({ title: String(titles[i] || '').trim() || 'Giấy tờ', url })).filter(d => d.url)
     .concat((req.files.docfiles || []).map(f => ({ title: f.originalname.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), url: '/uploads/' + f.filename })));
-  // Ảnh phân loại (10/12/2026): khách bấm phân loại → ảnh lớn đổi theo. Chỉ nhận đường dẫn nội bộ /uploads/…, /img/….
-  const vImg = (u) => { const s = String(u || '').trim().replace(/\?v=\d+$/, ''); return /^\/(uploads|img)\/[^\s"'<>?#]+$/.test(s) ? s : ''; };
   const variants = [].concat(b.v_label || []).map((label, i) => {
     const v = { label: String(label).trim(), price: int([].concat(b.v_price)[i]), old_price: int([].concat(b.v_old)[i]) };
     const image = vImg([].concat(b.v_img || [])[i]); if (image) v.image = image;
@@ -143,7 +146,7 @@ r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCo
     price: variants[0] ? variants[0].price : int(b.price), old_price: variants[0] ? variants[0].old_price : int(b.old_price),
     stock: int(b.stock), sold: int(b.sold), rating: Math.min(5, Math.max(0, parseFloat(b.rating) || 5)),
     short_desc: b.short_desc || '', description: b.description || '', usage: b.usage || '', highlights: b.highlights || '',
-    images: JSON.stringify(images), variants: JSON.stringify(variants), unit: b.unit || '', origin: b.origin || '',
+    images: JSON.stringify(images), cover, variants: JSON.stringify(variants), unit: b.unit || '', origin: b.origin || '',
     responsible: b.responsible || '', ages: b.ages || '', needs: b.needs || '', expiry: b.expiry || '', docs: JSON.stringify(docs),
     featured: b.featured ? 1 : 0, tpcn: b.tpcn ? 1 : 0, preorder: b.preorder ? 1 : 0, priority: int(b.priority), active: b.active ? 1 : 0, seo_title: b.seo_title || '', seo_desc: b.seo_desc || '',
   };
