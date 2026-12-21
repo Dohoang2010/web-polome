@@ -1289,3 +1289,12 @@ test('Trang trí: ảnh món thật, dải KOC, 3 bước pha miến, giỏ tr�
   const gio = (await req('GET', '/gio-hang')).text;
   assert.match(gio, /id="gioTrong" hidden[^]*Giỏ hàng đang trống[^]*Món được gợi ý[^]*class="card"/);
 });
+
+test('Trang chủ: Bộ sưu tập mùa đông tự lấy các mẫu chăn đang bán', async () => {
+  const { insert, run } = require('../src/db');
+  const ids = ['chan-thu-a', 'chan-thu-b', 'chan-thu-an'].map((slug, i) => insert('products', { name: 'Chăn thử ' + i, slug, price: 1000 * (i + 1), stock: 5, images: '[]', variants: '[]', active: i < 2 ? 1 : 0 }));
+  const h = (await req('GET', '/')).text, khoi = h.slice(h.indexOf('class="mua-dong"'), h.indexOf('</section>', h.indexOf('class="mua-dong"')));
+  assert.match(khoi, /chan-thu-a"/); assert.match(khoi, /chan-thu-b"/); assert.doesNotMatch(khoi, /chan-thu-an/, 'sản phẩm đang ẩn không hiện');
+  ids.forEach(id => run('DELETE FROM products WHERE id = ?', id));
+  assert.doesNotMatch((await req('GET', '/')).text, /class="mua-dong"/, 'không có chăn thì ẩn khối');
+});

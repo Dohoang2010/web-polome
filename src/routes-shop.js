@@ -24,9 +24,11 @@ r.get('/', async (req, res) => {
   const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
   const posts = await (await require('./noi-dung')).service.latestArticles(4).catch(() => []); // khối Cẩm nang
   const mon = Object.keys(MON).map(s => get('SELECT * FROM products WHERE slug = ? AND active = 1', s)).filter(Boolean).map(p => ({ slug: p.slug, name: p.short_desc || p.name, img: anhMon(p.slug) }));
+  const blocks = (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k));
+  const cho = blocks.indexOf('nhom-hang'); blocks.splice(cho < 0 ? blocks.length : cho, 0, 'mua-dong'); // Bộ sưu tập mùa đông: ngay trước các nhóm hàng
   res.render('home', {
-    mon,
-    blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
+    mon, blocks,
+    muaDong: shop.listProducts({ per: 10000 }).items.filter(p => p.slug.startsWith('chan-')).slice(0, 8),
     hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
