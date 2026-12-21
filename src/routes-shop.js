@@ -26,7 +26,7 @@ r.get('/', async (req, res) => {
     blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
     hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
-    sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id LIMIT 2"),
+    sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id"),
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
     best: shop.listProducts({ sort: 'best', per: 10 }).items.filter(p => p.sold > 0), // chỉ sản phẩm đã có đơn thật
     rows: cats.filter(c => c.n).slice(0, 4).map(c => ({ cat: c, items: shop.listProducts({ cat: c.slug, per: 5 }).items })),

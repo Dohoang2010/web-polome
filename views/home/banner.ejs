@@ -17,7 +17,14 @@
     <% if (banners.length > 1) { %><div class="dots"><% banners.forEach((b, i) => { %><button aria-label="Banner <%= i + 1 %>" class="<%= i === 0 ? 'on' : '' %>"></button><% }) %></div><% } %>
   </div>
   <div class="hero-side">
-    <% sides.forEach(b => { %>
+    <% const sideFull = sides.filter(b => !b.title); /* từ 2 ảnh nguyên trở lên → xoay vòng */ %>
+    <% if (sideFull.length > 1) { %>
+    <div class="slider side-slider" data-slider>
+      <% sideFull.forEach((b, i) => { %>
+      <a href="<%= b.link || '#' %>" class="slide <%= i === 0 ? 'on' : '' %>" style="--bg:<%= b.color || '#FFF1D6' %>"><img src="<%= imgV(b.image) %>" alt="<%= b.subtitle || site.name %>" class="full" loading="lazy"></a>
+      <% }) %>
+    </div>
+    <% } else sides.slice(0, 2).forEach(b => { %>
     <a href="<%= b.link || '#' %>" class="side-card<%= b.title ? '' : ' full' %>" style="--bg:<%= b.color || '#FFF1D6' %>">
       <% if (b.title) { %><div><b><%= b.title %></b><span><%= b.subtitle %></span><% if (b.button) { %><em><%= b.button %> →</em><% } %></div><% } %>
       <img src="<%= imgV(b.image) %>" alt="<%= b.title || b.subtitle || site.name %>" loading="lazy">

@@ -77,7 +77,7 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .slide-txt h2 { font-size: clamp(24px, 3.4vw, 42px); margin: 8px 0; color: var(--ink); }
 .slide-txt p { color: var(--ink-2); font-size: 16px; margin: 0 0 18px; max-width: 420px; }
 .slide img { height: 88%; width: auto; max-width: 100%; object-fit: contain; justify-self: center; border-radius: 18px; filter: drop-shadow(0 18px 30px rgba(0,0,0,.18)); }
-.slide img.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; filter: none; }
+.slide img.full { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; border-radius: 0; filter: none; }
 /* Hiệu ứng banner ảnh: phóng nhẹ + vệt sáng lướt qua */
 .slide.on img.full { animation: bn-zoom 6s ease-out both; }
 .slide:has(img.full)::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 48%, transparent 60%); transform: translateX(-120%); }
@@ -90,6 +90,7 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .dots button { width: 9px; height: 9px; border-radius: 9px; border: 0; background: rgba(42,30,23,.25); cursor: pointer; padding: 0; transition: width .2s; }
 .dots button.on { width: 26px; background: var(--primary); }
 .hero-side { display: grid; gap: 16px; }
+.side-slider { aspect-ratio: 680 / 780; height: 100%; width: 100%; }
 .side-card { display: flex; align-items: center; gap: 10px; padding: 18px; border-radius: 20px; background: var(--bg, #FFF1D6); overflow: hidden; }
 .side-card b { display: block; font: 700 18px/1.25 var(--display); }
 .side-card span { display: block; font-size: 13px; color: var(--ink-2); margin: 4px 0 8px; }

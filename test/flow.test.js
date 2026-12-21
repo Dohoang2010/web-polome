@@ -1027,6 +1027,10 @@ test('Trang chủ: khối Cẩm nang (bài đã lên) và banner phụ dạng �
   assert.ok(h.text.includes('class="wrap block home-cn"') && h.text.includes('BaiCNTrangChu thử'), 'có khối Cẩm nang');
   assert.ok(!h.text.includes('BaiHenSau thử'), 'bài hẹn giờ chưa hiện');
   assert.ok(/class="side-card full"[^>]*>\s*<img[^>]*alt="PhuAnhNguyen"/.test(h.text), 'banner phụ ảnh nguyên');
+  db.run("INSERT INTO banners (title, subtitle, image, link, position, sort, active) VALUES ('', 'PhuAnhNguyen', '/img/no-image.svg', '/danh-muc/food', 'side', 0, 1)");
+  const h2 = await req('GET', '/');
+  assert.equal((h2.text.match(/alt="PhuAnhNguyen" class="full"/g) || []).length, 2, '2 banner phụ ảnh nguyên → xoay vòng');
+  assert.match(h2.text, /side-slider" data-slider/);
   db.run("DELETE FROM banners WHERE subtitle = 'PhuAnhNguyen'");
   for (const r of [r0, r1]) if (r.ok) await nd.service.deletePost(r.post.id, 'test');
 });

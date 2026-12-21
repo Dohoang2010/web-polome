@@ -2,7 +2,7 @@
 <% const e = edit || { active: 1, position: 'hero', color: '#FFE3C2', sort: 1 }; %>
 <div class="form-2col">
   <div class="card">
-    <p class="muted"><b>Banner chính</b>: khung trượt lớn đầu trang chủ. <b>Banner phụ</b>: 2 ô bên cạnh. Ảnh có chữ sẵn thì để trống tiêu đề → ảnh phủ kín khung (tỉ lệ khuyến nghị 2.2:1).</p>
+    <p class="muted"><b>Banner chính</b>: khung trượt lớn đầu trang chủ. <b>Banner phụ</b>: ô bên cạnh (chỉ hiện trên máy tính); từ 2 ảnh để trống tiêu đề (680×780) → tự xoay vòng. Ảnh có chữ sẵn thì để trống tiêu đề → ảnh phủ kín khung (tỉ lệ khuyến nghị 2.2:1).</p>
     <div class="banner-list">
       <% items.forEach(b => { %>
       <div class="banner-item <%= b.active ? '' : 'dim' %>" style="--bg:<%= b.color || '#eee' %>">
