@@ -22,7 +22,7 @@
           </form>
         </td>
         <td class="center"><span class="pill <%= p.stock > 0 ? 'ok' : 'no' %>"><%= p.stock > 0 ? 'Còn hàng' : 'Cháy hàng' %></span></td>
-        <td class="quick" style="display:table-cell"><input type="number" min="0" value="<%= p.sold_ngoai || 0 %>" data-ban="<%= p.id %>" aria-label="Lượt bán – <%= p.short_desc || p.name %>"><small class="muted" style="display:block">+ web <%= p.sold %> = <b><%= p.ban.toLocaleString('vi-VN') %></b></small></td>
+        <td><div style="display:flex;gap:6px;align-items:center"><input type="number" style="width:76px;padding:6px 8px" min="0" value="<%= p.sold_ngoai || 0 %>" data-ban="<%= p.id %>" aria-label="Lượt bán – <%= p.short_desc || p.name %>"><button type="button" class="btn btn-sm btn-light" data-luu style="font-size:12px;white-space:nowrap;min-width:74px">Lưu</button></div><small class="muted">+ web <%= p.sold %> = <b><%= p.ban.toLocaleString('vi-VN') %></b></small></td>
         <td><% if (p.priority >= 100) { %><span class="pill new">Chủ lực</span> <% } %><% if (p.featured) { %><span class="pill new">Nổi bật</span> <% } %><% if (p.tpcn) { %><span class="pill gray">TPBVSK</span><% } %><% if (p.old_price > p.price) { %><span class="pill gray">Giảm giá</span><% } %></td>
         <td><span class="pill <%= p.active ? 'ok' : 'gray' %>"><%= p.active ? 'Đang hiện' : 'Đang ẩn' %></span></td>
         <td><div class="acts">
@@ -36,16 +36,26 @@
     </tbody>
   </table></div>
   <%- include('_trang', { qs, page, pages, per, n: items.length, tong: total, donVi: 'sản phẩm' }) %>
-  <p class="muted small">Sửa nhanh giá & tồn kho rồi bấm 💾. Ô <b>Lượt bán</b>: điền số bán thật theo sổ của shop (không tính đơn web, máy tự cộng), gõ xong bấm Enter là tự lưu; khách thấy tổng (từ 10 trở lên). Độ ưu tiên cao hiện lên đầu trang chủ.</p>
+  <p class="muted small">Sửa nhanh giá & tồn kho rồi bấm 💾. Ô <b>Lượt bán</b>: điền số bán thật theo sổ của shop (không tính đơn web, máy tự cộng), gõ xong bấm <b>Lưu</b> (hoặc Enter), hiện “✓ Đã lưu” là xong; khách thấy tổng (từ 10 trở lên). Độ ưu tiên cao hiện lên đầu trang chủ.</p>
 </div>
 <script>
-document.querySelectorAll('[data-ban]').forEach(o => o.addEventListener('change', async () => {
-  const ghi = o.nextElementSibling;
-  try {
-    const r = await fetch('/admin/products/' + o.dataset.ban + '/da-ban', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'so=' + encodeURIComponent(o.value) });
-    const j = await r.json(); if (!j.ok) throw 0;
-    o.value = j.ngoai; ghi.innerHTML = '+ web ' + j.web + ' = <b>' + j.tong.toLocaleString('vi-VN') + '</b> ✓ Đã lưu';
-  } catch { ghi.textContent = 'Chưa lưu được, thử lại nhé'; }
-}));
+document.querySelectorAll('[data-ban]').forEach(o => {
+  const nut = o.parentElement.querySelector('[data-luu]'), ghi = o.parentElement.nextElementSibling; let cu = o.value, dang = null;
+  const hien = (chu, cam) => { nut.textContent = chu; nut.classList.toggle('btn-light', !cam); nut.style.color = chu.startsWith('✓') ? '#15803D' : ''; };
+  const luu = async () => {
+    if (dang === o.value) return;            // đang lưu đúng số này
+    if (o.value === cu) return hien('✓ Đã lưu');
+    const so = dang = o.value; hien('Đang lưu…');
+    try {
+      const r = await fetch('/admin/products/' + o.dataset.ban + '/da-ban', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'so=' + encodeURIComponent(so) });
+      const j = await r.json(); if (!j.ok) throw 0;
+      cu = String(j.ngoai); ghi.innerHTML = '+ web ' + j.web + ' = <b>' + j.tong.toLocaleString('vi-VN') + '</b>';
+      if (o.value === so) { o.value = cu; hien('✓ Đã lưu'); } else hien('Lưu', true);
+    } catch { hien('Lỗi, lưu lại', true); }
+    dang = null;
+  };
+  o.addEventListener('input', () => hien('Lưu', true));
+  o.addEventListener('change', luu); nut.addEventListener('click', luu);
+});
 </script>
 <%- include('_foot') %>
