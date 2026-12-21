@@ -127,7 +127,7 @@ export function createPromoService({ store, hooks = {}, now = Date.now, shipping
   // ----- Quản trị -----
   async function adminAll() {
     const promo = await loadPromo(), t = now(), uses = await store.couponUseTotals();
-    const ps = (await products()).map((p) => ({ id: p.id, name: p.name, slug: p.slug, price: p.price, image: p.image || '', hidden: !!p.hidden, variants: (p.variants || []).map((v) => ({ label: v.label, price: v.price })) }));
+    const ps = (await products()).map((p) => ({ id: p.id, name: p.name, short: p.short_desc || '', slug: p.slug, price: p.price, image: p.image || '', hidden: !!p.hidden, variants: (p.variants || []).map((v) => ({ label: v.label, price: v.price })) }));
     return { ok: true, now: t, nowIso: isoVN(t), products: ps, settings: promo.settings, flash: promo.flashSales, combo: promo.combos,
       coupon: promo.coupons.map((c) => ({ ...c, used: uses[c.code] || 0 })), gift: promo.gifts,
       event: promo.events.map((e) => ({ ...e, state: eventState(e, t) })) };

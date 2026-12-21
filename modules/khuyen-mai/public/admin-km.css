@@ -40,7 +40,7 @@ body.km { margin: 0; font: 15px/1.5 'Montserrat', system-ui, sans-serif; color: 
 .km-picker { border: 1px solid #D5D9E3; border-radius: 8px; margin-top: 4px; }
 .km-picker input[type=search] { border: 0 !important; border-bottom: 1px solid var(--km-line) !important; border-radius: 8px 8px 0 0 !important; margin: 0 !important; }
 .km-picker-list { max-height: 220px; overflow: auto; padding: 4px 10px; }
-.km-rows { display: grid; gap: 8px; margin-top: 4px; }
+.km-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; }
 .km-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) 44px; gap: 8px; align-items: end; background: var(--km-bg); border-radius: 8px; padding: 8px; }
 .km-row .km-x { min-height: 40px; }
 
@@ -74,3 +74,20 @@ body.km { margin: 0; font: 15px/1.5 'Montserrat', system-ui, sans-serif; color: 
 .km-anh.mo { flex-wrap: wrap; }
 .km-anh-them { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border: 1px solid var(--km-line); border-radius: 8px; background: var(--km-p-l); color: var(--km-p-d); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
 @media (max-width: 640px) { .km-anh { min-width: 0; flex-wrap: wrap; } }
+
+/* Chọn sản phẩm có ảnh: nút trong dòng, bảng chọn, danh sách tích */
+.km-sp-nut { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 50px; margin-top: 4px; padding: 4px 8px; border: 1px solid #D5D9E3; border-radius: 8px; background: #fff; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.km-sp-nut:hover { border-color: var(--km-p-d); }
+.km-sp-nut:focus-visible, .km-sp-dong:focus-visible { outline: 3px solid var(--km-ink); outline-offset: 1px; }
+.km-sp-nut img, .km-sp-dong img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: 6px; border: 1px solid var(--km-line); background: #fff; }
+.km-sp-ten { min-width: 0; flex: 1; } .km-sp-ten b { display: block; font-weight: 600; font-size: 13.5px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-sp-ten small { color: var(--km-muted); font-weight: 400; font-size: 12.5px; } .km-sp-ten em { font-style: normal; color: var(--km-green); font-weight: 600; }
+.km-row--sp { display: flex; flex-wrap: wrap; }
+.km-row--sp > .km-f { flex: 1 1 110px; min-width: 0; } .km-row--sp > .km-f:first-child { flex: 3 1 260px; }
+.km-row--sp > .km-f:not(:first-child) :is(input, select) { min-height: 50px !important; } .km-row--sp > .km-x { flex: 0 0 44px; min-height: 50px; padding: 0; }
+.km-sp-dong { display: flex !important; align-items: center !important; gap: 10px !important; width: 100%; margin: 0 !important; padding: 7px 8px; border: 0; border-bottom: 1px solid var(--km-line); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.km-sp-dong:hover, .km-sp-dong[aria-current], .km-sp-dong:has(input:checked) { background: var(--km-p-l); }
+.km-picker-list { max-height: 300px; padding: 0; }
+.km-chon { max-width: 620px; max-height: min(720px, calc(100vh - 32px)); padding: 16px; }
+.km-chon[open] { display: flex; flex-direction: column; } .km-chon > input { flex: none; }
+.km-chon-ds { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; border: 1px solid var(--km-line); border-radius: 8px; } .km-chon-ds > p { padding: 16px; margin: 0; text-align: center; }

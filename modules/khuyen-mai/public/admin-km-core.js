@@ -47,7 +47,13 @@
   // t: text | number | datetime | time | textarea | lines | select | check | products | product | variant | rows
   const REG = {}; let regN = 0;
   const optsOf = (f) => (typeof f.opts === 'function' ? f.opts() : f.opts || []);
-  const productOpts = () => (KM.data.products || []).map((p) => [p.id, `${p.name}${p.hidden ? ' (đang ẩn)' : ''} · ${money(p.price)}`]);
+  const khongDau = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const anh = (p) => `<img src="${esc(p.image || '/img/no-image.svg')}" alt="" width="40" height="40" loading="lazy">`;
+  /** Dòng sản phẩm trong danh sách chọn: ảnh + tên ngắn + giá. */
+  const spHtml = (p, nhan = '') => `${anh(p)}<span class="km-sp-ten"><b>${esc(p.short || p.name)}</b><small>${money(p.price)}${p.hidden ? ' · đang ẩn' : ''}${nhan}</small></span>`;
+  const tenTim = (p) => esc(khongDau(p.name + ' ' + p.short));
+  /** Nút chọn sản phẩm của 1 dòng: ảnh + tên, bấm mở bảng chọn. */
+  const nutSP = (id) => { const p = KM.product(id); return p ? spHtml(p) : `<span class="km-sp-ten"><b>${id ? '#' + esc(id) + ' (không thấy)' : '— chọn sản phẩm —'}</b></span>`; };
   function variantOpts(pid) { const p = KM.product(pid); return [['', p && p.variants && p.variants.length ? 'Mọi phân loại' : '—']].concat(p && p.variants ? p.variants.map((v, i) => [i, `${v.label} · ${money(v.price)}`]) : []); }
   const sel = (o, v) => o.map(([val, lab]) => `<option value="${esc(val)}" ${String(v ?? '') === String(val) ? 'selected' : ''}>${esc(lab)}</option>`).join('');
 
@@ -60,13 +66,13 @@
       case 'textarea': return `<textarea ${a}>${esc(v || '')}</textarea>`;
       case 'lines': return `<textarea ${a}>${esc(Array.isArray(v) ? v.join('\n') : v || '')}</textarea>`;
       case 'select': return `<select ${a}>${sel(optsOf(f), v)}</select>`;
-      case 'product': return `<select ${a} data-product><option value="">— chọn sản phẩm —</option>${sel(productOpts(), v)}</select>`;
+      case 'product': return `<input type="hidden" data-in data-product value="${esc(v ?? '')}"><button type="button" class="km-sp-nut" data-chon-sp aria-haspopup="dialog">${nutSP(v)}</button>`;
       case 'variant': return `<select ${a} data-variant>${sel(variantOpts(row && (row.productId ?? row.id)), v)}</select>`;
       case 'check': return '';
       case 'products': {
         const on = new Set((v || []).map(Number));
         return `<div class="km-picker"><input type="search" placeholder="Tìm sản phẩm…" data-pick-q aria-label="Tìm sản phẩm"><div class="km-picker-list">${(KM.data.products || []).map((p) =>
-          `<label class="km-check" data-name="${esc(p.name.toLowerCase())}"><input type="checkbox" value="${p.id}" ${on.has(Number(p.id)) ? 'checked' : ''}> ${esc(p.name)} <span class="km-muted">· ${money(p.price)}</span></label>`).join('')}</div></div>`;
+          `<label class="km-check km-sp-dong" data-name="${tenTim(p)}"><input type="checkbox" value="${p.id}" ${on.has(Number(p.id)) ? 'checked' : ''}>${spHtml(p)}</label>`).join('')}</div></div>`;
       }
       case 'rows': {
         const id = 'r' + (++regN); REG[id] = f;
@@ -82,7 +88,8 @@
     if (f.t === 'products' || f.t === 'rows') return `<div class="${cls}" data-k="${f.k}" data-t="${f.t}"><span class="km-lab">${esc(f.label)}</span>${input(f, v, row)}${help}</div>`;
     return `<div class="${cls}" data-k="${f.k}" data-t="${f.t || 'text'}"><label>${esc(f.label)}${input(f, v, row)}</label>${help}</div>`;
   }
-  function rowHtml(f, r = {}) { return `<div class="km-row">${f.fields.map((x) => fieldHtml(x, r[x.k], r)).join('')}<button type="button" class="km-btn km-btn--light km-x" data-del-row aria-label="Xoá dòng">✕</button></div>`; }
+  const laSP = (f) => f.fields[0].t === 'product'; // bảng mà mỗi dòng là 1 sản phẩm → nút Thêm mở bảng chọn nhiều món
+  function rowHtml(f, r = {}) { return `<div class="km-row${laSP(f) ? ' km-row--sp' : ''}">${f.fields.map((x) => fieldHtml(x, r[x.k], r)).join('')}<button type="button" class="km-btn km-btn--light km-x" data-del-row aria-label="Xoá dòng">✕</button></div>`; }
   KM.formHtml = (fields, v = {}) => `<div class="km-grid">${fields.map((f) => fieldHtml(f, v[f.k], v)).join('')}</div>`;
 
   function collect(container, fields) {
@@ -101,14 +108,65 @@
   }
   KM.collect = (root, fields) => collect($('.km-grid', root), fields);
 
+  /** Bảng chọn sản phẩm có ảnh. nhieu = tích nhiều món rồi bấm Thêm; không thì bấm 1 món là chọn luôn. Trả về mảng id, đóng lại thì null. */
+  function chonSP({ nhieu = false, daCo = [], dangChon = '' } = {}) {
+    const co = new Set(daCo.map(Number)), dlg = document.createElement('dialog');
+    dlg.className = 'km-dlg km-chon'; dlg.setAttribute('aria-label', 'Chọn sản phẩm');
+    dlg.innerHTML = `<div class="km-head"><h2>Chọn sản phẩm</h2><button type="button" class="km-btn km-btn--light km-btn--sm" data-dong>Đóng</button></div>
+      <input type="search" placeholder="Tìm sản phẩm (gõ không dấu cũng được)…" aria-label="Tìm sản phẩm" autofocus>
+      <div class="km-chon-ds">${(KM.data.products || []).map((p) => { const nhan = co.has(Number(p.id)) ? ' · <em>đã có</em>' : ''; return nhieu
+        ? `<label class="km-check km-sp-dong" data-name="${tenTim(p)}"><input type="checkbox" value="${p.id}">${spHtml(p, nhan)}</label>`
+        : `<button type="button" class="km-sp-dong" data-id="${p.id}" data-name="${tenTim(p)}"${String(p.id) === String(dangChon) ? ' aria-current="true"' : ''}>${spHtml(p, nhan)}</button>`; }).join('')}<p class="km-muted" data-trong hidden>Không thấy sản phẩm nào.</p></div>
+      ${nhieu ? '<div class="km-btns"><button type="button" class="km-btn" data-them-chon disabled>Tích sản phẩm cần thêm</button></div>' : ''}`;
+    document.body.append(dlg);
+    // Trang này nằm trong khung cao bằng cả nội dung → đặt bảng vào đúng phần màn hình đang nhìn thấy
+    try {
+      const fr = window.frameElement;
+      if (fr) {
+        const r = fr.getBoundingClientRect(), tren = Math.max(0, 72 - r.top), duoi = Math.min(r.height, window.parent.innerHeight - r.top);
+        Object.assign(dlg.style, { position: 'absolute', margin: '0 auto', top: window.scrollY + tren + 'px', bottom: 'auto', maxHeight: Math.max(320, duoi - tren - 16) + 'px' });
+      }
+    } catch { /* mở thẳng, không trong khung → để giữa màn hình */ }
+    const them = $('[data-them-chon]', dlg), chon = () => $$('input:checked', dlg).map((c) => Number(c.value));
+    return new Promise((resolve) => {
+      const xong = (kq) => { if (!dlg.isConnected) return; dlg.close(); dlg.remove(); resolve(kq); };
+      dlg.addEventListener('close', () => xong(null));
+      dlg.addEventListener('click', (e) => {
+        if (e.target.closest('[data-dong]')) return xong(null);
+        const b = e.target.closest('button[data-id]'); if (b) return xong([Number(b.dataset.id)]);
+        if (e.target.closest('[data-them-chon]')) xong(chon());
+      });
+      dlg.addEventListener('change', () => { if (!them) return; const n = chon().length; them.disabled = !n; them.textContent = n ? `Thêm ${n} sản phẩm` : 'Tích sản phẩm cần thêm'; });
+      const tim = $('input[type=search]', dlg);
+      tim.addEventListener('input', () => { const q = khongDau(tim.value.trim()); let n = 0; $$('.km-sp-dong', dlg).forEach((l) => { l.hidden = !l.dataset.name.includes(q); if (!l.hidden) n++; }); $('[data-trong]', dlg).hidden = n > 0; });
+      tim.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+      dlg.showModal();
+    });
+  }
+  /** Dòng mới cho sản phẩm vừa tích: số lượng mặc định 1; % giảm mặc định 0 (để trống thì máy chủ bỏ qua dòng đó). */
+  const dongMoi = (f, id) => Object.fromEntries(f.fields.map((x, i) => [x.k, i === 0 ? id : x.t !== 'number' ? '' : x.min === 1 ? 1 : x.k === 'pct' ? 0 : '']));
+  async function themSP(w, f) {
+    const o = () => $$(':scope > .km-row', w).map((r) => [r, $('[data-product]', r).value]);
+    const ids = await chonSP({ nhieu: true, daCo: o().map((x) => x[1]).filter(Boolean) }); if (!ids || !ids.length) return;
+    o().forEach(([r, v]) => { if (!v) r.remove(); }); // dòng trống chưa chọn gì
+    w.insertAdjacentHTML('beforeend', ids.map((id) => rowHtml(f, dongMoi(f, id))).join(''));
+  }
+
   document.addEventListener('click', (e) => {
+    const nut = e.target.closest('[data-chon-sp]');
+    if (nut) {
+      const i = nut.parentElement.querySelector('[data-product]');
+      chonSP({ dangChon: i.value }).then((ids) => { if (!ids) return; i.value = ids[0]; nut.innerHTML = nutSP(ids[0]); i.dispatchEvent(new Event('change', { bubbles: true })); nut.focus(); });
+      return;
+    }
     const add = e.target.closest('[data-add-row]');
+    if (add && laSP(REG[add.dataset.addRow])) { themSP($(`[data-reg="${add.dataset.addRow}"]`), REG[add.dataset.addRow]); return; }
     if (add) { const w = $(`[data-reg="${add.dataset.addRow}"]`); w.insertAdjacentHTML('beforeend', rowHtml(REG[add.dataset.addRow], {})); return; }
     const del = e.target.closest('[data-del-row]'); if (del) del.closest('.km-row').remove();
   });
   document.addEventListener('input', (e) => {
     if (!e.target.matches('[data-pick-q]')) return;
-    const q = e.target.value.trim().toLowerCase();
+    const q = khongDau(e.target.value.trim());
     $$('.km-check', e.target.parentElement).forEach((l) => { l.hidden = q && !l.dataset.name.includes(q); });
   });
   document.addEventListener('change', (e) => {
