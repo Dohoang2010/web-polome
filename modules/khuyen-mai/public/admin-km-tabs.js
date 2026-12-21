@@ -5,6 +5,25 @@
   const eventOpts = () => [['', '— không gắn —']].concat((KM.data.event || []).map((e) => [e.id, e.title]));
   const OFF = { k: 'off', t: 'check', label: 'Tạm tắt' };
 
+  // Cột Sản phẩm của Flash sale: 1 hàng ảnh nhỏ (mỗi sản phẩm 1 ảnh), quá 6 thì nút +N bấm để xem hết. Rê chuột vào ảnh thấy tên và mức giảm.
+  const MAX_ANH = 6;
+  const giam = (i) => (i.price ? 'còn ' + money(i.price) : Number(i.pct) > 0 ? '−' + i.pct + '%' : 'giữ giá');
+  const anhSP = (items) => {
+    const m = new Map();
+    (items || []).forEach((i) => { const k = Number(i.productId); m.set(k, [...(m.get(k) || []), (i.variant ? i.variant + ': ' : '') + giam(i)]); });
+    const ds = [...m], du = ds.length - MAX_ANH, pct = (items || []).filter((i) => !i.price).map((i) => Number(i.pct) || 0).filter(Boolean);
+    const lo = Math.min(...pct), hi = Math.max(...pct);
+    const tom = [pct.length ? 'giảm ' + (lo === hi ? lo : lo + '–' + hi) + '%' : '', (items || []).some((i) => i.price) ? 'có giá riêng' : ''].filter(Boolean).join(', ') || 'giữ giá';
+    return `<div class="km-anh">${ds.map(([id, g], n) => {
+      const p = KM.product(id), ten = KM.pname(id) + ' – ' + [...new Set(g)].join(', ');
+      return `<img src="${esc((p && p.image) || '/img/no-image.svg')}" alt="${esc(ten)}" title="${esc(ten)}" width="40" height="40" loading="lazy"${n >= MAX_ANH ? ' class="km-anh-du"' : ''}>`;
+    }).join('')}${du > 0 ? `<button type="button" class="km-anh-them" data-them="+${du}" aria-expanded="false" title="Xem hết ${ds.length} sản phẩm">+${du}</button>` : ''}</div><span class="km-muted km-small">${ds.length} sản phẩm · ${tom}</span>`;
+  };
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.km-anh-them'); if (!b) return;
+    const mo = b.parentElement.classList.toggle('mo'); b.setAttribute('aria-expanded', mo); b.textContent = mo ? 'Thu gọn' : b.dataset.them;
+  });
+
   const DEFS = [
     { key: 'flash', kind: 'flash', label: 'Flash sale', title: 'Flash sale',
       intro: 'Giảm giá trong khoảng giờ THẬT. Đồng hồ trang chủ đếm tới giờ kết thúc; hết giờ giá tự về như cũ. Giá gạch ngang = giá bán thường ngày.',
@@ -23,7 +42,7 @@
       blank: () => ({ showOnHome: true, items: [{}] }),
       cols: ['Tên', 'Thời gian', 'Sản phẩm', 'Trạng thái'],
       row: (x) => [esc(x.name), `${vnText(x.start)} → ${vnText(x.end)}${x.dailyFrom ? `<br><span class="km-muted">${esc(x.dailyFrom)}–${esc(x.dailyTo)} mỗi ngày</span>` : ''}`,
-        x.items.map((i) => `${esc(KM.pname(i.productId))}: ${i.price ? money(i.price) : '−' + i.pct + '%'}`).join('<br>'), KM.state(x)] },
+        anhSP(x.items), KM.state(x)] },
 
     { key: 'combo', kind: 'combo', label: 'Combo', title: 'Combo',
       intro: 'Khách bỏ đủ bộ vào giỏ là tự được giá combo (chỉ khi rẻ hơn giá đang bán, kể cả giá flash). Món trong combo không tính quà tặng.',

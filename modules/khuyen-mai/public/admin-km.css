@@ -66,3 +66,11 @@ body.km { margin: 0; font: 15px/1.5 'Montserrat', system-ui, sans-serif; color: 
 .km-toast--err { background: var(--km-red); }
 @media (max-width: 640px) { .km th:nth-child(n+4), .km td:nth-child(n+4):not(:last-child) { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Flash sale: cột Sản phẩm là 1 hàng ảnh nhỏ + nút +N */
+.km-anh { display: flex; align-items: center; gap: 4px; min-width: 300px; margin-bottom: 4px; }
+.km-anh img { flex: none; width: 40px; height: 40px; object-fit: cover; border-radius: 8px; border: 1px solid var(--km-line); background: #fff; }
+.km-anh:not(.mo) .km-anh-du { display: none; }
+.km-anh.mo { flex-wrap: wrap; }
+.km-anh-them { flex: none; min-width: 40px; height: 40px; padding: 0 8px; border: 1px solid var(--km-line); border-radius: 8px; background: var(--km-p-l); color: var(--km-p-d); font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+@media (max-width: 640px) { .km-anh { min-width: 0; flex-wrap: wrap; } }
