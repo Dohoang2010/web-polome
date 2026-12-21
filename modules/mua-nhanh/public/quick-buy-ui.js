@@ -222,6 +222,7 @@ export function pixelPurchase(code, total, items) {
 
 async function success(o, items) {
   pixelPurchase(o.code, o.total, items);
+  if (window.nhoDon) window.nhoDon(o.code, o.phone);
   store.set(LAST_ORDER_KEY, snapshotOrder({ code: o.code, at: Date.now(), total: o.total, items }));
   const s = sheet(); const bank = o.payment === 'bank';
   const box = bank ? await payBoxHTML(S.cfg, { code: o.code, total: o.total, name: o.name }) : '';

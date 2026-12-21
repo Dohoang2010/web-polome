@@ -1,5 +1,5 @@
 /* Gói CSKH Polome – KHUNG CHAT VỚI SHOP (nút góc phải dưới, mọi trang bán hàng).
-   Gửi chữ, ảnh/video, sản phẩm, đơn hàng (khách đã đăng nhập). Đọc tin mới bằng hỏi định kỳ (polling):
+   Gửi chữ, ảnh/video, sản phẩm, đơn đã đặt, giỏ hàng đang chọn. Đọc tin mới bằng hỏi định kỳ (polling):
    5 giây/lần khi mở khung, 60 giây/lần khi đóng (chỉ khi đã có cuộc chat), dừng khi tab ẩn – như shop cũ.
    Gắn: <script src="/cskh/assets/chat.js?v=1" defer data-user="1 nếu khách đang đăng nhập"></script>
    Nút bất kỳ có data-cskh-chat (và data-cskh-chat-text="câu gõ sẵn") sẽ mở khung chat. */
@@ -29,11 +29,14 @@
   }
   const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
+  const cartLines = (a) => a.lines.map((l) => `<span class="cskh-cart-line">${l.image ? `<img src="${esc(l.image)}" alt="">` : ''}<span>${esc(l.name)}${l.variant ? ` – ${esc(l.variant)}` : ''}</span><b>x${l.qty}</b></span>`).join('') + (a.discount ? `<small>Đã giảm ${money(a.discount)}</small>` : '');
+  const readLs = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
   function attachHtml(a, mine) {
     if (!a) return '';
     if (a.type === 'image') return `<a href="${esc(a.url)}" target="_blank" rel="noopener"><img class="cskh-att-img" src="${esc(a.preview || a.url)}" alt="Ảnh đã gửi" loading="lazy"></a>`;
     if (a.type === 'video') return `<video class="cskh-att-img" src="${esc(a.preview || a.url)}" controls preload="metadata" playsinline></video>`;
     if (a.type === 'product') return `<div class="cskh-att-card">${a.image ? `<img src="${esc(a.image)}" alt="">` : ''}<div><a href="${esc(a.url)}">${esc(a.name)}</a><b>${money(a.price)}</b>${!mine && a.url ? `<a class="cskh-btn" href="${esc(a.url)}">${a.invite ? 'Đặt hàng ngay' : 'Xem sản phẩm'}</a>` : ''}</div></div>`;
+    if (a.type === 'cart') return `<div class="cskh-att-card"><div><b>🛒 Giỏ hàng · ${a.count} món</b>${cartLines(a)}<b>Tạm tính ${money(a.total)}</b><small>Chưa gồm phí ship</small></div></div>`;
     if (a.type === 'order') return `<div class="cskh-att-card"><div><b>Đơn ${esc(a.code)}</b><small>${esc(a.date || '')}${a.status ? ' · ' + esc(a.status) : ''}</small><span>${esc(a.summary || '')}</span><b>${a.total ? money(a.total) : ''}</b></div></div>`;
     return '';
   }
@@ -110,7 +113,7 @@
   async function showPicker(kind) {
     picker = picker === kind ? '' : kind;
     const p = document.getElementById('cskhChatPicker'); p.hidden = !picker; if (!picker) return;
-    p.innerHTML = `<div class="cskh-chat__picker-head">${kind === 'product' ? '<label class="cskh-sr" for="cskhChatQ">Tìm sản phẩm</label><input class="cskh-input" id="cskhChatQ" type="search" placeholder="Tìm sản phẩm…" autocomplete="off">' : '<b style="flex:1">Chọn đơn hàng cần hỗ trợ</b>'}<button type="button" class="cskh-icon-btn" data-pick-close aria-label="Đóng bảng chọn">×</button></div><div class="cskh-chat__picker-list" id="cskhChatPick"><p>Đang tải…</p></div>`;
+    p.innerHTML = `<div class="cskh-chat__picker-head">${kind === 'product' ? '<label class="cskh-sr" for="cskhChatQ">Tìm sản phẩm</label><input class="cskh-input" id="cskhChatQ" type="search" placeholder="Tìm sản phẩm…" autocomplete="off">' : '<b style="flex:1">Chọn đơn hàng cần tư vấn</b>'}<button type="button" class="cskh-icon-btn" data-pick-close aria-label="Đóng bảng chọn">×</button></div><div class="cskh-chat__picker-list" id="cskhChatPick"><p>Đang tải…</p></div>`;
     if (kind === 'product') { const q = document.getElementById('cskhChatQ'); q.addEventListener('input', () => listProducts(q.value)); q.focus(); listProducts(''); }
     else listOrders();
   }
@@ -120,11 +123,24 @@
       box.innerHTML = r.list.map((x) => `<div class="cskh-pick">${x.image ? `<img src="${esc(x.image)}" alt="">` : ''}<div><b>${esc(x.name)}</b><br><span>${money(x.price)}</span></div><button type="button" class="cskh-btn" data-send-product="${esc(x.id)}">Gửi</button></div>`).join('') || '<p>Không tìm thấy sản phẩm</p>'; }
     catch (e) { box.innerHTML = `<p>${esc(e.message)}</p>`; }
   }
-  async function listOrders() {
+  /* Sản phẩm khách đang hỏi (bấm "Chat với người bán" trong giỏ): ghim trên ô nhập, tin đầu tiên gửi kèm sản phẩm */
+  let pin = null;
+  function setPin(p) {
+    pin = p; const b = document.getElementById('cskhChatPin'); b.hidden = !p;
+    b.innerHTML = p ? `${p.img ? `<img src="${esc(p.img)}" alt="">` : ''}<div><small>Bạn đang hỏi về sản phẩm</small><b>${esc(p.name)}</b><span>${money(p.price)}</span></div><button type="button" class="cskh-btn" data-pin-send>Gửi</button><button type="button" class="cskh-icon-btn" data-pin-close aria-label="Bỏ sản phẩm này">×</button>` : '';
+  }
+  const pinAttach = () => { const a = pin && { type: 'product', id: pin.id, v: pin.v }; if (pin) setPin(null); return a; };
+  let found = null; // đơn khách vừa tra bằng mã + SĐT
+  async function listOrders(extra) {
     const box = document.getElementById('cskhChatPick'); if (!box) return;
-    try { const r = await api('/chat/my-orders');
-      box.innerHTML = r.list.map((o) => `<div class="cskh-pick"><div><b>${esc(o.code)}</b> · ${esc(o.date)}${o.status ? ' · ' + esc(o.status) : ''}<br><small>${esc(o.summary)}</small> <b>${money(o.total)}</b></div><button type="button" class="cskh-btn" data-send-order="${esc(o.code)}">Gửi</button></div>`).join('') || '<p>Chưa thấy đơn hàng. Bạn nhắn mã đơn hoặc số điện thoại đặt hàng nhé.</p>'; }
-    catch (e) { box.innerHTML = e.status === 401 ? `<p>Bạn <a href="/dang-nhap?back=${encodeURIComponent(location.pathname)}">đăng nhập</a> để chọn đơn đã đặt, hoặc nhắn mã đơn nhé.</p>` : `<p>${esc(e.message)}</p>`; }
+    try { const r = await post('/chat/orders', { items: readLs('cart'), coupon: store.get('coupon'), orders: extra ? [extra] : readLs('don_da_dat') });
+      if (extra && !r.list.some((o) => o.code === extra.code)) { const er = document.getElementById('cskhDonLoi'); if (er) er.textContent = 'Chưa đúng mã đơn hoặc số điện thoại, bạn xem lại nhé.'; return; }
+      found = extra || null;
+      box.innerHTML = (r.cart ? `<div class="cskh-pick"><div><b>🛒 Giỏ hàng đang chọn</b> · ${r.cart.count} món${cartLines(r.cart)}<b>${money(r.cart.total)}</b></div><button type="button" class="cskh-btn" data-send-cart>Gửi</button></div>` : '')
+        + r.list.map((o) => `<div class="cskh-pick"><div><b>${esc(o.code)}</b> · ${esc(o.date)}${o.status ? ' · ' + esc(o.status) : ''}<br><small class="cskh-2dong">${esc(o.summary)}</small> <b>${money(o.total)}</b></div><button type="button" class="cskh-btn" data-send-order="${esc(o.code)}">Gửi</button></div>`).join('')
+        + (!r.cart && !r.list.length ? '<p>Giỏ hàng đang trống và chưa thấy đơn đã đặt trên máy này.</p>' : '')
+        + `<form class="cskh-tra-don" id="cskhTraDon"><small>Tìm đơn khác đã đặt</small><input class="cskh-input" name="code" placeholder="Mã đơn (DH…)" aria-label="Mã đơn" required><input class="cskh-input" name="phone" type="tel" inputmode="tel" placeholder="SĐT đặt hàng" aria-label="Số điện thoại đặt hàng" required><button type="submit" class="cskh-btn">Tìm</button><small id="cskhDonLoi" role="alert"></small></form>`; }
+    catch (e) { const er = extra && document.getElementById('cskhDonLoi'); if (er) er.textContent = e.message; else box.innerHTML = `<p>${esc(e.message)}</p>`; }
   }
 
   function setOpen(v) {
@@ -143,6 +159,7 @@
         <header class="cskh-chat__head"><div><b>${esc(shop)}</b><small><i class="cskh-chat__dot"></i><span id="cskhChatSub">Thường trả lời trong vài phút</span></small></div><button type="button" class="cskh-icon-btn" data-chat-close aria-label="Thu nhỏ khung chat">×</button></header>
         <div class="cskh-chat__msgs" id="cskhChatMsgs" aria-live="polite"></div>
         <div class="cskh-chat__picker" id="cskhChatPicker" hidden></div>
+        <div class="cskh-chat__pin" id="cskhChatPin" hidden></div>
         <div class="cskh-chat__tools">${cfg && cfg.chat.uploads ? `<button type="button" data-chat-file>${ICON_IMG}Ảnh${cfg.chat.video ? '/video' : ''}</button>` : ''}<button type="button" data-pick="product">${ICON_BAG}Sản phẩm</button>${cfg && cfg.chat.orders ? `<button type="button" data-pick="order">${ICON_BOX}Đơn hàng</button>` : ''}<input type="file" id="cskhChatFile" accept="image/*${cfg && cfg.chat.video ? ',video/*' : ''}" hidden></div>
         <form class="cskh-chat__form" id="cskhChatForm" autocomplete="off"><label class="cskh-sr" for="cskhChatText">Nhập tin nhắn</label><textarea class="cskh-input" id="cskhChatText" rows="1" maxlength="${cfg ? cfg.chat.maxChars : 1000}" placeholder="Nhập tin nhắn…"></textarea><button type="submit" class="cskh-chat__send" aria-label="Gửi">${ICON_SEND}</button></form>
         <div class="cskh-chat__foot">Cần gấp? ${cfg && cfg.hotline ? `<a href="tel:${esc(cfg.hotline.replace(/\s/g, ''))}">Gọi ${esc(cfg.hotline)}</a> · ` : ''}${cfg && cfg.zaloLink ? `<a href="${esc(cfg.zaloLink)}" target="_blank" rel="noopener">Nhắn Zalo</a> · ` : ''}<button type="button" data-cskh-goi-lai>Gọi lại cho tôi</button></div>
@@ -154,11 +171,15 @@
       if (t.closest('[data-chat-close]')) return setOpen(false);
       if (t.closest('[data-chat-file]')) return document.getElementById('cskhChatFile').click();
       const pk = t.closest('[data-pick]'); if (pk) return showPicker(pk.dataset.pick);
+      if (t.closest('[data-pin-close]')) return setPin(null);
+      if (t.closest('[data-pin-send]')) { if (!sending) send({ text: 'Shop tư vấn giúp mình sản phẩm này với ạ', attach: pinAttach() }); return; }
       if (t.closest('[data-pick-close]')) { picker = ''; document.getElementById('cskhChatPicker').hidden = true; return; }
       const sp = t.closest('[data-send-product]'); if (sp) { picker = ''; document.getElementById('cskhChatPicker').hidden = true; return send({ attach: { type: 'product', id: sp.dataset.sendProduct } }); }
-      const so = t.closest('[data-send-order]'); if (so) { picker = ''; document.getElementById('cskhChatPicker').hidden = true; return send({ text: 'Shop hỗ trợ giúp mình đơn này với ạ', attach: { type: 'order', code: so.dataset.sendOrder } }); }
+      const so = t.closest('[data-send-order]'); if (so) { picker = ''; document.getElementById('cskhChatPicker').hidden = true; return send({ text: 'Shop hỗ trợ giúp mình đơn này với ạ', attach: { type: 'order', code: so.dataset.sendOrder, phone: ([found, ...readLs('don_da_dat')].find((x) => x && x.code === so.dataset.sendOrder) || {}).phone } }); }
+      if (t.closest('[data-send-cart]')) { picker = ''; document.getElementById('cskhChatPicker').hidden = true; return send({ text: 'Shop tư vấn giúp mình giỏ hàng này với ạ', attach: { type: 'cart', items: readLs('cart'), coupon: store.get('coupon') } }); }
       const tp = t.closest('[data-topic]'); if (tp) { const q = cfg.chat.quickTopics.find((x) => x[0] === tp.dataset.topic); if (q && q[0] === 'don-hang') return showPicker('order'); return send({ topic: tp.dataset.topic }, { text: q ? q[1] : '' }); }
     });
+    w.addEventListener('submit', (e) => { if (e.target.id !== 'cskhTraDon') return; e.preventDefault(); const f = e.target; listOrders({ code: f.code.value.trim().toUpperCase(), phone: f.phone.value.trim() }); });
     w.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) setOpen(false); });
     document.getElementById('cskhChatFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; sendFile(f); });
     const o = document.getElementById('cskhChatText');
@@ -166,10 +187,16 @@
     o.addEventListener('input', grow);
     o.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); document.getElementById('cskhChatForm').requestSubmit(); } });
     o.addEventListener('paste', (e) => { const f = [...((e.clipboardData || {}).files || [])][0]; if (f && cfg?.chat.uploads) { e.preventDefault(); sendFile(f); } });
-    document.getElementById('cskhChatForm').addEventListener('submit', (e) => { e.preventDefault(); const v = o.value.trim(); if (!v) return; o.value = ''; grow(); send({ text: v }, { text: v }); });
+    document.getElementById('cskhChatForm').addEventListener('submit', (e) => { e.preventDefault(); const v = o.value.trim(); if (!v) return; if (sending) return; o.value = ''; grow(); const a = pinAttach(); send(a ? { text: v, attach: a } : { text: v }, { text: v }); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { poll(); loop(); } else clearTimeout(timer); });
     document.addEventListener('click', (e) => {
       const n = e.target.closest('[data-cskh-chat]'); if (!n) return; e.preventDefault(); setOpen(true);
+      const d = n.dataset;
+      if (d.cskhDon) { // nút ở đơn hàng: gửi luôn đơn vào khung chat (vừa gửi đơn này rồi thì chỉ mở khung)
+        const cuoi = msgs.filter((m) => m.from === 'customer').pop();
+        if (!sending && !(cuoi && cuoi.attach && cuoi.attach.code === d.cskhDon)) send({ text: 'Shop hỗ trợ giúp mình đơn này với ạ', attach: { type: 'order', code: d.cskhDon, phone: d.cskhPhone } });
+      }
+      if (d.cskhSp) setPin({ id: d.cskhSp, v: Number(d.cskhV) || 0, name: d.cskhTen, price: d.cskhGia, img: d.cskhAnh });
       const pre = n.dataset.cskhChatText; if (pre) { o.value = pre; grow(); }
     });
     renderMsgs(); poll().then(loop);

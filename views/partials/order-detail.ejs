@@ -16,3 +16,4 @@
   </div>
   <p class="muted">Giao đến: <b><%= o.name %></b> · <%= o.phone %><br><%= o.address %>, <%= o.province %><% if (o.note) { %><br>Ghi chú: <%= o.note %><% } %></p>
 </div>
+<p class="center don-chat"><button type="button" class="cline-chat" data-cskh-chat data-cskh-don="<%= o.code %>"<% if (!customer) { %> data-cskh-phone="<%= o.phone %>"<% } %>>💬 Chat với người bán về đơn này</button></p>

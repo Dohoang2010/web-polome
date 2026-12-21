@@ -569,3 +569,10 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
   .koc-dai { padding: 14px 12px; border-radius: 16px; } .koc-hd b { font-size: 15px; } .koc-ds { grid-auto-columns: 104px; }
   .buoc3 ol { grid-template-columns: 1fr; gap: 14px; } .buoc3 li { display: grid; grid-template-columns: 120px 1fr; column-gap: 12px; align-content: start; } .buoc3 li img { grid-row: span 2; } .buoc3 h3 { margin: 2px 0 4px; font-size: 15px; }
 }
+
+/* Giỏ hàng: hỏi shop về đúng sản phẩm này, nằm trên ô số lượng */
+.cline-chat { border: 1px solid var(--primary); background: #fff; color: var(--primary); border-radius: 99px; padding: 0 12px; min-height: 34px; font: 600 13px var(--font); cursor: pointer; white-space: nowrap; }
+.cline-chat:hover { background: #FFF1EA; }
+@media (max-width: 900px) { .cline-r { flex-wrap: wrap; } .cline-chat { flex: 1 0 100%; } }
+/* Đơn của tôi: nút gửi đơn vào khung chat */
+@media (max-width: 600px) { .don-cua-toi tr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line, #eee); padding: 6px 0; } .don-cua-toi td { border: 0; padding: 4px; } .don-cua-toi .don-chat { flex: 1 0 100%; } .don-cua-toi .cline-chat { width: 100%; } }

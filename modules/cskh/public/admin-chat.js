@@ -9,6 +9,7 @@
     if (a.type === 'image') return `<a class="ca-att" href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="Ảnh khách gửi"></a>`;
     if (a.type === 'video') return `<span class="ca-att"><video src="${esc(a.url)}" controls preload="metadata"></video></span>`;
     if (a.type === 'product') return `<div class="ca-att-card"><b>${esc(a.name)}</b> · ${money(a.price)}${a.invite ? ' · <i>đã mời đặt hàng</i>' : ''} <a href="${esc(a.url)}" target="_blank" rel="noopener">Xem ↗</a></div>`;
+    if (a.type === 'cart') return `<div class="ca-att-card"><b>🛒 Giỏ hàng của khách · ${a.count} món</b>${a.lines.map((l) => `<br>${esc(l.name)}${l.variant ? ` – ${esc(l.variant)}` : ''} <b>x${l.qty}</b> · ${money(l.price * l.qty)}`).join('')}<br>${a.discount ? `Giảm ${money(a.discount)} · ` : ''}<b>Tạm tính ${money(a.total)}</b> (chưa gồm ship)</div>`;
     if (a.type === 'order') return `<div class="ca-att-card"><b>Đơn ${esc(a.code)}</b> · ${esc(a.date)} · ${esc(a.status)}<br>${esc(a.summary)} · <b>${money(a.total)}</b></div>`;
     return '';
   }

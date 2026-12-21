@@ -139,3 +139,26 @@
 .cskh-cb__alt a { color: var(--cskh-btn); font-weight: 600; }
 .cskh-cb .cskh-btn { width: 100%; }
 .cskh-label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+
+/* Gửi giỏ hàng / đơn hàng vào chat */
+.cskh-chat__tools { flex-wrap: wrap; }
+.cskh-chat__tools button { white-space: nowrap; padding: 0 8px; }
+.cskh-cart-line { display: flex; gap: 6px; align-items: center; font-size: 13px; line-height: 1.35; padding: 3px 0; }
+.cskh-cart-line img, .cskh-att-card .cskh-cart-line img, .cskh-pick .cskh-cart-line img { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; flex: none; }
+.cskh-tra-don { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; padding: 6px 0; }
+.cskh-tra-don small { grid-column: 1 / -1; color: var(--cskh-muted); }
+.cskh-tra-don #cskhDonLoi { color: #B42318; }
+.cskh-tra-don .cskh-input { min-width: 0; width: 100%; min-height: 40px; }
+.cskh-tra-don .cskh-btn { min-height: 40px; padding: 0 12px; }
+/* Sản phẩm đang hỏi, ghim trên ô nhập */
+.cskh-chat__pin { display: flex; gap: 8px; align-items: center; padding: 8px; border-top: 1px solid var(--cskh-line); background: var(--cskh-soft); font-size: 14px; }
+.cskh-chat__pin[hidden] { display: none; }
+.cskh-chat__pin img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex: none; }
+.cskh-chat__pin div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cskh-chat__pin b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.35; }
+.cskh-chat__pin small { color: var(--cskh-muted); font-size: 12px; }
+.cskh-chat__pin span { color: var(--cskh-btn); font-weight: 700; }
+.cskh-chat__pin .cskh-btn { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.cskh-cart-line span, .cskh-2dong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; flex: 1; }
+.cskh-cart-line b { flex: none; }
+.cskh-pick .cskh-cart-line span { -webkit-line-clamp: 1; }

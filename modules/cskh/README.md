@@ -101,6 +101,8 @@ tools/  lay-chat-id.mjs (lấy mã cuộc trò chuyện của Zalo / Telegram bo
 | `hasPurchased({ user, productId })` | Nên có | `boolean` | Nhãn "Đã mua hàng" + duyệt ngay. Thiếu hook → mọi bài chờ duyệt. Gợi ý: có đơn **không huỷ** của tài khoản (hoặc cùng SĐT) chứa sản phẩm. HCK tính mọi đơn trong lịch sử. |
 | `saveUpload({ buffer, ext, mime, kind, purpose })` | Nên có | `{ url }` | Lưu ảnh/video (đĩa, S3…). Gói đã kiểm nội dung tệp. Thiếu hook → tắt ảnh. Phục vụ tệp với `X-Content-Type-Options: nosniff`. |
 | `listMyOrders(user)` | Tuỳ chọn | `[{code, total, status, date, summary}]` | Khách gửi đơn vào chat. Thiếu hook → ẩn nút "Đơn hàng". |
+| `findOrder(code, phone)` | Tuỳ chọn | như trên hoặc `null` | Khách chưa đăng nhập gửi đơn: đúng cả mã và SĐT. |
+| `quoteCart({items, coupon}, user)` | Tuỳ chọn | `{lines:[{name,variant,qty,price,image,url}], discount, total}` | Khách gửi giỏ hàng vào chat, giá tính ở máy chủ. |
 | `productUrl(product)` | Tuỳ chọn | `string` | Mặc định `/san-pham/<slug>`. |
 | `sendEmail({ to, subject, text })` | Tuỳ chọn | – | Báo shop qua email (cần `POLOME_CSKH_NOTIFY_EMAIL`). |
 | `notifyShop({ kind, title, text, link })` | Tuỳ chọn | – | Kênh báo riêng của Polome (nếu có). |
@@ -162,6 +164,7 @@ Nút "Gọi lại cho tôi" ở bất kỳ đâu: `<button data-cskh-goi-lai="M�
 | POST | `/chat/send` | công khai | `{s?, text?, topic?, attach?, page?}` → `{s, messages}` |
 | GET | `/chat/poll?s=&after=` | công khai | tin sau mã `after`, `unread`, `inHours` |
 | POST | `/chat/read` | công khai | `{s, upTo}` |
+| POST | `/chat/orders` | khách | `{items, coupon, orders:[{code,phone}]}` → `{cart, list}` cho bảng chọn đơn |
 | GET | `/chat/my-orders` | khách đăng nhập | đơn để gửi vào chat |
 | POST | `/callback` | công khai | `{phone, productId?, page?}` |
 | GET | `/admin/summary` | admin | số việc chờ, quyền, câu mẫu, kênh báo đang bật |

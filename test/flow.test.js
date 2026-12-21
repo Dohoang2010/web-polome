@@ -885,6 +885,39 @@ test('Chat website ↔ CRM: chatApi ds/xem/traLoi/webhook, đẩy tin mới sang
   assert.match((await req('GET', '/product.html?id=1')).location, /^\/san-pham\//);
 });
 
+test('Chat: khách gửi giỏ hàng và đơn đã đặt (không cần đăng nhập), CRM thấy đủ món', async () => {
+  const J = async (u, json, who) => JSON.parse((await req('POST', u, { json, who })).text);
+  const { get, run } = require('../src/db');
+  const sp = get("SELECT id FROM products WHERE active = 1 AND stock > 5 ORDER BY id LIMIT 1").id;
+  const dat = await J('/api/orders', { name: 'Khách Chat', phone: '0977000123', address: 'Số 5 phố Huế', province: 'Hà Nội', items: [{ id: sp, v: 0, q: 2 }] }, 'chat2');
+  assert.ok(dat.ok, dat.error);
+  const b = await J('/api/cskh/chat/orders', { items: [{ id: sp, v: 0, q: 3 }], orders: [{ code: dat.code, phone: '0977000123' }, { code: dat.code, phone: '0900000000' }] }, 'chat2');
+  assert.strictEqual(b.cart.count, 3); assert.ok(b.cart.total > 0); assert.deepStrictEqual(b.list.map(o => o.code), [dat.code]);
+  assert.match(b.list[0].summary, /x2/); assert.match(b.list[0].date, /^\d\d\/\d\d\/\d{4}$/);
+  assert.deepStrictEqual((await J('/api/cskh/chat/orders', { orders: [{ code: dat.code, phone: '0900000000' }] }, 'chat2')).list, [], 'sai SĐT → không lộ đơn');
+  // Giá giỏ do máy chủ tính, không nhận giá từ trình duyệt
+  const g = await J('/api/cskh/chat/send', { text: 'Tư vấn giúp mình', attach: { type: 'cart', items: [{ id: sp, v: 0, q: 3, price: 1 }], total: 1 } }, 'chat2');
+  assert.strictEqual(g.messages[0].attach.total, b.cart.total);
+  const d = await J('/api/cskh/chat/send', { s: g.s, attach: { type: 'order', code: dat.code, phone: '0977000123' } }, 'chat2');
+  assert.strictEqual(d.messages[0].attach.code, dat.code);
+  assert.strictEqual((await J('/api/cskh/chat/send', { s: g.s, attach: { type: 'order', code: dat.code, phone: '0900000000' } }, 'chat2')).ok, false);
+  assert.strictEqual((await J('/api/cskh/chat/send', { s: g.s, attach: { type: 'cart', items: [{ id: 999999, q: 1 }] } }, 'chat2')).ok, false);
+  const h = await J('/api/cskh/chat/send', { s: g.s, text: 'Còn hàng không ạ', attach: { type: 'product', id: String(sp), v: 0 } }, 'chat2');
+  assert.strictEqual(h.messages[0].attach.type, 'product'); assert.strictEqual(h.messages[0].attach.price, g.messages[0].attach.lines[0].price, 'chat từ giỏ: đúng giá phân loại');
+  assert.match((await req('GET', '/js/app.js')).text, /cline-chat" data-cskh-chat data-cskh-sp/);
+  assert.match((await req('GET', `/don-hang/${dat.code}?sdt=0977000123`, { who: 'chat2' })).text, new RegExp(`data-cskh-don="${dat.code}" data-cskh-phone="0977000123"`));
+  // Khách đăng nhập: mỗi đơn trong tài khoản có nút gửi đơn vào chat, không cần SĐT
+  const cu = get('SELECT o.code FROM orders o WHERE o.customer_id IS NOT NULL ORDER BY id DESC LIMIT 1');
+  const tk = (await req('GET', '/tai-khoan', { who: 'cus' })).text, ma = (tk.match(/data-cskh-don="(DH\d+)"/) || [])[1];
+  assert.ok(cu && ma, 'tài khoản có đơn kèm nút chat');
+  const e2 = await J('/api/cskh/chat/send', { attach: { type: 'order', code: ma } }, 'cus');
+  assert.strictEqual(e2.messages[0].attach.code, ma);
+  assert.strictEqual((await J('/api/cskh/chat/send', { attach: { type: 'order', code: dat.code } }, 'cus')).ok, false, 'không gửi được đơn của người khác');
+  const { tin } = require('../src/chat-crm');
+  assert.match(tin(g.messages[0]).noiDung, /Giỏ hàng của khách:\n- .+ x3 · .+₫\nTạm tính|Giỏ hàng của khách:\n- .+ x3 · .+₫\nGiảm/);
+  assert.strictEqual(tin(d.messages[0]).dk.ma, dat.code); assert.match(tin(d.messages[0]).noiDung, /📦 .+x2/);
+});
+
 test('Ảnh phân loại: admin chọn ảnh cho phân loại → trang SP có data-img, giỏ dùng ảnh phân loại', async () => {
   const { get, run } = require('../src/db');
   const p0 = get('SELECT * FROM products WHERE id = 1');
@@ -1143,7 +1176,7 @@ test('Menu xổ ghi giá "Từ" phân loại rẻ nhất như thẻ; trang SP d�
 
 test('Mua nhanh đặt thành công → gửi Pixel Purchase (1 lần / mã đơn), cả đơn gửi lại khi có mạng', async () => {
   const h = await req('GET', '/');
-  assert.match(h.text, /mua-nhanh\.js\?v=12/, 'footer tăng ?v=');
+  assert.match(h.text, /mua-nhanh\.js\?v=13/, 'footer tăng ?v=');
   const ui = (await req('GET', '/mua-nhanh/assets/quick-buy-ui.js')).text;
   const main = (await req('GET', '/mua-nhanh/assets/mua-nhanh.js')).text;
   assert.match(ui, /'track', 'InitiateCheckout'/); assert.match(ui, /adsKhac\('InitiateCheckout'/, 'mở bảng Mua nhanh = mở đặt hàng');

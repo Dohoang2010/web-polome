@@ -8,7 +8,7 @@ import { reviewBlockHtml } from './render.js';
  * @param {object} o.store kho dữ liệu (createJsonStore khi thử, kho PostgreSQL khi chạy thật)
  * @param {object} [o.config] configFromEnv(process.env) + chỉnh riêng
  * @param {object} [o.secrets] secretsFromEnv(process.env)
- * @param {object} [o.hooks] { listProducts, hasPurchased, saveUpload, listMyOrders?, productUrl?, sendEmail?, notifyShop? }
+ * @param {object} [o.hooks] { listProducts, hasPurchased, saveUpload, listMyOrders?, findOrder?, quoteCart?, productUrl?, sendEmail?, notifyShop? }
  * @param {() => number} [o.now]
  * @param {object} [o.limiter] bộ đếm giới hạn dùng chung khi chạy nhiều tiến trình
  */

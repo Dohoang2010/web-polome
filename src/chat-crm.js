@@ -20,7 +20,16 @@ function dk(a) {
   if (a.type === 'order') return { loai: 'don', ma: a.code, tong: a.total, trangThai: a.status };
   return null;
 }
-const tin = m => ({ ma: String(m.id), luc: m.at, tu: TU[m.from] || 'he-thong', noiDung: m.text || '', nv: m.staff || null, dk: dk(m.attach) });
+// CRM chưa có thẻ giỏ hàng / danh sách món của đơn → ghi rõ bằng chữ trong tin
+const vnd = n => (Number(n) || 0).toLocaleString('vi-VN') + '₫';
+function chu(m) {
+  const a = m.attach || {}, t = m.text || '';
+  if (a.type === 'cart') return [t, '🛒 Giỏ hàng của khách:', ...a.lines.map(l => `- ${l.name}${l.variant ? ' (' + l.variant + ')' : ''} x${l.qty} · ${vnd(l.price * l.qty)}`),
+    (a.discount ? `Giảm ${vnd(a.discount)} · ` : '') + `Tạm tính ${vnd(a.total)} (chưa gồm ship)`].filter(Boolean).join('\n');
+  if (a.type === 'order' && a.summary) return [t, '📦 ' + a.summary].filter(Boolean).join('\n');
+  return t;
+}
+const tin = m => ({ ma: String(m.id), luc: m.at, tu: TU[m.from] || 'he-thong', noiDung: chu(m), nv: m.staff || null, dk: dk(m.attach) });
 const phien = c => ({ phien: c.id, ten: c.name, sdt: c.phone, trang: c.page, soTin: c.msgCount, chuaDoc: c.unread, cuoi: c.lastText, cuoiTu: TU[c.lastFrom] || '', luc: c.lastAt });
 
 // GET /api?action=chatApi…

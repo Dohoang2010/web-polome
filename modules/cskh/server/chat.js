@@ -31,6 +31,7 @@ export function describeAttach(a) {
   if (a.type === 'video') return '[Video]';
   if (a.type === 'product') return (a.invite ? '[Mời đặt: ' : '[Sản phẩm: ') + (a.name || a.id) + ']';
   if (a.type === 'order') return '[Đơn hàng ' + a.code + ']';
+  if (a.type === 'cart') return '[Giỏ hàng ' + a.count + ' món]';
   return '';
 }
 

@@ -20,6 +20,8 @@
     coupon: { get: () => localStorage.getItem('coupon') || '', set: c => localStorage.setItem('coupon', c || '') },
   };
   window.Cart = Cart;
+  // Nhớ 5 đơn gần nhất đặt trên máy này → khách chọn gửi vào khung chat
+  window.nhoDon = (code, phone) => { try { const ds = JSON.parse(localStorage.getItem('don_da_dat') || '[]').filter(x => x.code !== code); localStorage.setItem('don_da_dat', JSON.stringify([{ code, phone }, ...ds].slice(0, 5))); } catch { /* bỏ qua */ } };
   Cart.badge();
 
   let toastT;
@@ -137,7 +139,7 @@
       sum.hidden = false;
       lines.innerHTML = q.lines.map((l, i) => `<div class="cline"><a href="/san-pham/${esc(l.slug)}"><img src="${esc(l.image)}" alt=""></a>
         <div><a class="cline-name" href="/san-pham/${esc(l.slug)}">${esc(l.name)}</a>${l.variant ? `<div class="cline-var">${esc(l.variant)}</div>` : ''}<div class="cline-price">${money(l.price)}</div></div>
-        <div class="cline-r"><div class="qty"><button data-i="${i}" data-d="-1">−</button><input value="${l.qty}" data-i="${i}" type="number" min="1" max="${l.stock}" aria-label="Số lượng"><button data-i="${i}" data-d="1">+</button></div>
+        <div class="cline-r"><button type="button" class="cline-chat" data-cskh-chat data-cskh-sp="${esc(l.id)}" data-cskh-v="${esc(l.v || 0)}" data-cskh-ten="${esc(l.name + (l.variant ? ' – ' + l.variant : ''))}" data-cskh-gia="${esc(l.price)}" data-cskh-anh="${esc(l.image)}">💬 Chat với người bán</button><div class="qty"><button data-i="${i}" data-d="-1">−</button><input value="${l.qty}" data-i="${i}" type="number" min="1" max="${l.stock}" aria-label="Số lượng"><button data-i="${i}" data-d="1">+</button></div>
         <b>${money(l.price * l.qty)}</b><button class="cline-del" data-del="${i}">Xoá</button></div></div>`).join('');
       $('.sum-rows', cartApp).innerHTML = sumRows(q);
     };
@@ -177,7 +179,7 @@
         const r = await post('/api/orders', { ...f, items: Cart.get(), coupon: Cart.coupon.get(), ...(window.PolomeHQ ? PolomeHQ.orderFields() : {}), loyalty: window.PolomeUuDai && PolomeUuDai.value ? PolomeUuDai.value() : undefined }); // gói 16 + 07
         if (!r.ok) throw new Error(r.error || 'Đặt hàng chưa thành công');
         localStorage.setItem('ship', JSON.stringify({ name: f.name, phone: f.phone, email: f.email, province: f.province, address: f.address }));
-        Cart.set([]); Cart.coupon.set('');
+        nhoDon(r.code, f.phone); Cart.set([]); Cart.coupon.set('');
         location.href = r.url + '&moi=1';
       } catch (ex) { err.textContent = ex.message; err.hidden = false; btn.disabled = false; btn.textContent = 'Đặt hàng'; }
     });

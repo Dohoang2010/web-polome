@@ -31,6 +31,7 @@ export function buildRoutes(s, secrets = {}) {
     { method: 'POST', path: `${A}/chat/send`, auth: 'public', handler: (ctx) => s.chat.send(ctx.user, ctx.body, { ip: ctx.ip }) },
     { method: 'GET', path: `${A}/chat/poll`, auth: 'public', handler: (ctx) => s.chat.poll(ctx.user, { s: q(ctx, 's', 40), after: q(ctx, 'after', 20) }) },
     { method: 'POST', path: `${A}/chat/read`, auth: 'public', handler: (ctx) => s.chat.read(ctx.user, ctx.body) },
+    { method: 'POST', path: `${A}/chat/orders`, auth: 'public', handler: (ctx) => s.chat.orderPicker(ctx.user, ctx.body, { ip: ctx.ip }) },
     { method: 'GET', path: `${A}/chat/my-orders`, auth: 'user', handler: (ctx) => s.chat.myOrders(ctx.user) },
     { method: 'POST', path: `${A}/callback`, auth: 'public', handler: (ctx) => s.callbacks.request(ctx.user, ctx.body, { ip: ctx.ip }) },
 

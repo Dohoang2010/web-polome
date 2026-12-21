@@ -38,6 +38,18 @@ export function chatService(c) {
     return m;
   }
 
+  const orderRow = (o) => ({ code: String(o.code), total: Number(o.total) || 0, status: cut(o.status, 40), date: cut(o.date, 20), summary: cut(o.summary, 200) });
+  /** Đơn của khách chưa đăng nhập: phải đúng cả mã đơn và số điện thoại đặt hàng. */
+  const guestOrder = async (code, phone) => (typeof hooks.findOrder === 'function' && code && phoneOk(normPhone(phone)) ? hooks.findOrder(String(code).slice(0, 30), normPhone(phone)) : null);
+  /** Giỏ hàng: trình duyệt chỉ gửi mã + số lượng, tên và giá do máy chủ tính. */
+  async function cartRow(a, user) {
+    if (typeof hooks.quoteCart !== 'function' || !Array.isArray(a && a.items) || !a.items.length) return null;
+    const q = await hooks.quoteCart({ items: a.items.slice(0, 50).map((x) => ({ id: Number(x && x.id) || 0, v: Number(x && x.v) || 0, q: Number(x && x.q) || 1 })), coupon: cut(a.coupon, 40) }, user);
+    if (!q || !q.lines.length) return null;
+    return { type: 'cart', count: q.lines.reduce((t, l) => t + l.qty, 0), total: Number(q.total) || 0, discount: Number(q.discount) || 0,
+      lines: q.lines.slice(0, 20).map((l) => ({ name: cut(l.name, 120), variant: cut(l.variant, 60), qty: l.qty, price: Number(l.price) || 0, image: l.image || '', url: l.url || '' })) };
+  }
+
   /** Đính kèm khách gửi. Ảnh/video: mã tệp của chính cuộc chat. Sản phẩm: lấy từ danh mục. Đơn: phải là đơn của tài khoản đang đăng nhập. */
   async function resolveAttach(a, conv, user, { staff = false } = {}) {
     if (!a || typeof a !== 'object') return null;
@@ -47,12 +59,18 @@ export function chatService(c) {
       return u && u.owner === 'c:' + conv.id && u.purpose === 'chat' ? { type: u.kind, url: u.url } : null;
     }
     if (a.type === 'product') {
+      if (!staff && a.v != null && typeof hooks.quoteCart === 'function') { // từ giỏ hàng: đúng phân loại, đúng giá đang bán
+        const r = await cartRow({ items: [{ id: a.id, v: a.v, q: 1 }] }, user), l = r && r.lines[0];
+        if (l) return { type: 'product', id: String(a.id), name: l.name + (l.variant ? ' – ' + l.variant : ''), price: l.price, image: l.image, url: l.url, invite: false };
+      }
       const p = await c.productById(String(a.id || ''));
       return p ? { type: 'product', id: String(p.id), name: p.name, price: Number(p.price) || 0, image: p.image || '', url: c.productUrl(p), invite: staff && !!a.invite } : null;
     }
-    if (a.type === 'order' && !staff && user && typeof hooks.listMyOrders === 'function') {
-      const o = (await hooks.listMyOrders(user) || []).find((x) => String(x.code) === String(a.code || ''));
-      return o ? { type: 'order', code: String(o.code), total: Number(o.total) || 0, status: cut(o.status, 40), date: cut(o.date, 20), summary: cut(o.summary, 200) } : null;
+    if (a.type === 'cart' && !staff) return cartRow(a, user);
+    if (a.type === 'order' && !staff) {
+      let o = user && typeof hooks.listMyOrders === 'function' ? (await hooks.listMyOrders(user) || []).find((x) => String(x.code) === String(a.code || '')) : null;
+      if (!o && a.phone) o = await guestOrder(a.code, a.phone);
+      return o ? { type: 'order', ...orderRow(o) } : null;
     }
     return null;
   }
@@ -86,6 +104,8 @@ export function chatService(c) {
         // Khách gõ SĐT trong tin → ghi lại cho nhân viên gọi (HCK)
         const ph = phoneInText(msgText);
         if (ph && !conv.phone) { await store.updateConversation(conv.id, { phone: ph }); conv.phone = ph; }
+        // Khách gửi đơn theo mã + SĐT đúng → biết số để gọi
+        if (attach && attach.type === 'order' && !conv.phone && body.attach.phone) { const sp = normPhone(body.attach.phone); await store.updateConversation(conv.id, { phone: sp }); conv.phone = sp; }
         if (ph) await store.addLog({ at: t, area: 'chat', actor: ph, action: 'Khách để lại số trong chat: ' + msgText.slice(0, 200) });
         // Tin của khách mà nhân viên đang thấy ngay trong khung thì không cần "chưa đọc" của khách cho tin hệ thống
         await store.updateConversation(conv.id, { unreadCustomer: 0, customerReadId: out[out.length - 1].id }); conv.unreadCustomer = 0;
@@ -116,11 +136,23 @@ export function chatService(c) {
       return { ok: true };
     },
 
+    /** Bảng "Đơn hàng" trong khung chat: giỏ đang chọn + đơn đã đặt. body: { items, coupon, orders: [{code, phone}] } */
+    async orderPicker(user, body = {}, { ip = '' } = {}) {
+      if (!limiter.hit('cho:' + ip, 20, 600e3)) return { ok: false, code: 'RATE_LIMITED', msg: 'Bạn xem nhanh quá, chờ ít phút rồi thử lại nhé' };
+      const cart = await cartRow(body, user);
+      const list = (user && typeof hooks.listMyOrders === 'function' ? (await hooks.listMyOrders(user) || []).slice(0, 20) : []).map(orderRow);
+      for (const x of (Array.isArray(body.orders) ? body.orders : []).slice(0, 5)) {
+        const o = await guestOrder(x && x.code, x && x.phone);
+        if (o && !list.some((y) => y.code === String(o.code))) list.push(orderRow(o));
+      }
+      return { ok: true, cart, list };
+    },
+
     /** Đơn của khách đang đăng nhập (để gửi vào chat). Cần hook listMyOrders. */
     async myOrders(user) {
       if (!user) throw new HttpError(401, 'Bạn đăng nhập để xem đơn đã đặt nhé');
       if (typeof hooks.listMyOrders !== 'function') return { ok: true, list: [] };
-      const list = (await hooks.listMyOrders(user) || []).slice(0, 20).map((o) => ({ code: String(o.code), total: Number(o.total) || 0, status: cut(o.status, 40), date: cut(o.date, 20), summary: cut(o.summary, 200) }));
+      const list = (await hooks.listMyOrders(user) || []).slice(0, 20).map(orderRow);
       return { ok: true, list };
     },
 
