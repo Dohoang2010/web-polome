@@ -20,7 +20,7 @@ export function loadConfig(override = {}) {
   const o = override || {};
   const shop = {
     name: env('SHOP_NAME', 'Polome'),
-    tagline: env('SHOP_TAGLINE', 'Đặc sản ngon – thực phẩm sạch cho cả nhà'),
+    tagline: env('SHOP_TAGLINE', 'Mua một nơi, chăm cả nhà'),
     hotline: env('SHOP_HOTLINE', ''),
     email: env('SHOP_EMAIL', ''),
     address: env('SHOP_ADDRESS', ''),

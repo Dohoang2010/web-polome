@@ -75,7 +75,7 @@ Gói **không cần mật khẩu, khoá API hay dịch vụ trả phí nào**. C
 | Biến môi trường | Dùng để làm gì | Lấy ở đâu | Bắt buộc? | Để trống thì sao |
 |---|---|---|---|---|
 | `POLOME_ADMIN_SHOP_NAME` (không bí mật) | Tên shop in trên phiếu | Tên chủ shop muốn in, vd "Polome" | Tuỳ chọn | In "Polome" |
-| `POLOME_ADMIN_SHOP_TAGLINE` (không bí mật) | Dòng giới thiệu dưới tên shop | Chủ shop chọn câu ngắn | Tuỳ chọn | In "Đặc sản ngon – thực phẩm sạch cho cả nhà" |
+| `POLOME_ADMIN_SHOP_TAGLINE` (không bí mật) | Dòng giới thiệu dưới tên shop | Chủ shop chọn câu ngắn | Tuỳ chọn | In "Mua một nơi, chăm cả nhà" |
 | `POLOME_ADMIN_SHOP_HOTLINE` (không bí mật) | Hotline in trên phiếu để khách gọi đổi trả | Số điện thoại / Zalo chăm sóc khách thật của shop (web đang để số mẫu 0900 000 000 – **chưa phải số thật**) | Nên có | Phiếu không in hotline |
 | `POLOME_ADMIN_SHOP_EMAIL` (không bí mật) | Email hỗ trợ in trên phiếu | Hộp thư shop đang đọc hằng ngày | Tuỳ chọn | Không in |
 | `POLOME_ADMIN_SHOP_ADDRESS` (không bí mật) | Địa chỉ shop / kho gửi hàng in trên phiếu | Địa chỉ đăng ký kinh doanh hoặc kho | Nên có | Không in |
