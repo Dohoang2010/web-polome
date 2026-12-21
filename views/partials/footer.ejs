@@ -39,13 +39,13 @@
 <% if (site.zalo) { %><a class="float-zalo" href="https://zalo.me/<%= site.zalo.replace(/\D/g,'') %>" target="_blank" rel="noopener" aria-label="Chat Zalo">Zalo</a><% } %>
 <div class="toast" hidden></div>
 <% (typeof preJs !== 'undefined' ? preJs : []).forEach(s => { %><script src="<%= s %>" defer></script><% }) %>
-<script src="/js/app.js?v=13" defer></script>
+<script src="/js/app.js?v=14" defer></script>
 <link rel="stylesheet" href="/cskh/assets/cskh.css?v=1"><script src="/cskh/assets/chat.js?v=1" defer data-user="<%= customer ? 1 : '' %>"></script>
 <% (typeof extraJs !== 'undefined' ? extraJs : []).forEach(s => { %><script src="<%= s %>" defer></script><% }) %>
 <script src="/doi-tac/assets/ref-capture.js?v=1" defer></script>
 <script src="/bao-cao/assets/theo-doi.js?v=2" defer></script>
 <script src="/tich-diem/assets/bat-ma-gioi-thieu.js?v=1" defer></script>
 <link rel="stylesheet" href="/mua-nhanh/assets/mua-nhanh.css?v=4">
-<script type="module" src="/mua-nhanh/assets/mua-nhanh.js?v=11"></script>
+<script type="module" src="/mua-nhanh/assets/mua-nhanh.js?v=12"></script>
 </body>
 </html>

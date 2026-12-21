@@ -44,6 +44,11 @@ export async function openQuickBuy(id, { v = 0, q = 1 } = {}) {
   await loadDia();
   if (sheet().el.hidden) return; // khách đã đóng bảng trong lúc tải
   render(); refreshQuote();
+  try { // mã quảng cáo: khách mở bảng đặt hàng
+    const d = { value: unitPrice() * S.q, currency: 'VND', content_type: 'product', content_ids: [String(id)], num_items: S.q };
+    if (window.fbq) window.fbq('track', 'InitiateCheckout', d);
+    if (window.adsKhac) window.adsKhac('InitiateCheckout', d);
+  } catch { /* bỏ qua */ }
 }
 function failLoad(msg) { const s = sheet(); s.body.innerHTML = `<div class="pl-qb__head"><h2>⚡ Mua nhanh</h2><button type="button" class="pl-x" data-pl-close aria-label="Đóng">×</button></div><p class="pl-err" role="alert">${esc(msg)}</p>`; }
 

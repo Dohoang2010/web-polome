@@ -1143,9 +1143,10 @@ test('Menu xổ ghi giá "Từ" phân loại rẻ nhất như thẻ; trang SP d�
 
 test('Mua nhanh đặt thành công → gửi Pixel Purchase (1 lần / mã đơn), cả đơn gửi lại khi có mạng', async () => {
   const h = await req('GET', '/');
-  assert.match(h.text, /mua-nhanh\.js\?v=11/, 'footer tăng ?v=');
+  assert.match(h.text, /mua-nhanh\.js\?v=12/, 'footer tăng ?v=');
   const ui = (await req('GET', '/mua-nhanh/assets/quick-buy-ui.js')).text;
   const main = (await req('GET', '/mua-nhanh/assets/mua-nhanh.js')).text;
+  assert.match(ui, /'track', 'InitiateCheckout'/); assert.match(ui, /adsKhac\('InitiateCheckout'/, 'mở bảng Mua nhanh = mở đặt hàng');
   assert.match(ui, /async function success\(o, items\) \{\n\s+pixelPurchase\(o\.code, o\.total, items\)/, 'khung thành công gọi Purchase');
   assert.match(main, /pixelPurchase\(result\.code, result\.total, b\.items\)/, 'đơn gửi lại từ hàng đợi gọi Purchase');
   // chạy thử hàm: đúng tham số, eventID = mã đơn, không gửi trùng

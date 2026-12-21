@@ -2,6 +2,7 @@
 (function () {
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const money = n => (Number(n) || 0).toLocaleString('vi-VN') + '₫';
+  const soTien = el => (el ? Number((el.textContent.match(/[\d.]+/) || ['0'])[0].replace(/\./g, '')) || 0 : 0); // "435.000₫/thùng" → 435000
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const post = (url, data) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(r => r.json());
 
@@ -9,11 +10,11 @@
   const Cart = {
     get: () => { try { return JSON.parse(localStorage.getItem('cart') || '[]'); } catch { return []; } },
     set(items) { localStorage.setItem('cart', JSON.stringify(items)); Cart.badge(); },
-    add(id, v = 0, q = 1) {
+    add(id, v = 0, q = 1, gia = 0) {
       const items = Cart.get(), f = items.find(x => x.id == id && x.v == v);
       f ? (f.q += q) : items.push({ id: Number(id), v: Number(v), q });
       Cart.set(items);
-      const d = { content_ids: [String(id)], content_type: 'product', currency: 'VND' }; window.fbq && fbq('track', 'AddToCart', d); window.adsKhac && adsKhac('AddToCart', d); // Meta + TikTok, Google, Zalo
+      const d = { content_ids: [String(id)], content_type: 'product', currency: 'VND', num_items: q }; if (gia) d.value = gia * q; window.fbq && fbq('track', 'AddToCart', d); window.adsKhac && adsKhac('AddToCart', d); // Meta + TikTok, Google, Zalo
     },
     badge() { const n = Cart.get().reduce((t, x) => t + x.q, 0); $$('.cart-count').forEach(e => { e.textContent = n; e.style.display = n ? '' : 'none'; }); },
     coupon: { get: () => localStorage.getItem('coupon') || '', set: c => localStorage.setItem('coupon', c || '') },
@@ -27,7 +28,8 @@
   // Nút "Thêm vào giỏ" trên thẻ sản phẩm
   document.addEventListener('click', e => {
     const b = e.target.closest('.add-cart'); if (!b) return;
-    e.preventDefault(); Cart.add(b.dataset.id, 0, 1);
+    e.preventDefault(); const g = $('.price b', b.closest('.card, .spot-txt') || b); // giá đang hiện trên thẻ → gửi kèm cho mã quảng cáo
+    Cart.add(b.dataset.id, 0, 1, soTien(g));
     if (b.dataset.go) location.href = '/gio-hang'; else toast('✓ Đã thêm vào giỏ hàng');
   });
 
@@ -90,8 +92,8 @@
   const qtyIn = $('#pQty');
   $$('.qty button[data-d]').forEach(b => b.addEventListener('click', () => { qtyIn.value = Math.max(1, Math.min(Number(qtyIn.max) || 99, (Number(qtyIn.value) || 1) + Number(b.dataset.d))); }));
   const pAdd = $('#pAdd'), pBuy = $('#pBuy');
-  pAdd && pAdd.addEventListener('click', () => { Cart.add(pAdd.dataset.id, vi, Math.max(1, Number(qtyIn.value) || 1)); toast('✓ Đã thêm vào giỏ hàng'); });
-  pBuy && pBuy.addEventListener('click', () => { Cart.add(pBuy.dataset.id, vi, Math.max(1, Number(qtyIn.value) || 1)); location.href = '/thanh-toan'; });
+  pAdd && pAdd.addEventListener('click', () => { Cart.add(pAdd.dataset.id, vi, Math.max(1, Number(qtyIn.value) || 1), soTien($('#pPrice'))); toast('✓ Đã thêm vào giỏ hàng'); });
+  pBuy && pBuy.addEventListener('click', () => { Cart.add(pBuy.dataset.id, vi, Math.max(1, Number(qtyIn.value) || 1), soTien($('#pPrice'))); location.href = '/thanh-toan'; });
 
   // ===== Tính tiền giỏ (máy chủ tính, trình duyệt chỉ hiển thị) =====
   function sumRows(q) {
