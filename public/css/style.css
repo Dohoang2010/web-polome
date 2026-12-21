@@ -150,7 +150,7 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .card .btn { margin-top: 6px; }
 
 /* Flash sale */
-.flash { margin-top: 40px; padding: 26px 0 20px; background: linear-gradient(135deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 70%, #F6B93B) 100%); }
+.flash { margin-top: 40px; padding: 26px 0 20px; background: linear-gradient(135deg, var(--primary), var(--primary-d)); }
 .flash .block-hd h2 { color: #fff; }
 .countdown { color: #fff; font-size: 14px; }
 .countdown b { display: inline-block; min-width: 32px; padding: 4px 6px; margin: 0 2px; background: var(--ink); border-radius: 6px; text-align: center; }
@@ -448,7 +448,7 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 @media (max-width: 760px) { .spot-img { max-height: 260px; aspect-ratio: auto; } .spot-img img { max-height: 260px; } }
 /* Flash Sale trang chủ: gọn – 1 hàng cuộn ngang, ~5 thẻ mỗi màn hình */
 .flash { margin-top: 24px; padding: 16px 0 12px; }
-.flash .km-flash-head { margin-bottom: 8px; }
+.flash .km-flash-head { margin-bottom: 8px; color: #fff; } .flash .km-flash-head h2 { color: #fff; }
 .flash .km-grid { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: calc((100% - 48px) / 5); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
 .flash .km-grid > * { scroll-snap-align: start; }
 .flash .card-body { padding: 8px 10px 10px; }
