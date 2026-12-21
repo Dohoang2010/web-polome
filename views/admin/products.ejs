@@ -1,3 +1,4 @@
+<% const qs = o => '?' + new URLSearchParams({ q, cat: cat || '', st, page: 1, ...o }).toString(); %>
 <%- include('_head', { actions: '<a class="btn btn-light" href="/admin/products/export' + (q || cat || st ? '?q=' + encodeURIComponent(q) + '&cat=' + (cat || '') + '&st=' + st : '') + '">⬇ Xuất Excel</a><a class="btn" href="/admin/products/new">+ Thêm sản phẩm</a>' }) %>
 <div class="card">
   <form class="toolbar" style="padding:0 0 12px">
@@ -34,6 +35,7 @@
     <% }) %>
     </tbody>
   </table></div>
-  <p class="muted small"><%= items.length %> sản phẩm · Sửa nhanh giá & tồn kho rồi bấm 💾. Độ ưu tiên cao hiện lên đầu trang chủ.</p>
+  <%- include('_trang', { qs, page, pages, per, n: items.length, tong: total, donVi: 'sản phẩm' }) %>
+  <p class="muted small">Sửa nhanh giá & tồn kho rồi bấm 💾. Độ ưu tiên cao hiện lên đầu trang chủ.</p>
 </div>
 <%- include('_foot') %>

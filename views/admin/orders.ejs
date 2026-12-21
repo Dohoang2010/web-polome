@@ -12,7 +12,7 @@
   <form class="toolbar" style="padding:0 0 12px">
     <input name="q" value="<%= q %>" placeholder="Tìm mã đơn, tên khách, số điện thoại…" style="flex:3">
     <select name="st" onchange="this.form.submit()"><option value="">Mọi trạng thái</option><% Object.keys(STATUS).forEach(k => { %><option value="<%= k %>" <%= st === k ? 'selected' : '' %>><%= STATUS[k] %></option><% }) %></select>
-    <select name="days" onchange="this.form.submit()"><% [['7','7 ngày'],['30','30 ngày'],['90','90 ngày'],['','Tất cả']].forEach(([v, l]) => { %><option value="<%= v %>" <%= String(days) === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
+    <select name="days" onchange="this.form.submit()"><% [['7','7 ngày'],['30','30 ngày'],['90','90 ngày'],['','Tất cả']].forEach(([v, l]) => { %><option value="<%= v %>" <%= String(days || '') === v ? 'selected' : '' %>><%= l %></option><% }) %></select>
   </form>
   <div class="tbl-wrap"><table class="tbl">
     <thead><tr><th>Mã đơn</th><th>Thời gian</th><th>Khách hàng</th><th class="r">SP</th><th class="r">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th class="r">Thao tác</th><th>Chuyển trạng thái</th></tr></thead>
@@ -33,7 +33,6 @@
     <% }) %>
     </tbody>
   </table></div>
-  <div style="display:flex;align-items:center;margin-top:12px"><span class="muted small"><%= total.n %> đơn · trang <%= page %>/<%= pages %></span>
-  <% if (pages > 1) { %><div class="pager" style="margin:0 0 0 auto"><% for (let i = 1; i <= pages; i++) { if (pages > 9 && i > 2 && i < pages - 1 && Math.abs(i - page) > 1) { if (i === 3 || i === pages - 2) { %><span>…</span><% } continue; } %><a href="<%= qs({ page: i }) %>" class="<%= i === page ? 'on' : '' %>"><%= i %></a><% } %></div><% } %></div>
+  <%- include('_trang', { qs, page, pages, per, n: items.length, tong: total.n, donVi: 'đơn' }) %>
 </div>
 <%- include('_foot') %>

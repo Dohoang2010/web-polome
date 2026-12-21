@@ -106,7 +106,12 @@ function productList(req) {
   const items = all(`SELECT p.*, c.name cat_name FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE ${w.join(' AND ')} ORDER BY p.priority DESC, p.id DESC`, ...a).map(shop.prep);
   return { q, cat, st, items };
 }
-r.get('/products', need('products'), (req, res) => res.render('admin/products', { title: 'Sản phẩm', cats: all('SELECT * FROM categories ORDER BY sort'), ...productList(req) }));
+const MOI_TRANG = 10; // số sản phẩm / đơn hàng mỗi trang ở danh sách quản trị (file Excel vẫn xuất đủ)
+r.get('/products', need('products'), (req, res) => {
+  const ds = productList(req), total = ds.items.length, pages = Math.max(1, Math.ceil(total / MOI_TRANG));
+  const page = Math.min(pages, Math.max(1, int(req.query.page, 1)));
+  res.render('admin/products', { title: 'Sản phẩm', cats: all('SELECT * FROM categories ORDER BY sort'), ...ds, items: ds.items.slice((page - 1) * MOI_TRANG, page * MOI_TRANG), total, page, pages, per: MOI_TRANG });
+});
 r.get('/products/export', need('products'), (req, res) => csv(res, 'san-pham',
   ['ID', 'Mã SKU', 'Tên sản phẩm', 'Danh mục', 'Giá bán', 'Giá gốc', 'Tồn kho', 'Đã bán', 'Phân loại', 'Hiển thị', 'Đường dẫn'],
   productList(req).items.map(p => [p.id, p.sku, p.name, p.cat_name, p.price, p.old_price, p.stock, p.sold, p.variants.map(v => `${v.label}: ${v.price}`).join(' | '), p.active ? 'Có' : 'Ẩn', '/san-pham/' + p.slug])));
@@ -157,7 +162,8 @@ r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCo
 r.post('/products/:id/toggle', need('products'), (req, res) => { run('UPDATE products SET active = 1 - active WHERE id = ?', req.params.id); res.redirect('back'); });
 r.post('/products/:id/quick', need('products'), (req, res) => {
   update('products', req.params.id, { price: int(req.body.price), stock: int(req.body.stock) });
-  flash(res, '/admin/products', 'Đã cập nhật giá / tồn kho');
+  const back = (String(req.get('referer') || '').match(/\/admin\/products(\?[^#]*)?$/) || ['/admin/products'])[0].replace(/[?&]ok=[^&]*/, ''); // ở lại đúng trang / bộ lọc đang xem
+  flash(res, back, 'Đã cập nhật giá / tồn kho');
 });
 r.post('/products/:id/delete', need('products'), (req, res) => { run('DELETE FROM products WHERE id = ?', req.params.id); flash(res, '/admin/products', 'Đã xoá sản phẩm'); });
 
@@ -195,13 +201,13 @@ r.get('/orders/export', need('orders'), (req, res) => {
 });
 r.get('/orders', need('orders'), (req, res) => {
   const { q, st, days, where, a, kwhere, ka } = orderFilter(req);
-  const page = Math.max(1, int(req.query.page, 1)), per = 30;
   const total = get(`SELECT COUNT(*) n, COALESCE(SUM(total),0) s FROM orders WHERE ${where}`, ...a);
+  const per = MOI_TRANG, pages = Math.max(1, Math.ceil(total.n / per)), page = Math.min(pages, Math.max(1, int(req.query.page, 1)));
   const stats = get(`SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN status != 'cancelled' THEN total END), 0) revenue,
     SUM(status = 'pending') pending, SUM(status = 'shipping') shipping, SUM(status = 'done') done, SUM(status = 'cancelled') cancelled FROM orders WHERE ${kwhere}`, ...ka);
   const w = where; // giữ tên biến cũ cho truy vấn dưới
   res.render('admin/orders', {
-    title: 'Đơn hàng', q, st, days, stats, page, pages: Math.max(1, Math.ceil(total.n / per)), total,
+    title: 'Đơn hàng', q, st, days, stats, page, pages, per, total,
     items: all(`SELECT o.*, (SELECT SUM(qty) FROM order_items WHERE order_id = o.id) qty FROM orders o WHERE ${w} ORDER BY id DESC LIMIT ? OFFSET ?`, ...a, per, (page - 1) * per),
     counts: all('SELECT status, COUNT(*) n FROM orders GROUP BY status'),
   });

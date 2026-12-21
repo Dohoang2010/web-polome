@@ -378,6 +378,34 @@ test('Meta Pixel: dán mã → lưu → gắn lên web kèm sự kiện; chặn 
   await req('POST', '/admin/pixel/0/delete', { body: {}, who: 'adm' });
 });
 
+test('Admin sản phẩm: 10 sản phẩm / trang, giữ bộ lọc, lưu nhanh ở lại đúng trang', async () => {
+  const xem = async (u) => { const t = (await req('GET', '/admin/products' + u, { who: 'adm' })).text; return { t, ids: [...t.matchAll(/action="\/admin\/products\/(\d+)\/quick"/g)].map(m => +m[1]) }; };
+  const n = get('SELECT COUNT(*) c FROM products').c, pages = Math.ceil(n / 10), thay = [];
+  assert.ok(pages > 1, 'dữ liệu thử có hơn 1 trang');
+  for (let i = 1; i <= pages; i++) { const { ids } = await xem('?page=' + i); assert.ok(ids.length === (i < pages ? 10 : n - 10 * (pages - 1)), 'trang ' + i); thay.push(...ids); }
+  assert.strictEqual(new Set(thay).size, n, 'đi hết các trang thấy đủ sản phẩm, không trùng');
+  assert.deepStrictEqual((await xem('?page=999')).ids, (await xem('?page=' + pages)).ids, 'quá trang cuối → trang cuối');
+  assert.deepStrictEqual((await xem('?page=-3')).ids, (await xem('')).ids);
+  const loc = await xem('?st=on'); assert.ok(loc.t.includes('st=on&amp;page=2') || loc.t.includes('st=on&#38;page=2'), 'link trang giữ bộ lọc');
+  const p = get('SELECT id, price, stock FROM products WHERE id = ?', thay[10]);
+  const r = await fetch(base + `/admin/products/${p.id}/quick`, { method: 'POST', redirect: 'manual', headers: { cookie: jar.adm, referer: base + '/admin/products?q=&cat=&st=on&page=2&ok=cu', 'content-type': 'application/x-www-form-urlencoded' }, body: `price=${p.price}&stock=${p.stock}` });
+  assert.match(r.headers.get('location'), /^\/admin\/products\?q=&cat=&st=on&page=2&ok=[^&]+$/);
+  assert.ok((await req('GET', '/admin/products/export', { who: 'adm' })).text.trim().split('\n').length > 10, 'Excel vẫn xuất đủ');
+});
+
+test('Admin đơn hàng: 10 đơn / trang, đi hết các trang thấy đủ đơn, giữ bộ lọc', async () => {
+  const { run } = require('../src/db');
+  for (let i = 0; i < 23; i++) run("INSERT INTO orders (code, name, phone, address, total, status, created_at) VALUES (?, 'Khach Phan Trang', '0900000000', 'x', 1000, 'done', datetime('now','localtime'))", 'PTRANG' + String(i).padStart(2, '0'));
+  try {
+    const xem = async (u) => { const t = (await req('GET', '/admin/orders?q=PTRANG' + u, { who: 'adm' })).text; return { t, ma: [...t.matchAll(/<b>(PTRANG\d+)<\/b>/g)].map(m => m[1]) }; };
+    const c = [await xem(''), await xem('&page=2'), await xem('&page=3')];
+    assert.deepStrictEqual(c.map(x => x.ma.length), [10, 10, 3]); assert.strictEqual(new Set(c.flatMap(x => x.ma)).size, 23);
+    assert.match(c[1].t, /Đang xem 11–20 \/ 23 đơn · trang 2\/3/); assert.match(c[1].t, /q=PTRANG&(amp|#38);days=30&(amp|#38);page=3/);
+    assert.deepStrictEqual((await xem('&page=99')).ma, c[2].ma, 'quá trang cuối → trang cuối');
+    assert.match((await xem('&days=0')).t, /<option value="" selected>Tất cả</);
+  } finally { run("DELETE FROM orders WHERE code LIKE 'PTRANG%'"); }
+});
+
 test('Admin kiểu mới: menu nhóm, trang gói trong khung, nhân bản, xuất Excel, đổi trạng thái tại danh sách', async () => {
   const dash = (await req('GET', '/admin/products', { who: 'adm' })).text;
   assert.match(dash, /Quản trị › Bán hàng/); assert.match(dash, /Flash Sale/); assert.match(dash, /Nhân bản/);
