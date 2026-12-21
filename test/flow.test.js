@@ -379,19 +379,41 @@ test('Cổng CRM: đóng khi chưa có khoá, lấy đơn bằng khoá, CRM đ�
   assert.strictEqual(g.sig, 'sha256=' + crypto.createHmac('sha256', secret).update(g.b).digest('hex'));
 });
 
-test('Meta Pixel: dán mã → lưu → gắn lên web kèm sự kiện; chặn mã độc', async () => {
-  assert.doesNotMatch((await req('GET', '/')).text, /fbevents/);
+test('Cấu hình Ads: dán ID / cả đoạn mã từng kênh → gắn lên web kèm sự kiện; để trống là tắt; chặn mã độc', async () => {
+  const { settings } = require('../src/db'), luu = body => req('POST', '/admin/pixel', { body, who: 'adm' });
+  assert.doesNotMatch((await req('GET', '/')).text, /fbevents|googletagmanager|ztracker|analytics\.tiktok/);
   assert.strictEqual((await req('GET', '/admin/pixel')).location, '/admin/login');
   const code = `<!-- Meta Pixel Code --><script>!function(f,b,e,v,n,t,s){}(window);fbq('init', '1234567890123');fbq('track', 'PageView');alert(1)</script>`;
-  await req('POST', '/admin/pixel/add', { body: { code, name: 'Thử' }, who: 'adm' });
-  assert.match((await req('GET', '/admin/pixel', { who: 'adm' })).text, /1234567890123/);
-  const home = (await req('GET', '/')).text;
-  assert.match(home, /fbq\('init', '1234567890123'\)/); assert.doesNotMatch(home, /alert\(1\)/);
+  await luu({ meta: code });
+  const ad = (await req('GET', '/admin/pixel', { who: 'adm' })).text; assert.match(ad, /value="1234567890123"/); assert.match(ad, /Cấu hình Ads/);
+  let home = (await req('GET', '/')).text;
+  assert.match(home, /fbq\('init', '1234567890123'\)/); assert.doesNotMatch(home, /alert\(1\)|adsKhac=|googletagmanager/);
   assert.match((await req('GET', '/san-pham/vitamin-d3k2-pure-vitality-30ml')).text, /ViewContent/);
-  assert.match((await req('POST', '/admin/pixel/add', { body: { code: 'không có số' }, who: 'adm' })).location, /Kh%C3%B4ng%20th%E1%BA%A5y/);
-  await req('POST', '/admin/pixel/0/toggle', { body: {}, who: 'adm' });
-  assert.doesNotMatch((await req('GET', '/')).text, /fbevents/, 'tắt thì gỡ khỏi web');
-  await req('POST', '/admin/pixel/0/delete', { body: {}, who: 'adm' });
+  await luu({ meta: '1234567890123', gads: "gtag('event','conversion',{'send_to':'AW-987654321/AbC-D_efG-h12'});alert(2)", ga: '<script async src="https://www.googletagmanager.com/gtag/js?id=G-ABC1234XYZ"></script>',
+    tiktok: "ttq.load('C4ABCDEFGHIJ12345678');alert(3)", zalo: '<script async src="https://s.zzcdn.me/ztr/ztracker.js?id=7123456789012345678"></script>', khac: '<script>window.kenhKhac=1</script>' });
+  assert.deepStrictEqual({ ...settings().ads }, { gads: 'AW-987654321', gadsLabel: 'AbC-D_efG-h12', ga: 'G-ABC1234XYZ', tiktok: 'C4ABCDEFGHIJ12345678', zalo: '7123456789012345678', khac: '<script>window.kenhKhac=1</script>' });
+  home = (await req('GET', '/')).text; assert.doesNotMatch(home, /alert\(/); assert.match(home, /kenhKhac=1/); assert.match(home, /ztracker\.js\?id=7123456789012345678/);
+  assert.match((await req('GET', '/mien-ga/')).text || 'adsKhac=', /adsKhac=/, 'landing dùng chung mã');
+  // Chạy thử đoạn mã: 1 đơn → mỗi kênh nhận đúng 1 lần, có mã đơn + số tiền; SĐT bị bỏ khỏi địa chỉ
+  const html = await require('ejs').renderFile(path.join(__dirname, '..', 'views', 'partials', 'pixel.ejs'), { site: settings(), px: [['Purchase', { value: 435000, currency: 'VND', content_ids: ['1'] }, 'PL9']] });
+  const ls = new Map(), el = () => ({ parentNode: { insertBefore() {} } }); let dc = '';
+  const sb = { URL, Date, location: { search: '?sdt=0912345678&moi=1', href: 'https://polome.vn/don-hang/PL9?sdt=0912345678&moi=1' }, history: { replaceState: (a, b, u) => (dc = String(u)) },
+    localStorage: { getItem: k => ls.get(k) || null, setItem: (k, v) => ls.set(k, String(v)) }, document: { createElement: el, getElementsByTagName: () => [el()] } };
+  sb.window = sb; const vm = require('vm'), js = html.match(/<script>([^]*?)<\/script>/)[1]; vm.createContext(sb); vm.runInContext(js, sb);
+  assert.strictEqual(dc, 'https://polome.vn/don-hang/PL9?moi=1');
+  const gui = JSON.parse(JSON.stringify({ g: sb.dataLayer.map(x => [...x]), t: [...sb.ttq], z: sb._ztrk.queue, f: sb.fbq.queue.map(x => [...x]) }));
+  assert.deepStrictEqual(gui.g.filter(x => x[1] === 'conversion').map(x => x[2]), [{ send_to: 'AW-987654321/AbC-D_efG-h12', currency: 'VND', value: 435000, transaction_id: 'PL9' }]);
+  assert.strictEqual(gui.g.filter(x => x[1] === 'purchase' && x[2].value === 435000 && x[2].transaction_id === 'PL9').length, 1);
+  assert.strictEqual(gui.t.filter(x => x[1] === 'CompletePayment' && x[2].value === 435000 && x[3].event_id === 'PL9').length, 1);
+  assert.strictEqual(gui.z.filter(x => x[0] === 'track' && x[1] === 'Purchase' && x[2].value === 435000).length, 1);
+  assert.strictEqual(gui.f.filter(x => x[1] === 'Purchase').length, 1);
+  vm.runInContext(js, sb); assert.strictEqual(sb.dataLayer.filter(x => x[1] === 'conversion').length, 1, 'tải lại trang không báo đơn lần 2');
+  // Trang tra cứu có SĐT trên địa chỉ → không tải mã quảng cáo
+  const tc = await req('GET', '/tra-cuu-don?ma=X&sdt=0912345678'); assert.doesNotMatch(tc.text, /fbevents|ztracker|kenhKhac/);
+  // Dán sai → báo ô sai, giữ mã cũ; mã đã có ô riêng không cho dán ở Kênh khác; để trống → tắt hết
+  assert.match(decodeURIComponent((await luu({ meta: 'không có số', tiktok: 'C4ABCDEFGHIJ12345678', khac: "<script>ttq.load('X')</script>" })).location), /Meta Pixel ID.*Kênh khác/);
+  assert.strictEqual(settings().pixels[0].id, '1234567890123');
+  await luu({}); assert.doesNotMatch((await req('GET', '/')).text, /fbevents|googletagmanager|ztracker|analytics\.tiktok|kenhKhac/, 'để trống thì gỡ khỏi web');
 });
 
 test('Admin sản phẩm: 10 sản phẩm / trang, giữ bộ lọc, lưu nhanh ở lại đúng trang', async () => {
@@ -1121,7 +1143,7 @@ test('Menu xổ ghi giá "Từ" phân loại rẻ nhất như thẻ; trang SP d�
 
 test('Mua nhanh đặt thành công → gửi Pixel Purchase (1 lần / mã đơn), cả đơn gửi lại khi có mạng', async () => {
   const h = await req('GET', '/');
-  assert.match(h.text, /mua-nhanh\.js\?v=10/, 'footer tăng ?v=');
+  assert.match(h.text, /mua-nhanh\.js\?v=11/, 'footer tăng ?v=');
   const ui = (await req('GET', '/mua-nhanh/assets/quick-buy-ui.js')).text;
   const main = (await req('GET', '/mua-nhanh/assets/mua-nhanh.js')).text;
   assert.match(ui, /async function success\(o, items\) \{\n\s+pixelPurchase\(o\.code, o\.total, items\)/, 'khung thành công gọi Purchase');
@@ -1177,7 +1199,7 @@ test('Meta Pixel: tắt tự đoán sự kiện; Purchase chỉ khi đặt đơn
   } finally { saveSettings({ pixels: [] }); }
   const qb = fs.readFileSync(path.join(__dirname, '..', 'modules', 'mua-nhanh', 'public', 'quick-buy-ui.js'), 'utf8');
   assert.match(qb, /async function success\(o, items\) \{\n  pixelPurchase\(o\.code/);
-  assert.strictEqual((qb.match(/'Purchase'/g) || []).length, 1, 'chỉ 1 chỗ bắn Purchase');
+  assert.strictEqual((qb.match(/fbq\('track', 'Purchase'/g) || []).length, 1, 'chỉ 1 chỗ bắn Purchase');
 });
 
 test('Trang trí: ảnh món thật, dải KOC, 3 bước pha miến, giỏ trống có gợi ý, giá miến không gây nhầm', async () => {

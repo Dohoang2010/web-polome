@@ -56,8 +56,8 @@ Xoá danh mục không xoá sản phẩm – sản phẩm chuyển thành "chưa
 - **Bảo mật hệ thống**: bật **đăng nhập 2 lớp** bằng ứng dụng Google Authenticator (nhập khoá → nhập mã 6 số). Mất điện thoại: Quản trị cao nhất bấm "Gỡ 2 lớp" ở Người dùng.
 - **Nhật ký hoạt động**: ai làm gì, lúc nào, máy nào (đăng nhập, sửa sản phẩm, đổi trạng thái đơn, sửa cài đặt…). Không sửa / xoá được; bấm **Kiểm toàn vẹn** để chắc chắn không ai can thiệp.
 
-## 5c. Meta Pixel & Kết nối CRM (chỉ Quản trị viên)
-- **📈 Meta Pixel**: bấm vào ô "+ Thêm pixel", dán cả đoạn mã Meta đưa (hoặc chỉ dãy số Pixel ID) → **Lưu & gắn lên web**. Gắn được nhiều pixel; bấm nút trạng thái để tạm tắt, "Gỡ" để bỏ.
+## 5c. Cấu hình Ads & Kết nối CRM (chỉ Quản trị viên)
+- **📈 Cấu hình Ads** (nhóm Website): dán ID hoặc cả đoạn mã của Meta, Google Ads (ID + nhãn chuyển đổi), Google Analytics, TikTok, Zalo → **Lưu cài đặt**. Để trống ô nào thì kênh đó tắt. Kênh khác: dán nguyên đoạn mã (chỉ Quản trị cao nhất).
   Web tự gửi PageView, ViewContent, AddToCart, InitiateCheckout, Purchase (kèm số tiền đơn).
 - **🔌 Kết nối CRM**: bấm "Mở cổng, tạo khoá API" rồi gửi khoá + tài liệu `docs/CRM-API.md` cho bên CRM. Nhập địa chỉ webhook nếu CRM muốn được báo ngay khi có đơn. Nên mở sau khi có HTTPS.
 
@@ -120,5 +120,5 @@ Mật khẩu tối thiểu 8 ký tự. Bỏ tick "Cho phép đăng nhập" để
 ## Landing Miến gà chạy quảng cáo
 - Địa chỉ: **https://polome.vn/mien-ga/** (dán link này vào quảng cáo, có thể thêm `?utm_source=facebook`).
 - Nút "Đặt hàng ngay" cho miến vào giỏ rồi mở trang thanh toán của web → đơn vào Admin như đơn thường, áp CTKM tự động. Có thêm nút Zalo / Gọi lấy từ Cài đặt.
-- Meta Pixel ở Admin › Meta Pixel tự gắn lên landing (ViewContent, AddToCart).
+- Mã quảng cáo ở Admin › Cấu hình Ads tự gắn lên landing (ViewContent, AddToCart).
 - Sửa nội dung / ảnh landing: sửa ở repo GitHub `qanh140303-design/mien-ga-landing`, rồi trên VPS chạy `sudo -u polome sh /opt/polome/tools/landing-update.sh`.

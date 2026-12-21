@@ -1,11 +1,30 @@
-<%# Meta Pixel – các ID nhập ở Admin › Meta Pixel (chỉ chữ số nên chèn an toàn). px = sự kiện của trang: [[tên, tham số, khoá chống gửi trùng]] %>
-<% const _px = (site.pixels || []).filter(x => x.on && /^\d{6,20}$/.test(x.id)); if (_px.length) { %>
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+<%# Mã quảng cáo – nhập ở Admin › Cấu hình Ads (ID đã lọc chỉ còn chữ/số nên chèn an toàn). px = sự kiện của trang: [[tên, tham số, khoá chống gửi trùng]].
+   khongAds = trang có số điện thoại khách trên địa chỉ → không tải mã quảng cáo nào. %>
+<% const _px = (site.pixels || []).filter(x => x.on && /^\d{6,20}$/.test(x.id)), _a = site.ads || {}, _ev = typeof px !== 'undefined' ? px : [], _khac = _a.gads || _a.ga || _a.tiktok || _a.zalo;
+if (!(typeof khongAds !== 'undefined' && khongAds)) { %>
+<% if (_px.length || _khac || _a.khac) { %><script>
+if(/[?&]sdt=/.test(location.search)){var _u=new URL(location.href);_u.searchParams.delete('sdt');history.replaceState(history.state,'',_u)} /* bỏ SĐT khách khỏi địa chỉ trước khi tải mã quảng cáo */
+<% if (_px.length) { %>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 <% _px.forEach(x => { %>fbq('set', 'autoConfig', false, '<%= x.id %>'); /* tắt Meta tự đoán sự kiện từ nút bấm (từng báo Purchase khi chưa có đơn) */
 fbq('init', '<%= x.id %>');
 <% }) %>fbq('track', 'PageView');
-<% (typeof px !== 'undefined' ? px : []).forEach(([ev, data, once]) => { %>(function(){var k=<%- JSON.stringify(once || '') %>;try{if(k&&localStorage.getItem('px_'+k))return;k&&localStorage.setItem('px_'+k,1)}catch(e){}fbq('track',<%- JSON.stringify(ev) %>,<%- JSON.stringify(data).replace(/</g, '\\u003c') %><%- once ? ",{eventID:" + JSON.stringify(once) + "}" : '' %>)})();
-<% }) %></script>
-<noscript><% _px.forEach(x => { %><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=<%= x.id %>&ev=PageView&noscript=1"><% }) %></noscript>
-<% } %>
+<% } if (_a.tiktok) { %>!function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=r;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=r+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('<%= _a.tiktok %>');ttq.page()}(window,document,'ttq');
+<% } if (_a.gads || _a.ga) { %>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());
+<% if (_a.ga) { %>gtag('config','<%= _a.ga %>');
+<% } if (_a.gads) { %>gtag('config','<%= _a.gads %>');
+<% } } if (_a.zalo) { %>window._ztrk=window._ztrk||{};_ztrk.queue=_ztrk.queue||[];window.ztrq=window.ztrq||function(){_ztrk.queue.push([].slice.call(arguments))};
+<% } if (_khac) { %>/* Gửi cùng sự kiện như Meta cho TikTok, Google, Zalo: adsKhac(tên kiểu Meta, tham số, mã đơn) */
+window.adsKhac=function(ev,d,ma){try{var ids=d.content_ids||[],v=Number(d.value)||0,c={currency:d.currency||'VND'};if(v)c.value=v;
+<% if (_a.tiktok) { %>ttq.track(ev=='Purchase'?'CompletePayment':ev,Object.assign({content_type:'product',contents:ids.map(function(i){return{content_id:i,content_type:'product',content_name:d.content_name||''}})},c),ma?{event_id:ma}:{});
+<% } if (_a.gads || _a.ga) { %>var g={ViewContent:'view_item',AddToCart:'add_to_cart',InitiateCheckout:'begin_checkout',Purchase:'purchase'}[ev],t=ma?{transaction_id:ma}:{};
+if(g)gtag('event',g,Object.assign({<% if (_a.gads && !_a.ga) { %>send_to:'<%= _a.gads %>',<% } else if (_a.ga && _a.gads) { %>send_to:['<%= _a.ga %>','<%= _a.gads %>'],<% } %>items:ids.map(function(i){return{item_id:i,item_name:d.content_name||i}})},c,t));
+<% if (_a.gads && _a.gadsLabel) { %>if(ev=='Purchase')gtag('event','conversion',Object.assign({send_to:'<%= _a.gads %>/<%= _a.gadsLabel %>'},c,t));
+<% } } if (_a.zalo) { %>ztrq('track',ev,Object.assign({content_ids:ids,content_type:'product'},c,ma?{order_id:ma}:{}));
+<% } %>}catch(e){}};
+<% } %><% if (_px.length || _khac) { _ev.forEach(([ev, data, once]) => { %>(function(){var k=<%- JSON.stringify(once || '') %>,d=<%- JSON.stringify(data).replace(/</g, '\\u003c') %>;try{if(k&&localStorage.getItem('px_'+k))return;k&&localStorage.setItem('px_'+k,1)}catch(e){}window.fbq&&fbq('track',<%- JSON.stringify(ev) %>,d<%- once ? ',{eventID:' + JSON.stringify(once) + '}' : '' %>);window.adsKhac&&adsKhac(<%- JSON.stringify(ev) %>,d,k)})();
+<% }) } %></script>
+<% if (_a.gads || _a.ga) { %><script async src="https://www.googletagmanager.com/gtag/js?id=<%= _a.ga || _a.gads %>"></script>
+<% } if (_a.zalo) { %><script async src="https://s.zzcdn.me/ztr/ztracker.js?id=<%= _a.zalo %>"></script>
+<% } %><% if (_px.length) { %><noscript><% _px.forEach(x => { %><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=<%= x.id %>&ev=PageView&noscript=1"><% }) %></noscript>
+<% } %><%- _a.khac || '' %>
+<% } } %>

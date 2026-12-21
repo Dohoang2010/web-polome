@@ -50,7 +50,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 var s=SP[chai(a)];if(!s)return;e.preventDefault();var n=1;if(a.hasAttribute('data-mua-to')){var q=document.querySelector('[data-sl]');n=Math.min(20,Math.max(1,parseInt(q&&q.textContent,10)||1))}
 var k=[];try{k=JSON.parse(localStorage.getItem('cart')||'[]')}catch(_){}var f=k.filter(function(x){return x.id==s.id&&(+x.v||0)==s.v})[0];
 if(f)f.q=Math.max(+f.q||0,n);else k.push({id:s.id,v:s.v,q:n});localStorage.setItem('cart',JSON.stringify(k));
-try{window.fbq&&fbq('track','AddToCart',{content_ids:[String(s.id)],content_type:'product',currency:'VND',value:s.gia*n,num_items:n})}catch(_){}location.href='/thanh-toan';},true)})();</script>`;
+try{var _d={content_ids:[String(s.id)],content_type:'product',currency:'VND',value:s.gia*n,num_items:n};window.fbq&&fbq('track','AddToCart',_d);window.adsKhac&&adsKhac('AddToCart',_d)}catch(_){}location.href='/thanh-toan';},true)})();</script>`;
   return fs.readFileSync(file, 'utf8').replace('</head>', pixel + '</head>').replace('</body>', buy + '</body>');
 }
 

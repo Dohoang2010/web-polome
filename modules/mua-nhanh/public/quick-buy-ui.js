@@ -205,11 +205,13 @@ export async function sendOrder(queue, body, meta) {
 /** Meta Pixel: báo "Purchase" khi đơn đặt thành công (cùng khoá chống trùng px_<mã đơn> + eventID như trang /don-hang?moi=1). */
 export function pixelPurchase(code, total, items) {
   try {
-    if (!code || !window.fbq) return;
+    if (!code || !(window.fbq || window.adsKhac)) return;
     const k = 'px_' + code; if (localStorage.getItem(k)) return; localStorage.setItem(k, 1);
     const list = items || [];
-    window.fbq('track', 'Purchase', { value: Math.round(Number(total) || 0), currency: 'VND', content_type: 'product',
-      content_ids: list.map((x) => String(x.id)), num_items: list.reduce((a, x) => a + (Number(x.q) || 1), 0) }, { eventID: String(code) });
+    const d = { value: Math.round(Number(total) || 0), currency: 'VND', content_type: 'product',
+      content_ids: list.map((x) => String(x.id)), num_items: list.reduce((a, x) => a + (Number(x.q) || 1), 0) };
+    if (window.fbq) window.fbq('track', 'Purchase', d, { eventID: String(code) });
+    if (window.adsKhac) window.adsKhac('Purchase', d, String(code));
   } catch { /* bỏ qua */ }
 }
 

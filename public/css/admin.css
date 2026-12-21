@@ -217,3 +217,10 @@ body { font-size: 13.5px; }
 .cover-prev img { width: 100%; height: 100%; object-fit: cover; }
 .cover-btns { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .has-cover .img-item:first-child { box-shadow: 0 0 0 1px var(--line); } .has-cover .img-item:first-child::after { content: none; }
+
+/* Cấu hình Ads */
+.ads-note { background: #EFF8FF; border: 1px solid #BFE3FA; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 14px; line-height: 1.6; }
+.ads-form label { margin-bottom: 4px; } .ads-form p { margin: 0 0 16px; font-size: 12.5px; color: var(--muted); }
+.ads-ten { display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; } .ads-ten i { font-style: normal; font-size: 12px; color: #15803D; white-space: nowrap; }
+.ads-form input, .ads-form textarea { margin-top: 5px; } .ads-form textarea { font-family: ui-monospace, monospace; font-size: 12.5px; }
+.ads-luu { border-top: 1px solid var(--line); padding-top: 14px; text-align: right; }

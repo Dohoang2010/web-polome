@@ -38,7 +38,7 @@ var g=a.dataset.mua==='g',i=+a.dataset.mua,n=1;if(g){var c=document.querySelecto
 var s=SP.goi[i];if(!s)return;e.preventDefault();e.stopImmediatePropagation();
 var k=[];try{k=JSON.parse(localStorage.getItem('cart')||'[]')}catch(_){}var f=k.filter(function(x){return x.id==SP.id&&(+x.v||0)==s.v})[0];
 if(f)f.q=Math.max(+f.q||0,n);else k.push({id:SP.id,v:s.v,q:n});localStorage.setItem('cart',JSON.stringify(k));
-try{window.fbq&&fbq('track','AddToCart',{content_ids:[String(SP.id)],content_type:'product',currency:'VND',value:s.gia*n,num_items:n})}catch(_){}location.href='/thanh-toan';},true)})();</script>`;
+try{var _d={content_ids:[String(SP.id)],content_type:'product',currency:'VND',value:s.gia*n,num_items:n};window.fbq&&fbq('track','AddToCart',_d);window.adsKhac&&adsKhac('AddToCart',_d)}catch(_){}location.href='/thanh-toan';},true)})();</script>`;
   return fs.readFileSync(file, 'utf8').replace('</head>', pixel + '</head>').replace('</body>', buy + '</body>');
 }
 

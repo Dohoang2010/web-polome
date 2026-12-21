@@ -147,24 +147,24 @@ ${SELLER}` },
 <li><b>Khi nhờ shop gọi lại tư vấn</b>: số điện thoại và sản phẩm bạn đang xem.</li>
 <li><b>Khi viết đánh giá sản phẩm</b>: tên hiển thị, số sao, nội dung, ảnh bạn tải lên.</li>
 <li><b>Dữ liệu kỹ thuật</b>: lịch sử đơn hàng; cookie đăng nhập và giỏ hàng lưu trên trình duyệt của bạn; địa chỉ IP trong nhật ký máy chủ phục vụ bảo mật.</li>
-<li><b>Dữ liệu đo lường quảng cáo (Meta Pixel)</b>: khi cửa hàng bật Meta Pixel, trình duyệt của bạn gửi tới Meta Platforms các thao tác trên website (xem trang, xem sản phẩm, thêm vào giỏ, bắt đầu thanh toán, đặt hàng thành công kèm mã sản phẩm và số tiền), cùng địa chỉ IP, thông tin trình duyệt và cookie của Meta. Chúng tôi <b>không</b> gửi họ tên, số điện thoại hay địa chỉ giao hàng của bạn cho Meta.</li>
+<li><b>Dữ liệu đo lường quảng cáo</b>: khi cửa hàng bật mã đo lường của Meta Pixel (Facebook, Instagram), TikTok, Zalo Ads, Google Ads, Google Analytics hoặc nền tảng quảng cáo khác, trình duyệt của bạn gửi tới nền tảng đó các thao tác trên website (xem trang, xem sản phẩm, thêm vào giỏ, bắt đầu thanh toán, đặt hàng thành công kèm mã sản phẩm và số tiền), cùng địa chỉ IP, thông tin trình duyệt và cookie của nền tảng. Chúng tôi <b>không</b> gửi họ tên, số điện thoại hay địa chỉ giao hàng của bạn cho các nền tảng này.</li>
 <li><b>Đo nguồn khách</b>: website tự ghi bạn đến từ đâu (Facebook, Zalo, Google…) và các bước xem sản phẩm, thêm giỏ, thanh toán bằng một mã ngẫu nhiên lưu trong cookie <code>pl_src</code> (30 ngày); mã này không chứa họ tên, số điện thoại hay địa chỉ IP. Trình duyệt bật "Do Not Track" thì không ghi.</li>
 </ul>
-<p>Chúng tôi <b>không</b> thu thập dữ liệu cá nhân nhạy cảm, không thu thập thông tin thẻ ngân hàng. Ngoài Meta Pixel nêu trên, website không dùng cookie quảng cáo hay theo dõi của bên thứ ba khác. Website có tải phông chữ từ Google Fonts (Google có thể nhận địa chỉ IP của bạn khi tải phông chữ).</p>
+<p>Chúng tôi <b>không</b> thu thập dữ liệu cá nhân nhạy cảm, không thu thập thông tin thẻ ngân hàng. Ngoài các mã đo lường nêu trên, website không dùng cookie quảng cáo hay theo dõi của bên thứ ba khác. Website có tải phông chữ từ Google Fonts (Google có thể nhận địa chỉ IP của bạn khi tải phông chữ).</p>
 <h2>2. Mục đích xử lý</h2>
 <ul>
 <li>Xác nhận, đóng gói, giao hàng, thu tiền COD và chăm sóc sau bán (đổi trả, bảo hành, giải quyết khiếu nại).</li>
 <li>Quản lý tài khoản, hiển thị lịch sử đơn hàng, điền sẵn thông tin cho lần mua sau.</li>
 <li>Trả lời liên hệ; thực hiện nghĩa vụ kế toán, thuế, hoá đơn theo quy định.</li>
 <li>Gửi thông tin khuyến mại <b>chỉ khi bạn đồng ý</b>; bạn có thể từ chối bất cứ lúc nào.</li>
-<li>Đo lường hiệu quả quảng cáo trên Facebook / Instagram và hiển thị quảng cáo phù hợp hơn (khi bật Meta Pixel).</li>
+<li>Đo lường hiệu quả quảng cáo trên Facebook / Instagram, TikTok, Zalo, Google và hiển thị quảng cáo phù hợp hơn (khi bật mã đo lường tương ứng).</li>
 </ul>
 <h2>3. Chia sẻ dữ liệu</h2>
 <p>Chúng tôi <b>không bán, không cho thuê</b> dữ liệu cá nhân. Dữ liệu chỉ được chia sẻ ở mức cần thiết cho:</p>
 <ul>
 <li>Đơn vị vận chuyển: họ tên, số điện thoại, địa chỉ, số tiền thu hộ – để giao hàng.</li>
 <li>Nhà cung cấp máy chủ đặt tại Việt Nam – để lưu trữ website.</li>
-<li>Meta Platforms (Facebook, Instagram) – dữ liệu đo lường quảng cáo nêu ở mục 1, có thể được chuyển và xử lý ở ngoài Việt Nam theo chính sách của Meta. Bạn có thể hạn chế bằng cách chặn cookie của bên thứ ba trong trình duyệt hoặc chỉnh mục "Tuỳ chọn quảng cáo" trong tài khoản Facebook.</li>
+<li>Meta Platforms (Facebook, Instagram), TikTok, Zalo, Google – khi bật mã đo lường của nền tảng nào thì nền tảng đó nhận dữ liệu đo lường quảng cáo nêu ở mục 1, có thể được chuyển và xử lý ở ngoài Việt Nam theo chính sách của nền tảng đó. Bạn có thể hạn chế bằng cách chặn cookie của bên thứ ba trong trình duyệt hoặc chỉnh mục cài đặt quảng cáo trong tài khoản Facebook, TikTok, Zalo, Google.</li>
 <li>Cơ quan nhà nước có thẩm quyền khi có yêu cầu theo quy định pháp luật.</li>
 </ul>
 <h2>4. Lưu trữ và bảo vệ</h2>

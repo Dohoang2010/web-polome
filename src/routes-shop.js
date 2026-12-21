@@ -1,7 +1,7 @@
 // Các trang cửa hàng (khách)
 const express = require('express');
 const { all, get, run, insert, update } = require('./db');
-const { int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, tooMany, addFail, clearFail } = require('./util');
+const { parseCookies, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, tooMany, addFail, clearFail } = require('./util');
 const shop = require('./shop');
 const PROVINCES = require('./provinces.json');
 
@@ -119,15 +119,19 @@ function orderView(o) {
   return { o, items: all('SELECT * FROM order_items WHERE order_id = ?', o.id), logs: all('SELECT * FROM order_logs WHERE order_id = ? ORDER BY id', o.id) };
 }
 r.get('/don-hang/:code', (req, res, next) => {
-  const o = findOrder(req.params.code, req.query.sdt, req.customer); if (!o) return next();
+  const o = findOrder(req.params.code, req.query.sdt || parseCookies(req).dh_sdt, req.customer); if (!o) return next();
   const v = orderView(o), justPlaced = req.query.moi === '1';
+  // Trang vừa đặt xong: mã quảng cáo chạy nên trình duyệt bỏ ?sdt= khỏi địa chỉ (partials/pixel) → cookie này để tải lại trang vẫn xem được đơn
+  if (req.query.sdt) res.cookie('dh_sdt', o.phone, { httpOnly: true, sameSite: 'lax', path: '/don-hang/' + o.code, maxAge: 7 * 864e5 });
+  res.set('Referrer-Policy', 'origin'); // trang sau không thấy SĐT trong địa chỉ trang trước
   const px = justPlaced ? [['Purchase', { value: o.total, currency: 'VND', content_type: 'product', content_ids: v.items.map(i => String(i.product_id)), num_items: v.items.reduce((s, i) => s + i.qty, 0) }, o.code]] : [];
-  res.render('order', { title: 'Đơn hàng ' + o.code, noindex: true, ...v, justPlaced, px });
+  res.render('order', { title: 'Đơn hàng ' + o.code, noindex: true, ...v, justPlaced, px, khongAds: !justPlaced });
 });
 r.get('/tra-cuu-don', (req, res) => {
   let o = null, err = '';
   if (req.query.ma) { o = findOrder(req.query.ma, req.query.sdt, req.customer); if (!o) err = 'Không tìm thấy đơn hàng với mã và số điện thoại này.'; }
-  res.render('track', { title: 'Tra cứu đơn hàng', err, ...(o ? orderView(o) : {}) });
+  res.set('Referrer-Policy', 'origin');
+  res.render('track', { khongAds: true, title: 'Tra cứu đơn hàng', err, ...(o ? orderView(o) : {}) });
 });
 
 // Tài khoản khách

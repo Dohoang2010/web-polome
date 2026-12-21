@@ -40,7 +40,7 @@ r.use((req, res, next) => {
   next();
 });
 const LOG_AREA = { products: 'Sản phẩm', orders: 'Đơn hàng', customers: 'Khách hàng', categories: 'Danh mục', banners: 'Banner', pages: 'Trang nội dung',
-  media: 'Thư viện ảnh', settings: 'Cài đặt', users: 'Tài khoản', pixel: 'Meta Pixel', crm: 'Kết nối CRM', contacts: 'Tin nhắn', profile: 'Bảo mật', 'bao-mat': 'Bảo mật' };
+  media: 'Thư viện ảnh', settings: 'Cài đặt', users: 'Tài khoản', pixel: 'Cấu hình Ads', crm: 'Kết nối CRM', contacts: 'Tin nhắn', profile: 'Bảo mật', 'bao-mat': 'Bảo mật' };
 const LOG_ACT = { save: 'Lưu', delete: 'Xoá', toggle: 'Ẩn / hiện', quick: 'Sửa nhanh giá, tồn kho', copy: 'Nhân bản', status: 'Đổi trạng thái', info: 'Sửa thông tin giao hàng',
   key: 'Tạo khoá API', off: 'Đóng / tắt', webhook: 'Lưu webhook', secret: 'Đổi mã ký', test: 'Gửi thử', add: 'Thêm', upload: 'Tải ảnh lên' };
 r.use((req, res, next) => {
@@ -341,7 +341,6 @@ r.get(Object.keys(KM_TABS), need('coupons'), (req, res) => {
   res.render('admin/embed', { title, src: '/admin/khuyen-mai?raw=1#/' + tab, hide: '#kmTabs,#kmClock{display:none!important}' });
 });
 
-// Meta Pixel: dán mã hoặc ID → chỉ lưu dãy số Pixel ID
 // CTKM Foods (src/ctkm.js) – bảng luật dạng "số:giá trị" để chủ shop tự sửa
 const ctkm = require('./ctkm');
 const pairs = s => String(s || '').split(/[,;\n]/).map(x => x.split(':').map(Number)).filter(([a, b]) => a > 0 && b >= 0).sort((a, b) => a[0] - b[0]);
@@ -355,19 +354,14 @@ r.post('/ctkm', need('coupons'), (req, res) => {
   flash(res, '/admin/ctkm', 'Đã lưu CTKM');
 });
 
-const pixels = () => settings().pixels || [];
-r.get('/pixel', need('settings'), (req, res) => res.render('admin/pixel', { title: 'Meta Pixel', pixels: pixels() }));
-r.post('/pixel/add', need('settings'), (req, res) => {
-  const t = String(req.body.code || ''), m = t.match(/fbq\(\s*['"]init['"]\s*,\s*['"](\d{6,20})['"]/) || t.match(/[?&]id=(\d{6,20})/) || t.match(/\b(\d{10,20})\b/);
-  if (!m) return flash(res, '/admin/pixel', 'Không thấy Pixel ID (dãy 10–20 chữ số) trong nội dung đã dán');
-  const list = pixels();
-  if (list.some(x => x.id === m[1])) return flash(res, '/admin/pixel', 'Pixel ' + m[1] + ' đã có rồi');
-  list.push({ id: m[1], name: String(req.body.name || '').trim().slice(0, 60), on: true, addedAt: new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) });
-  saveSettings({ pixels: list });
-  flash(res, '/admin/pixel', 'Đã gắn pixel ' + m[1] + ' lên web');
+// Cấu hình Ads: Meta, Google Ads, Google Analytics, TikTok, Zalo, kênh khác (đọc mã ở src/ads.js, gắn ra web ở views/partials/pixel.ejs)
+r.get('/pixel', need('settings'), (req, res) => res.render('admin/pixel', { title: 'Cấu hình Ads', ads: settings().ads || {}, suaKhac: can(req.user, 'users'),
+  meta: (settings().pixels || []).filter(x => x.on).map(x => x.id).join(', ') }));
+r.post('/pixel', need('settings'), (req, res) => {
+  const { ads, pixels, loi } = require('./ads').doc(req.body, settings().ads || {}, settings().pixels || [], can(req.user, 'users'));
+  saveSettings({ ads, pixels });
+  flash(res, '/admin/pixel', loi.length ? 'Chưa nhận được mã ở ô: ' + loi.join(', ') + '. Các ô khác đã lưu.' : 'Đã lưu, mã đã gắn lên web');
 });
-r.post('/pixel/:i/toggle', need('settings'), (req, res) => { const l = pixels(), x = l[int(req.params.i)]; if (x) { x.on = !x.on; saveSettings({ pixels: l }); } flash(res, '/admin/pixel', 'Đã cập nhật'); });
-r.post('/pixel/:i/delete', need('settings'), (req, res) => { const l = pixels(); l.splice(int(req.params.i), 1); saveSettings({ pixels: l }); flash(res, '/admin/pixel', 'Đã gỡ pixel'); });
 
 // Kết nối CRM
 const crm = require('./crm');

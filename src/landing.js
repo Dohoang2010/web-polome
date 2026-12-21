@@ -47,7 +47,7 @@ function page() {
   const buy = `<script>document.addEventListener('click',function(e){var b=e.target.closest('.js-dat');if(!b)return;e.preventDefault();var id=${p ? p.id : 0};if(!id){location.href='/san-pham/${SLUG}';return}
 var c=document.querySelector('#datHang .chip.is-active'),v=c?+c.dataset.n:0,k=[];try{k=JSON.parse(localStorage.getItem('cart')||'[]')}catch(_){}
 if(!k.some(function(x){return x.id==id&&(+x.v||0)==v}))k.push({id:id,v:v,q:1});localStorage.setItem('cart',JSON.stringify(k));
-try{window.fbq&&fbq('track','AddToCart',{content_ids:[String(id)],content_type:'product',currency:'VND',value:v?780000:435000})}catch(_){}location.href='/thanh-toan';});</script>`;
+try{var _d={content_ids:[String(id)],content_type:'product',currency:'VND',value:v?780000:435000};window.fbq&&fbq('track','AddToCart',_d);window.adsKhac&&adsKhac('AddToCart',_d)}catch(_){}location.href='/thanh-toan';});</script>`;
   return fs.readFileSync(file, 'utf8')
     .replace('[CẦN NỘI DUNG: khu vực giao, thời gian, phí ship]', 'Toàn quốc, 1–5 ngày làm việc. Được mở hộp kiểm hàng, trả tiền khi nhận. <a href="/trang/chinh-sach-giao-hang">Chi tiết</a>')
     .replace('[CẦN NỘI DUNG: điều kiện đổi trả]', 'Đổi / trả miễn phí trong 7 ngày nếu hàng lỗi, móp vỡ khi vận chuyển hoặc giao sai. <a href="/trang/chinh-sach-doi-tra">Chi tiết</a>')
