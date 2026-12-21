@@ -193,7 +193,7 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .empty { background: #fff; padding: 40px 20px; text-align: center; border-radius: var(--r); color: var(--muted); }
 
 /* Chi tiết */
-.pd { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; background: #fff; border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
+.pd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; background: #fff; border-radius: 20px; padding: 24px; box-shadow: var(--shadow); }
 .g-main { border-radius: 16px; overflow: hidden; aspect-ratio: 1; background: var(--bg); }
 .g-main img { width: 100%; height: 100%; object-fit: cover; }
 .g-thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; }
@@ -666,3 +666,4 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 @media (max-width: 760px) { .da-ban { font-size: 12.5px; padding: 2px 8px; margin: 3px 0; } }
 .pd-price .tag-hot { position: static; align-self: center; white-space: nowrap; } /* nhãn Flash Sale nằm cạnh giá, không trôi đè lên mô tả */
 .flash .km-grid { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.6) transparent; }
+.gallery, .pd-info { min-width: 0; } /* nhiều ảnh nhỏ thì cuộn ngang trong khung, không đẩy tên + giá ra ngoài */
