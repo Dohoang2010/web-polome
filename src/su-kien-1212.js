@@ -93,7 +93,7 @@ function dayVe(req, res, now = Date.now()) {
   const q = req.originalUrl.indexOf('?'); res.redirect(302, URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
   return true;
 }
-// Trang ưu đãi đang mở lúc này = nơi nút "CT đang giảm giá" dẫn tới: 12.12 → Tháng mua sắm (hết 31/12/2026) → trang hàng giảm giá.
+// Trang ưu đãi đang mở lúc này = nơi nút "Đang giảm giá" dẫn tới: 12.12 → Tháng mua sắm (hết 31/12/2026) → trang hàng giảm giá.
 const URL_SALE = '/san-pham?sale=1';
 const ctUrl = (now = Date.now()) => (now <= END ? URL : now <= END_CN ? URL_CN : URL_SALE);
 // Trang hết hạn (12.12 từ 0h 13/12, Tháng mua sắm từ 0h 1/1): đóng, chuyển hẳn (301) sang trang ưu đãi đang mở.
@@ -120,7 +120,7 @@ router.get(URL, async (req, res, next) => {
 });
 
 // Trang "Chào mừng tháng mua sắm cuối năm" (14/12/2026): cùng giao diện trang 12.12, tự liệt kê chương trình ĐANG chạy.
-// Nút "CT đang giảm giá" trên menu và loạt banner cuối năm dẫn về đây.
+// Nút "Đang giảm giá" trên menu và loạt banner cuối năm dẫn về đây.
 const URL_CN = '/thang-mua-sam', END_CN = Date.parse('2026-12-31T23:59:59+07:00');
 const EV_CN = { crumbB: '🛍️ Tháng mua sắm', crumbT: 'cuối năm', pSmall: 'Chào mừng tháng mua sắm', pBig: 'CUỐI NĂM', pEm: 'Ưu đãi cho cả nhà', hang: 'SALE',
   kicker: 'Chào mừng tháng mua sắm', big: 'CUỐI NĂM', bigTxt: true, slogan: 'Quà tặng & giá tốt đến hết 31/12' };

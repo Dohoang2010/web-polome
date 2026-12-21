@@ -1,4 +1,4 @@
-<% if (site.topbar) { %><div class="topbar"><div class="wrap"><%= site.topbar %></div></div><% } %>
+<% if (site.topbar) { %><div class="topbar"><div class="wrap"><% site.topbar.split(' · ').forEach((x, i, a) => { %><span class="<%= i === 0 && a.length > 3 ? 'tb-1' : '' %>"><%= x %><%= i < a.length - 1 ? ' · ' : '' %></span><% }) %></div></div><% } %>
 <header class="hdr">
   <div class="wrap hdr-in">
     <button class="icon-btn menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -22,7 +22,7 @@
       <% dd('/san-pham?sale=1', 'hot', '🔥 Giảm giá', navProds({ sale: true })) %>
       <a href="/do-chi-so" class="<%= path === '/do-chi-so' ? 'on' : '' %>">📏 Đo chỉ số</a>
       <a href="/cam-nang" class="<%= path.startsWith('/cam-nang') ? 'on' : '' %>">📖 Cẩm nang</a>
-      <a href="<%= locals.ctUrl || '/san-pham?sale=1' %>" class="nav-ct" title="Chương trình đang giảm giá">🏷️ CT đang giảm giá</a>
+      <a href="<%= locals.ctUrl || '/san-pham?sale=1' %>" class="nav-ct" title="Chương trình đang giảm giá">🏷️ Đang giảm giá</a>
       <% } %>
     </div>
   </nav>

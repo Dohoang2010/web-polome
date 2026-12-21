@@ -41,6 +41,17 @@
     b.setAttribute('aria-expanded', mo); b.textContent = mo ? 'Thu gọn ▴' : 'Xem thêm về Polome ▾';
   }));
 
+  // ===== Điện thoại: chân trang bấm mới mở, nút Bộ lọc, đoạn viết dài thu gọn =====
+  $$('.ftr-mo').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', b.closest('div').classList.toggle('mo'))));
+  $$('.loc-nut').forEach(b => b.addEventListener('click', () => { const mo = $('#boLoc').classList.toggle('mo'); b.setAttribute('aria-expanded', mo); }));
+  if (matchMedia('(max-width: 760px)').matches) $$('.cat-intro, .pd-tabs section > .rich').forEach(d => {
+    if (d.scrollHeight < 420) return;
+    d.classList.add('thu-gon');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'xem-them'; b.textContent = 'Xem thêm ▾'; b.setAttribute('aria-expanded', 'false');
+    b.addEventListener('click', () => { const dong = d.classList.toggle('thu-gon'); b.textContent = dong ? 'Xem thêm ▾' : 'Thu gọn ▴'; b.setAttribute('aria-expanded', !dong); if (dong) d.scrollIntoView({ block: 'start' }); });
+    d.after(b);
+  });
+
   // ===== Slider banner =====
   $$('[data-slider]').forEach(sl => {
     const slides = $$('.slide', sl), dots = $$('.dots button', sl); if (slides.length < 2) return;
@@ -159,7 +170,7 @@
   if (co) {
     const render = q => {
       if (!q.lines.length) { location.href = '/gio-hang'; return; }
-      $('.mini-lines', co).innerHTML = q.lines.map(l => `<div class="mini-line"><img src="${esc(l.image)}" alt=""><div>${esc(l.name)}${l.variant ? `<br><span class="muted">${esc(l.variant)}</span>` : ''}<br><span class="muted">× ${l.qty}</span></div><b>${money(l.price * l.qty)}</b></div>`).join('');
+      $('.mini-lines', co).innerHTML = q.lines.map(l => `<div class="mini-line"><img src="${esc(l.image)}" alt=""><div><div class="ml-ten">${esc(l.name)}</div><span class="muted">${l.variant ? esc(l.variant) + ' ' : ''}× ${l.qty}</span></div><b>${money(l.price * l.qty)}</b></div>`).join('');
       $('.sum-rows', co).innerHTML = sumRows(q);
     };
     // Nhớ thông tin giao hàng cho lần sau

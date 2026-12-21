@@ -7,10 +7,14 @@
     <div><h1><%= title %></h1><% if (desc) { %><p class="muted"><%= desc %></p><% } %><p class="muted"><%= data.total %> sản phẩm</p></div>
   </div>
   <div class="list-layout">
-    <aside class="filters">
+    <% const _loc = [opt.min || opt.max, opt.sale, f.state.age.length, f.state.need.length, f.state.brand.length].filter(Boolean).length; %>
+    <aside class="filters" id="boLoc">
       <h3>Danh mục</h3>
+      <div class="loc-dm">
       <a href="/san-pham<%= qs({}) %>" class="<%= !cat ? 'on' : '' %>">Tất cả</a>
       <% cats.forEach(c => { %><a href="/danh-muc/<%= c.slug %><%= qs({}) %>" class="<%= cat && cat.id === c.id ? 'on' : '' %>"><%= c.icon %> <%= c.name %> <small>(<%= c.n %>)</small></a><% }) %>
+      </div>
+      <div class="loc-them">
       <h3>Khoảng giá</h3>
       <% [[0,200000,'Dưới 200K'],[200000,500000,'200K – 500K'],[500000,1000000,'500K – 1 triệu'],[1000000,0,'Trên 1 triệu']].forEach(([a,b,l]) => { %>
         <a href="<%= qs({ min: a || '', max: b || '', page: '' }) %>" class="<%= opt.min === a && opt.max === b && (a || b) ? 'on' : '' %>"><%= l %></a>
@@ -21,10 +25,12 @@
       </form>
       <a href="<%= qs({ sale: opt.sale ? '' : '1', page: '' }) %>" class="<%= opt.sale ? 'on' : '' %>">🔥 Chỉ hàng giảm giá</a>
       <%- f.html.groups %>
+      </div>
     </aside>
     <div>
       <div class="sortbar">
-        <span>Sắp xếp:</span>
+        <button type="button" class="loc-nut" aria-expanded="false" aria-controls="boLoc">☰ Bộ lọc<% if (_loc) { %> (<%= _loc %>)<% } %></button>
+        <span class="sap-xep">Sắp xếp:</span>
         <% [['pop','Nổi bật'],['best','Bán chạy'],['new','Mới nhất'],['price_asc','Giá thấp → cao'],['price_desc','Giá cao → thấp'],['sale','Giảm nhiều']].forEach(([k,l]) => { %>
           <a href="<%= qs({ sort: k === 'pop' ? '' : k, page: '' }) %>" class="<%= opt.sort === k ? 'on' : '' %>"><%= l %></a>
         <% }) %>

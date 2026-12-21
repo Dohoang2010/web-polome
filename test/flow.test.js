@@ -746,7 +746,8 @@ test('Mua nhanh kiểu HCK, chat với shop, khách cũ, flash 0%, thông tin c�
   const card = (await req('GET', '/')).text;
   assert.match(card, /class="card-acts"/);
   assert.match(card, /cskh\/assets\/chat\.js/);
-  assert.match(card, /Hỗ trợ khách hàng/); assert.match(card, /Về Polome Test/);
+  assert.match(card, /class="ftr-mo" aria-expanded="false">Hỗ trợ khách hàng/, 'điện thoại: cột chân trang bấm mới mở');
+  assert.match((await req('GET', '/san-pham')).text, /class="loc-nut"[^>]*>☰ Bộ lọc</); assert.match(card, /Về Polome Test/);
   assert.strictEqual(JSON.parse((await req('GET', '/api/khach-cu?phone=123')).text).found, false);
   const { get } = require('../src/db');
   const o = get('SELECT phone FROM orders ORDER BY id DESC LIMIT 1');
@@ -1010,7 +1011,7 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   await km.dataStore.deleteItem('gift', 't-ngay-thuong'); await km.dataStore.deleteItem('gift', 't-ngay-1212');
 });
 
-test('Trang Tháng mua sắm cuối năm: liệt kê chương trình ĐANG chạy, menu CT đang giảm giá dẫn về đây', async () => {
+test('Trang Tháng mua sắm cuối năm: liệt kê chương trình ĐANG chạy, menu Đang giảm giá dẫn về đây', async () => {
   const ev = require('../src/su-kien-1212'), km = require('../src/khuyen-mai'); await km.ready;
   if (Date.now() > ev.END_CN) { // từ 1/1/2027: trang đóng, nút menu + trang chủ + sitemap không còn nhắc tới
     const r = await fetch(base + ev.URL_CN, { redirect: 'manual' });
@@ -1047,7 +1048,7 @@ test('Trang sản phẩm hiện quà tặng đang chạy của đúng sản ph�
 
 test('Menu: bỏ nút Tra cứu đơn, thay bằng nút Chương trình đang giảm giá', async () => {
   const r = await req('GET', '/san-pham');
-  assert.match(r.text, /class="nav-ct" title="Chương trình đang giảm giá">🏷️ CT đang giảm giá</);
+  assert.match(r.text, /class="nav-ct" title="Chương trình đang giảm giá">🏷️ Đang giảm giá</);
   assert.ok(!r.text.includes('<a href="/tra-cuu-don">Tra cứu đơn</a>'), 'nút Tra cứu đơn đã bỏ khỏi menu');
 });
 
