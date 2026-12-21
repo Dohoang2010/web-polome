@@ -96,8 +96,8 @@
         { k: 'description', t: 'textarea', label: 'Mô tả cho khách (để trống tự viết)' },
       ],
       blank: () => ({ kind: 'amount', scope: 'products', tiers: [{}], giftOptions: [{}] }),
-      cols: ['Chương trình', 'Mốc', 'Thời gian', 'Trạng thái'],
-      row: (x) => [`${esc(x.name)}${x.stack ? ' ' + tag('cộng dồn') : ''}`, x.tiers.map((b) => `${x.kind === 'count' ? b.min + ' ' + esc(x.unit) : money(b.min)} → ${b.qty} ${esc(x.giftName)}`).join('<br>'), `${vnText(x.start)} → ${vnText(x.end)}`, KM.state(x)] },
+      cols: ['Chương trình', 'Thời gian', 'Trạng thái'], // mốc tặng chỉ hiện khi rê chuột vào tên hoặc bấm Sửa
+      row: (x) => [`<span title="${x.tiers.map((b) => `${x.kind === 'count' ? b.min + ' ' + esc(x.unit) : money(b.min)} → ${b.qty} ${esc(x.giftName)}`).join('&#10;')}">${esc(x.name)}</span>${x.stack ? ' ' + tag('cộng dồn') : ''}`, `${vnText(x.start)} → ${vnText(x.end)}`, KM.state(x)] },
 
     { key: 'event', kind: 'event', label: 'Trang sự kiện', title: 'Trang sự kiện / landing riêng', offKey: 'hidden',
       intro: 'Mỗi sự kiện có trang riêng /su-kien/&lt;đường-dẫn&gt;. Trang tự hiện từ ngày "Hiện trang từ", đếm ngược tới giờ bắt đầu rồi giờ kết thúc; hết giờ trang báo đã kết thúc.',
