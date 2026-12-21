@@ -41,7 +41,7 @@ test('Bản nháp ?nhap=1 chỉ quản trị thấy; khách thường thấy b�
   const ov = await gd.readOverrides(req('/?nhap=1', 'qt'));
   assert.equal(ov.source, 'nhap');
   assert.match((await gd.themeCss(req('/?nhap=1', 'qt'))).css, /--primary: #2F6FDB/);
-  assert.match((await gd.themeCss(req('/?nhap=1'))).css, /--primary: #E8552B/);
+  assert.match((await gd.themeCss(req('/?nhap=1'))).css, /--primary: #CC4318/);
   assert.match(await gd.bodyTop(req('/?nhap=1', 'qt')), /BẢN NHÁP/);
 });
 

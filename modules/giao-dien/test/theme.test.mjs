@@ -3,9 +3,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../server/theme.js';
 
-test('Mặc định đúng nhận diện Polome: --primary #E8552B, Montserrat cho cả chữ và tiêu đề', () => {
+test('Mặc định đúng nhận diện Polome: --primary #CC4318, Montserrat cho cả chữ và tiêu đề', () => {
   const css = T.buildCss(T.DEFAULT_THEME);
-  assert.match(css, /--primary: #E8552B;/);
+  assert.match(css, /--primary: #CC4318;/);
   assert.match(css, /--font-body: 'Montserrat'/);
   assert.match(css, /--font-head: 'Montserrat'/);
   assert.match(T.fontHref(T.DEFAULT_THEME), /family=Montserrat.*display=swap/);
@@ -62,7 +62,7 @@ test('Lớp header cho <html> và luật CSS áp trực tiếp theo bộ chọn 
 });
 
 test('Cảnh báo tương phản cho quản trị (không chặn lưu)', () => {
-  const w = T.contrastWarnings(T.normalizeTheme({ mau: { ink: '#CCCCCC' } }));
+  const w = T.contrastWarnings(T.normalizeTheme({ mau: { ink: '#CCCCCC', primary: '#E8552B' } }));
   assert.ok(w.some((x) => /Màu chữ trên nền trang/.test(x)));
   assert.ok(w.some((x) => /--primary-strong/.test(x)));          // #E8552B với chữ trắng < 4.5
 });

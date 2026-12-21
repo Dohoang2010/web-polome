@@ -874,11 +874,17 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
     assert.ok(nav.indexOf('>Tất cả<') < nav.indexOf('class="nav-1212') && nav.indexOf('class="nav-1212') < nav.indexOf('href="/danh-muc/'), 'tab 12.12 đứng ngay sau Tất cả');
     assert.match(home, /class="sub1212"/); // dải 12.12 dưới menu
   }
-  const r = await req('GET', '/12-12');
+  const con = Date.now() <= ev.END; // hết 12/12 → trang đóng, 301 sang trang ưu đãi đang chạy
+  const goi = (url, now) => { const o = {}; const kq = ev.hetHan({ originalUrl: url }, { set() {}, redirect: (s, u) => (o.to = [s, u]) }, now); return [kq, o.to]; };
+  assert.deepStrictEqual(goi('/12-12', ev.END), [false, undefined], 'còn trong ngày → vẫn mở');
+  assert.deepStrictEqual(goi('/12-12?utm_source=fb', ev.END + 1), [true, [301, '/thang-mua-sam?utm_source=fb']]);
+  assert.deepStrictEqual(goi('/1212', Date.parse('2027-01-01T00:00:00+07:00')), [true, [301, '/']]);
+  assert.ok(ev.navOn(ev.END) && !ev.navOn(ev.END + 1), 'tab menu tắt cùng lúc');
+  const r = await req('GET', con ? '/12-12' : '/thang-mua-sam');
   assert.strictEqual(r.status, 200);
-  assert.match(r.text, /Ngày đôi/); assert.match(r.text, /class="ev12-big">12\.12</);
-  if (Date.now() <= ev.END) assert.match(r.text, /data-countdown data-end="2026-12-1\dT/);
-  const bl = await ev.blocks();
+  if (con) { assert.match(r.text, /Ngày đôi/); assert.match(r.text, /class="ev12-big">12\.12</); assert.match(r.text, /data-countdown data-end="2026-12-1\dT/); }
+  else { assert.strictEqual((await req('GET', '/12-12')).status, 301); assert.ok(!home.includes('/12-12'), 'trang chủ không còn link 12.12'); }
+  const bl = con ? await ev.blocks() : await ev.blocks(Date.now(), { s: Date.now(), e: Date.now(), ngaySale: false });
   for (const b of bl) { assert.ok(b.tag && b.head, 'khối có nhãn + tiêu đề'); if (b.products.length) assert.ok(r.text.includes(`data-id="${b.products[0].id}" data-go="1"`)); }
   const tl = [...r.text.matchAll(/class="ev12-ti"><img src="([^"]+)"/g)].map(m => m[1]);
   assert.ok(tl.length <= 6 && new Set(tl).size === tl.length, 'poster: các ô không lặp sản phẩm');
@@ -1056,7 +1062,7 @@ test('Menu xổ ghi giá "Từ" phân loại rẻ nhất như thẻ; trang SP d�
 
 test('Mua nhanh đặt thành công → gửi Pixel Purchase (1 lần / mã đơn), cả đơn gửi lại khi có mạng', async () => {
   const h = await req('GET', '/');
-  assert.match(h.text, /mua-nhanh\.js\?v=9/, 'footer tăng ?v=');
+  assert.match(h.text, /mua-nhanh\.js\?v=10/, 'footer tăng ?v=');
   const ui = (await req('GET', '/mua-nhanh/assets/quick-buy-ui.js')).text;
   const main = (await req('GET', '/mua-nhanh/assets/mua-nhanh.js')).text;
   assert.match(ui, /async function success\(o, items\) \{\n\s+pixelPurchase\(o\.code, o\.total, items\)/, 'khung thành công gọi Purchase');

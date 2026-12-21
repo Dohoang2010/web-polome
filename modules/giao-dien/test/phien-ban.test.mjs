@@ -24,13 +24,13 @@ test('Chưa xuất bản lần nào → bản đang chạy là mặc định, ph
   const { s } = make();
   const p = await s.getPublished('giao-dien');
   assert.equal(p.version, 0);
-  assert.equal(p.data.mau.primary, '#E8552B');
+  assert.equal(p.data.mau.primary, '#CC4318');
 });
 
 test('Lưu nháp không đổi bản đang chạy; xuất bản mới đổi', async () => {
   const { s, published } = make();
   await s.saveDraft('giao-dien', theme('#2F6FDB'), 'Chị A');
-  assert.equal((await s.getPublished('giao-dien')).data.mau.primary, '#E8552B');
+  assert.equal((await s.getPublished('giao-dien')).data.mau.primary, '#CC4318');
   const e = await s.getEditing('giao-dien');
   assert.equal(e.hasDraft, true); assert.equal(e.data.mau.primary, '#2F6FDB'); assert.equal(e.changes, 1);
   const r = await s.publish('giao-dien', 'Chị A', 'Đổi màu xanh');

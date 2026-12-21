@@ -27,7 +27,7 @@ export const COLORS = [
 ];
 
 export const PRESETS = [
-  { t: 'Cam Polome (mặc định)', m: { primary: '#E8552B', secondary: '#2F7D4F', accent: '#F6B93B', ink: '#2A1E17', bg: '#FFF9F3', 'bg-soft': '#FFFFFF' } },
+  { t: 'Cam Polome (mặc định)', m: { primary: '#CC4318', secondary: '#2F7D4F', accent: '#F6B93B', ink: '#2A1E17', bg: '#FFF9F3', 'bg-soft': '#FFFFFF' } },
   { t: 'Xanh lá tự nhiên', m: { primary: '#2E9E5B', secondary: '#0F9488', accent: '#E8A317', ink: '#1C2A22', bg: '#FFFFFF', 'bg-soft': '#F2FBF5' } },
   { t: 'Xanh dương tin cậy', m: { primary: '#2F6FDB', secondary: '#17A398', accent: '#FFB020', ink: '#1C2333', bg: '#FFFFFF', 'bg-soft': '#F3F7FF' } },
   { t: 'Đỏ ấm ngày Tết', m: { primary: '#C8102E', secondary: '#2E7D5B', accent: '#F6B800', ink: '#241A1A', bg: '#FFFFFF', 'bg-soft': '#FFF6F2' } },

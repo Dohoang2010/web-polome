@@ -26,7 +26,7 @@ export function initQuickBuy(cfg, queue) {
 function addButtons() {
   $$('article.card .add-cart[data-id]').forEach((a) => {
     if (a.parentElement.querySelector('.pl-qb-btn')) return;
-    a.insertAdjacentHTML('afterend', `<button type="button" class="pl-qb-btn" data-pl-buy="${esc(a.dataset.id)}" aria-label="Mua nhanh ${esc((a.closest('.card').querySelector('.card-name') || {}).textContent || '')}">⚡ Mua nhanh</button>`);
+    a.insertAdjacentHTML('afterend', `<button type="button" class="pl-qb-btn" data-pl-buy="${esc(a.dataset.id)}" aria-label="Mua nhanh ${esc((a.closest('.card').querySelector('.card-name') || {}).textContent || '')}"><span class="ico">⚡ </span>Mua nhanh</button>`);
   });
   const pb = $('#pBuy');
   if (pb && pb.dataset.id && !pb.hasAttribute('data-pl-buy')) { pb.setAttribute('data-pl-buy', pb.dataset.id); pb.setAttribute('data-pl-from-page', ''); }

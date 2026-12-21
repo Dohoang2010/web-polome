@@ -1,6 +1,6 @@
 <% rows.forEach(row => { %>
 <section class="wrap block">
   <div class="block-hd"><h2><%= row.cat.icon %> <%= row.cat.name %></h2><a href="/danh-muc/<%= row.cat.slug %>">Xem thêm →</a></div>
-  <div class="grid g5"><% row.items.forEach(p => { %><%- include('../partials/card', { p }) %><% }) %></div>
+  <div class="grid g5 home-row"><% row.items.forEach(p => { %><%- include('../partials/card', { p }) %><% }) %></div>
 </section>
 <% }) %>

@@ -11,8 +11,8 @@ const { money } = require('./util');
 const START = Date.parse('2026-12-12T00:00:00+07:00');
 const END = Date.parse('2026-12-12T23:59:59+07:00');
 const URL = '/12-12';
-// Tab 12.12 trên menu: hiện tới hết ngày 13/12
-const navOn = (now = Date.now()) => now < END + 864e5;
+// Tab 12.12 trên menu: tắt cùng lúc trang đóng
+const navOn = (now = Date.now()) => now <= END;
 
 const dm = (ts) => { const d = new Date(Number(ts) + 7 * 36e5); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const dmStr = (s) => { const [, m, d] = String(s).split('-'); return `${Number(d)}/${Number(m)}`; };
@@ -93,10 +93,20 @@ function dayVe(req, res, now = Date.now()) {
   const q = req.originalUrl.indexOf('?'); res.redirect(302, URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
   return true;
 }
-router.get(['/1212', '/12.12'], (req, res) => res.redirect(301, URL));
+// Hết sự kiện (từ 0h 13/12/2026): trang 12.12 đóng, chuyển hẳn (301) sang trang ưu đãi đang chạy, hết tháng 12 thì về trang chủ.
+// Google theo 301 mà bỏ trang cũ khỏi kết quả tìm kiếm; no-cache để năm sau mở lại được. Giữ ?utm_… của link quảng cáo cũ.
+function hetHan(req, res, now = Date.now()) {
+  if (now <= END) return false;
+  const q = req.originalUrl.indexOf('?');
+  res.set('Cache-Control', 'no-cache');
+  res.redirect(301, (now <= END_CN ? URL_CN : '/') + (q < 0 ? '' : req.originalUrl.slice(q)));
+  return true;
+}
+router.get(['/1212', '/12.12'], (req, res) => hetHan(req, res) || res.redirect(301, URL));
 router.get(URL, async (req, res, next) => {
   try {
     const now = Date.now();
+    if (hetHan(req, res, now)) return;
     if (!daXem(req)) ghiNho(res); // đã thấy trang 12.12 → về trang chủ không bị chuyển lại
     const st = now < START ? 'soon' : now <= END ? 'on' : 'ended';
     res.render('su-kien-1212', { title: 'Ngày đôi 12.12 – Sale cuối năm', desc: 'Ngày đôi 12.12 tại Polome: tổng hợp ưu đãi đang chạy – Miến gà, Bò xuyên tiêu, quà tặng.',
@@ -118,4 +128,4 @@ router.get(URL_CN, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-module.exports = { router, navOn, blocks, dayVe, START, END, URL, URL_CN };
+module.exports = { router, navOn, blocks, dayVe, hetHan, START, END, URL, URL_CN };

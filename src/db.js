@@ -103,7 +103,7 @@ const DEFAULT_SETTINGS = {
   hotline: '0393 266 266', email: 'polome.jsc@gmail.com', address: 'Số 2A, đường 3.7/1 khu đô thị Gamuda Yên Sở, Phường Hoàng Mai, Thành phố Hà Nội, Việt Nam', hours: '8:00 – 21:00 (T2 – CN)',
   zalo: '0832144444', facebook: '', tiktok: '', youtube: '', instagram: '',
   topbar: 'Miến gà sấy thăng hoa – nấu 3 phút như quán · Phí ship từ 30K · Thanh toán khi nhận hàng · Đổi trả 7 ngày',
-  ship_fee: 30000, freeship_min: 0, primary: '#E8552B',
+  ship_fee: 30000, freeship_min: 0, primary: '#CC4318',
   seo_title: '', seo_desc: 'Miến gà sấy thăng hoa, đặc sản, đồ ăn vặt và thực phẩm chính hãng. Giao nhanh toàn quốc, thanh toán khi nhận hàng.',
   flash_title: 'Giá sốc hôm nay', flash_end: '', food_title: 'Món ngon nổi bật', food_img: '',
   // Thông tin pháp lý người bán – bắt buộc công khai trên website bán hàng (Luật Thương mại điện tử 2025)

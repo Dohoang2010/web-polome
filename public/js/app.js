@@ -31,6 +31,12 @@
     if (b.dataset.go) location.href = '/gio-hang'; else toast('✓ Đã thêm vào giỏ hàng');
   });
 
+  // ===== Trang chủ điện thoại: mở / thu gọn "Về chúng tôi" =====
+  $$('.vp-toggle').forEach(b => b.addEventListener('click', () => {
+    const mo = b.closest('.vp').classList.toggle('mo');
+    b.setAttribute('aria-expanded', mo); b.textContent = mo ? 'Thu gọn ▴' : 'Xem thêm về Polome ▾';
+  }));
+
   // ===== Slider banner =====
   $$('[data-slider]').forEach(sl => {
     const slides = $$('.slide', sl), dots = $$('.dots button', sl); if (slides.length < 2) return;
