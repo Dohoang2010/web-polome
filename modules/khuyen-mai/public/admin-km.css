@@ -91,3 +91,26 @@ body.km { margin: 0; font: 15px/1.5 'Montserrat', system-ui, sans-serif; color: 
 .km-chon { max-width: 620px; max-height: min(720px, calc(100vh - 32px)); padding: 16px; }
 .km-chon[open] { display: flex; flex-direction: column; } .km-chon > input { flex: none; }
 .km-chon-ds { flex: 1; min-height: 0; overflow-y: auto; margin-top: 10px; border: 1px solid var(--km-line); border-radius: 8px; } .km-chon-ds > p { padding: 16px; margin: 0; text-align: center; }
+
+/* Mã giảm giá kiểu Shopee: ô tạo theo loại, tab trạng thái, tìm kiếm, bảng */
+.km-vc-tao { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.km-vc-tao > div { display: flex; flex-direction: column; border: 1px solid var(--km-line); border-radius: 8px; padding: 14px 16px; }
+.km-vc-tao b { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; } .km-vc-tao svg { width: 20px; height: 20px; color: var(--km-p); flex: none; }
+.km-vc-tao p { flex: 1; margin: 6px 0 12px; font-size: 13.5px; color: var(--km-ink-2); } .km-vc-tao .km-btn { align-self: flex-end; min-width: 76px; }
+.km .km-btn--vien, .km a.km-btn--vien { background: #fff; color: var(--km-p-d); border: 1px solid var(--km-p-d); } .km .km-btn--vien:hover { background: var(--km-p-l); }
+#kmBody .km-vc-tabs { display: flex !important; margin: 0 0 14px; }
+.km-vc-tabs button { flex: none; padding: 10px 14px; min-height: 44px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-weight: 600; color: var(--km-ink-2); cursor: pointer; white-space: nowrap; }
+.km-vc-tabs button small { color: var(--km-muted); font-weight: 500; } .km-vc-tabs button[aria-pressed="true"] { color: var(--km-p-d); border-bottom-color: var(--km-p); }
+.km-vc-tim { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.km .km-vc-tim select, .km .km-vc-tim input[type=search] { width: auto; margin: 0; } .km .km-vc-tim input[type=search] { flex: 1 1 180px; max-width: 340px; }
+.km table.km-vc { font-size: 13.5px; } .km .km-vc th { background: var(--km-bg); text-transform: none; font-size: 12.5px; letter-spacing: 0; }
+.km-vc-ten { display: flex; gap: 10px; min-width: 170px; } .km-vc-ten i { flex: none; width: 48px; height: 48px; border-radius: 4px; display: grid; place-items: center; background: var(--km-p-d); color: #fff; font-style: normal; font-weight: 700; font-size: 18px; }
+.km-vc-ten b { display: block; font-weight: 600; margin-top: 3px; } .km-vc-ten small { color: var(--km-ink-2); }
+.km-vc td[data-nhan="Thời gian"] > div { white-space: nowrap; font-size: 13px; }
+.km-vc-viec > div { display: grid; grid-template-columns: auto auto; gap: 2px 12px; justify-content: start; }
+.km-vc-viec a, .km-vc-viec button { display: block; padding: 3px 0; border: 0; background: none; font: inherit; color: #1F5FBF; text-decoration: none; cursor: pointer; white-space: nowrap; text-align: left; } .km-vc-viec :is(a, button):hover { text-decoration: underline; }
+@media (max-width: 640px) {
+  .km-vc thead { display: none; } .km-vc, .km-vc tbody, .km-vc tr { display: block; } .km .km-vc tr { border-bottom: 1px solid var(--km-line); padding: 10px 0; }
+  .km .km-vc td:nth-child(n) { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border: 0; text-align: right; } .km .km-vc td:first-child { text-align: left; padding-bottom: 8px; }
+  .km-vc td[data-nhan]::before { content: attr(data-nhan); color: var(--km-muted); text-align: left; flex: none; } .km-vc-viec > div { display: flex; flex-wrap: wrap; gap: 4px 18px; } .km-vc-viec a, .km-vc-viec button { padding: 9px 0; }
+}

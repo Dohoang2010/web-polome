@@ -329,6 +329,13 @@ test('Bảng chọn ngày giờ có ở mọi trang quản trị có ô ngày gi
   assert.ok(all.products.length && all.products.every(p => 'image' in p && 'short' in p));
 });
 
+test('Đơn hàng: lọc theo mã giảm giá đã dùng', async () => {
+  const code = get("SELECT code FROM orders WHERE coupon = 'GIAM50K'").code;
+  const co = (await req('GET', '/admin/orders?days=&ma=giam50k', { who: 'adm' })).text;
+  assert.ok(co.includes(code)); assert.match(co, /Đang xem đơn dùng mã/); assert.match(co, /ma=giam50k/, 'chuyển trang vẫn giữ bộ lọc');
+  assert.ok(!(await req('GET', '/admin/orders?days=&ma=KHONGCO', { who: 'adm' })).text.includes(code));
+});
+
 test('Gói 09: mã cũ đã chuyển sang, flash sale có giờ thật áp vào thẻ + giỏ, trả lượt khi huỷ', async () => {
   const all = JSON.parse((await req('GET', '/api/khuyen-mai/admin/all', { who: 'adm' })).text);
   assert.ok(JSON.stringify(all).includes('POLOME10'), 'mã cũ đã chuyển sang');

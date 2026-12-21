@@ -57,24 +57,21 @@
       cols: ['Combo', 'Gồm', 'Giá lẻ → combo', 'Trạng thái'],
       row: (x) => { const le = retail(x); return [esc(x.name), x.items.map((i) => `${i.qty} × ${esc(KM.pname(i.productId))}`).join('<br>'), `${money(le)} → <b>${money(x.price)}</b>${le > x.price ? '' : '<br>' + tag('Không rẻ hơn giá lẻ', 'km-tag--wait')}`, KM.state(x)]; } },
 
-    { key: 'coupon', kind: 'coupon', label: 'Mã giảm giá', title: 'Mã giảm giá', idOf: (x) => x.code,
+    { key: 'coupon', kind: 'coupon', label: 'Mã giảm giá', title: 'Mã giảm giá', idOf: (x) => x.code, list: listMa,
       intro: 'Mỗi đơn dùng 1 mã. Mã riêng tư không hiện công khai, chỉ ai có mã mới dùng được. Mã miễn phí ship công khai, không giới hạn lượt sẽ tự áp khi đơn đủ điều kiện.',
       fields: [
         { k: 'code', label: 'Mã khách gõ', help: 'Chữ và số, 3–20 ký tự. Đổi mã = tạo mã mới.' }, { k: 'name', label: 'Tên (chỉ quản trị thấy)' },
-        { k: 'scope', t: 'select', label: 'Loại', opts: [['shop', 'Toàn shop'], ['product', 'Theo sản phẩm'], ['private', 'Riêng tư (không hiện công khai)']] },
         { k: 'type', t: 'select', label: 'Kiểu giảm', opts: [['percent', 'Giảm %'], ['fixed', 'Giảm số tiền'], ['ship', 'Miễn phí giao hàng']] },
         { k: 'value', t: 'number', label: 'Mức giảm (% hoặc đ)', min: 0 }, { k: 'max', t: 'number', label: 'Giảm tối đa (đ, mã %)', min: 0, step: 1000 },
         { k: 'min', t: 'number', label: 'Đơn tối thiểu (đ)', min: 0, step: 1000 },
         { k: 'start', t: 'datetime', label: 'Bắt đầu' }, { k: 'end', t: 'datetime', label: 'Hết hạn' },
         { k: 'totalLimit', t: 'number', label: 'Tổng lượt dùng (0 = không giới hạn)', min: 0, step: 1 },
         { k: 'oncePerCustomer', t: 'check', label: 'Mỗi số điện thoại dùng 1 lần' }, { k: 'firstOrderOnly', t: 'check', label: 'Chỉ cho đơn đầu tiên' }, OFF,
-        { k: 'products', t: 'products', label: 'Sản phẩm áp dụng (chỉ cho mã theo sản phẩm)' },
+        { k: 'products', t: 'products', label: 'Sản phẩm áp dụng' },
         { k: 'description', t: 'textarea', label: 'Mô tả hiện cho khách' },
       ],
       blank: () => ({ scope: 'shop', type: 'percent' }),
-      cols: ['Mã', 'Giảm', 'Loại', 'Đã dùng', 'Hạn', 'Trạng thái'],
-      row: (x) => [`<b>${esc(x.code)}</b>${x.name ? `<br><span class="km-muted">${esc(x.name)}</span>` : ''}`, esc(cText(x)),
-        { shop: 'Toàn shop', product: 'Theo sản phẩm', private: 'Riêng tư' }[x.scope], `${x.used || 0}${x.totalLimit ? ' / ' + x.totalLimit : ''}`, `${vnText(x.start)} → ${vnText(x.end)}`, KM.state(x)] },
+    },
 
     { key: 'gift', kind: 'gift', label: 'Quà tặng', title: 'Chương trình quà tặng',
       intro: 'Theo tiền (vd đơn từ 1.000.000đ tặng 1 hộp) hoặc theo số lượng (vd 1 thùng tặng 5 gói, 2 thùng tặng 10). Các chương trình không cộng dồn: web lấy chương trình có quà giá trị cao nhất, trừ chương trình đánh dấu "cộng dồn".',
@@ -132,25 +129,81 @@
         <a class="km-btn km-btn--light km-btn--sm" href="#/${d.key}/sua/${encodeURIComponent(idOf(d, x))}">Sửa</a>
         <button class="km-btn km-btn--light km-btn--sm" data-off="${esc(idOf(d, x))}" data-v="${x[d.offKey || 'off'] ? 0 : 1}">${x[d.offKey || 'off'] ? (d.offKey ? 'Hiện' : 'Bật') : (d.offKey ? 'Ẩn' : 'Tắt')}</button>
         <button class="km-btn km-btn--light km-btn--sm" data-del="${esc(idOf(d, x))}">Xoá</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : KM.empty('Chưa có mục nào', KM.canEdit ? 'Bấm "Tạo mới" để thêm.' : '')}</div>`;
-    body.onclick = async (e) => {
+    body.onclick = thaoTac(d);
+  }
+  /** Nút Tắt/Bật và Xoá trong danh sách. */
+  const thaoTac = (d) => async (e) => {
       const off = e.target.closest('[data-off]'), del = e.target.closest('[data-del]');
       if (off && await KM.run(`/${d.kind}/${encodeURIComponent(off.dataset.off)}/off`, { off: off.dataset.v === '1' }, 'Đã lưu')) KM.refresh();
       if (del && await KM.ask({ title: 'Xoá mục này?', html: `<p>${esc(del.dataset.del)} sẽ bị xoá hẳn. Muốn tạm dừng thì bấm "Tắt" thay vì xoá.</p>`, ok: 'Xoá', danger: true })
         && await KM.run(`/${d.kind}/${encodeURIComponent(del.dataset.del)}/delete`, {}, 'Đã xoá')) KM.refresh();
+  };
+
+  // ---------- Mã giảm giá: ô tạo theo loại + tab trạng thái + tìm kiếm + bảng (kiểu Shopee) ----------
+  const LOAI_MA = {
+    shop: ['Voucher toàn Shop', 'Áp dụng cho tất cả sản phẩm trong shop', '<path d="M3 4h18l1 6a3 3 0 0 1-2 2.8V20H4v-7.2A3 3 0 0 1 2 10l1-6Z"/>'],
+    product: ['Voucher sản phẩm', 'Chỉ áp dụng cho những sản phẩm shop chọn', '<path d="M8 7a4 4 0 0 1 8 0h4l1 14H3L4 7h4Zm2 0h4a2 2 0 0 0-4 0Z" fill-rule="evenodd"/>'],
+    private: ['Voucher riêng tư', 'Không hiện trên web, chỉ khách được shop gửi mã mới dùng được', '<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4V5Z"/>'],
+  };
+  const TAB_MA = [['', 'Tất cả'], ['on', 'Đang diễn ra'], ['wait', 'Sắp diễn ra'], ['end', 'Đã kết thúc'], ['off', 'Đã tắt']];
+  const MA_MOI_TRANG = 10;
+  let locMa = { st: '', theo: 'name', q: '', trang: 1 };
+  function listMa(d, body) {
+    const tat = listOf(d).slice().sort((a, b) => (b.start || 0) - (a.start || 0));
+    const dem = (k) => tat.filter((x) => !k || KM.stateKey(x) === k).length;
+    body.innerHTML = `${KM.canEdit ? `<div class="km-card"><h2>Tạo voucher</h2><p class="km-muted km-small" style="margin:-6px 0 12px">Chọn loại mã muốn tạo. Mỗi đơn chỉ dùng được 1 mã.</p>
+      <div class="km-vc-tao">${Object.entries(LOAI_MA).map(([k, [ten, mo, hinh]]) => `<div><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${hinh}</svg>${ten}</b><p>${mo}</p><a class="km-btn km-btn--vien" href="#/coupon/moi-${k}" aria-label="Tạo ${ten}">Tạo</a></div>`).join('')}</div></div>` : ''}
+      <div class="km-card"><h2>Danh sách mã giảm giá</h2>
+      <div class="km-tabs km-vc-tabs" role="group" aria-label="Lọc theo trạng thái">${TAB_MA.map(([k, t]) => `<button type="button" data-st="${k}" aria-pressed="${locMa.st === k}">${t} <small>${dem(k)}</small></button>`).join('')}</div>
+      <form class="km-vc-tim"><span class="km-lab">Tìm kiếm</span><select aria-label="Tìm theo"><option value="name">Tên voucher</option><option value="code" ${locMa.theo === 'code' ? 'selected' : ''}>Mã voucher</option></select><input type="search" value="${esc(locMa.q)}" placeholder="Nhập để tìm…" aria-label="Nội dung cần tìm"><button class="km-btn km-btn--vien">Tìm</button></form>
+      <div id="vcBang"></div></div>`;
+    const ve = () => {
+      const q = KM.timSP(locMa.q.trim());
+      const ds = tat.filter((x) => (!locMa.st || KM.stateKey(x) === locMa.st) && (!q || KM.timSP(locMa.theo === 'code' ? x.code : x.name).includes(q)));
+      const so = Math.max(1, Math.ceil(ds.length / MA_MOI_TRANG)); locMa.trang = Math.min(so, locMa.trang);
+      KM.$('#vcBang').innerHTML = !ds.length ? KM.empty(tat.length ? 'Không có mã nào phù hợp' : 'Chưa có mã giảm giá nào') : `<div class="km-tbl"><table class="km-vc"><thead><tr><th>Tên voucher | Mã</th><th>Loại mã</th><th>Sản phẩm áp dụng</th><th>Người mua</th><th>Giảm giá</th><th>Lượt tối đa</th><th>Đã dùng</th><th>Thời gian</th><th>Thao tác</th></tr></thead><tbody>${ds.slice((locMa.trang - 1) * MA_MOI_TRANG, locMa.trang * MA_MOI_TRANG).map(dongMa).join('')}</tbody></table></div>
+        ${so > 1 ? `<div class="km-btns" style="align-items:center"><span class="km-muted km-small">${ds.length} mã</span>${Array.from({ length: so }, (_, i) => `<button type="button" class="km-btn km-btn--sm ${i + 1 === locMa.trang ? '' : 'km-btn--light'}" data-trang="${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}`;
     };
+    const f = KM.$('.km-vc-tim', body), tim = () => { locMa.theo = KM.$('select', f).value; locMa.q = KM.$('input', f).value; locMa.trang = 1; ve(); };
+    f.onsubmit = (e) => { e.preventDefault(); tim(); }; f.oninput = tim;
+    const chung = thaoTac(d);
+    body.onclick = (e) => {
+      const st = e.target.closest('[data-st]'), tr = e.target.closest('[data-trang]');
+      if (st) { locMa.st = st.dataset.st; locMa.trang = 1; KM.$$('[data-st]', body).forEach((b) => b.setAttribute('aria-pressed', b === st)); return ve(); }
+      if (tr) { locMa.trang = Number(tr.dataset.trang); return ve(); }
+      return chung(e);
+    };
+    ve();
+  }
+  function dongMa(x) {
+    const id = encodeURIComponent(x.code), o = (nhan, html) => `<td data-nhan="${nhan}"><div>${html}</div></td>`;
+    return `<tr><td><div class="km-vc-ten"><i aria-hidden="true">${x.type === 'ship' ? 'Ship' : x.type === 'percent' ? '%' : '₫'}</i><span>${KM.state(x)}<b>${esc(x.name || x.code)}</b><small>Mã: ${esc(x.code)}</small></span></div></td>
+      ${o('Loại mã', LOAI_MA[x.scope][0])}${o('Áp dụng', x.scope === 'product' ? `<span title="${esc((x.products || []).map(KM.pname).join('\n'))}">${(x.products || []).length} sản phẩm</span>` : 'Tất cả sản phẩm')}
+      ${o('Người mua', (x.firstOrderOnly ? 'Khách mua lần đầu' : 'Tất cả') + (x.oncePerCustomer ? '<br><small class="km-muted">mỗi SĐT 1 lần</small>' : ''))}
+      ${o('Giảm giá', `<b>${esc(cText(x))}</b>${x.min ? `<br><small class="km-muted">đơn từ ${money(x.min)}</small>` : ''}`)}
+      ${o('Lượt tối đa', x.totalLimit ? x.totalLimit.toLocaleString('vi-VN') : 'Không giới hạn')}${o('Đã dùng', x.used || 0)}
+      ${o('Thời gian', x.start == null && x.end == null ? 'Không thời hạn' : `${x.start == null ? 'Ngay' : vnText(x.start)} –<br>${x.end == null ? 'không hết hạn' : vnText(x.end)}`)}
+      <td class="km-vc-viec"><div>${KM.canEdit ? `<a href="#/coupon/sua/${id}">Sửa</a>` : ''}<a href="/admin/orders?days=&ma=${id}">Đơn hàng</a>${KM.canEdit ? `<a href="#/coupon/sao-chep/${id}">Sao chép</a><button type="button" data-off="${esc(x.code)}" data-v="${x.off ? 0 : 1}">${x.off ? 'Bật' : 'Tắt'}</button><button type="button" data-del="${esc(x.code)}">Xoá</button>` : ''}</div></td></tr>`;
   }
 
-  function form(d, body, id) {
+  function form(d, body, id, mau) {
     const cur = id ? listOf(d).find((x) => String(idOf(d, x)) === id) : null;
     if (id && !cur) { body.innerHTML = `<div class="km-card">${KM.empty('Không thấy mục này')}</div>`; return; }
-    const v = cur || d.blank();
-    body.innerHTML = `<div class="km-card"><div class="km-head"><h2>${cur ? 'Sửa' : 'Tạo'} ${esc(d.title.toLowerCase())}</h2><a href="#/${d.key}">← Danh sách</a></div>
-      <p class="km-note">${d.intro}</p><form id="kmForm" novalidate>${KM.formHtml(d.fields, v)}
+    const v = cur || mau || d.blank(), ma = d.kind === 'coupon';
+    const fields = ma && v.scope !== 'product' ? d.fields.filter((f) => f.k !== 'products') : d.fields;
+    const ten = ma ? LOAI_MA[v.scope][0] : d.title;
+    body.innerHTML = `<div class="km-card"><div class="km-head"><h2>${cur ? 'Sửa' : mau && mau.saoChep ? 'Sao chép' : 'Tạo'} ${esc(ten[0].toLowerCase() + ten.slice(1))}</h2><a href="#/${d.key}">← Danh sách</a></div>
+      <p class="km-note">${d.intro}</p><form id="kmForm" novalidate>${KM.formHtml(fields, v)}
       <div class="km-btns"><button class="km-btn" type="submit">Lưu</button><a class="km-btn km-btn--light" href="#/${d.key}">Huỷ</a></div></form></div>`;
     body.onclick = null;
     KM.$('#kmForm').onsubmit = async (e) => {
       e.preventDefault();
-      const data = KM.collect(e.target, d.fields);
+      const data = KM.collect(e.target, fields);
+      if (ma) {
+        data.scope = v.scope;
+        const code = String(data.code).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20);
+        if ((!cur || code !== cur.code) && listOf(d).some((x) => x.code === code)) return KM.toast(`Mã ${code} đã có rồi, chọn mã khác`, true); // khỏi ghi đè mã cũ
+      }
       if (cur && d.kind !== 'coupon') data.id = cur.id;
       const r = await KM.run('/' + d.kind, data, 'Đã lưu');
       if (r) KM.go('#/' + d.key);
@@ -159,7 +212,9 @@
 
   DEFS.forEach((d) => KM.tab(d.key, d.label, (body, sub) => {
     if (sub === 'moi') return form(d, body, null);
+    if (d.kind === 'coupon' && LOAI_MA[sub.replace('moi-', '')]) return form(d, body, null, { ...d.blank(), scope: sub.replace('moi-', '') });
+    if (sub.startsWith('sao-chep/')) { const x = listOf(d).find((y) => String(idOf(d, y)) === decodeURIComponent(sub.slice(9))); if (x) return form(d, body, null, { ...x, code: '', off: false, saoChep: true }); }
     if (sub.startsWith('sua/')) return form(d, body, decodeURIComponent(sub.slice(4)));
-    return list(d, body);
+    return (d.list || list)(d, body);
   }));
 })();

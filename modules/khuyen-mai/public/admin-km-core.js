@@ -27,19 +27,20 @@
   const tag = (label, cls = '') => `<span class="km-tag ${cls}">${esc(label)}</span>`;
   const empty = (title, sub = '') => `<div class="km-empty"><b>${esc(title)}</b>${sub ? `<br><span class="km-small">${sub}</span>` : ''}</div>`;
 
+  const khongDau = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+
   // ---------- Dữ liệu ----------
   const KM = { $, $$, esc, money, vnInput, vnText, api, run, toast, ask, tag, empty, data: null, canEdit: false };
   KM.load = async () => { const r = await api('/all'); if (!r.ok) throw new Error(r.msg || 'Không tải được dữ liệu'); KM.data = r; KM.canEdit = !!r.canEdit; KM.t0 = Date.now(); return r; };
   KM.now = () => (KM.data ? KM.data.now + (Date.now() - KM.t0) : Date.now());
   KM.product = (id) => (KM.data.products || []).find((p) => Number(p.id) === Number(id));
+  KM.timSP = khongDau;
   KM.pname = (id) => { const p = KM.product(id); return p ? p.name : `#${id} (không thấy)`; };
   /** Trạng thái theo giờ: tắt / sắp / đang / đã kết thúc. */
+  KM.stateKey = (x, offKey = 'off') => { const n = KM.now(); return x[offKey] ? 'off' : x.start != null && n < x.start ? 'wait' : x.end != null && n >= x.end ? 'end' : 'on'; };
   KM.state = (x, offKey = 'off') => {
-    const n = KM.now();
-    if (x[offKey]) return tag(offKey === 'hidden' ? 'Đang ẩn' : 'Đã tắt', 'km-tag--off');
-    if (x.start != null && n < x.start) return tag('Sắp diễn ra', 'km-tag--wait');
-    if (x.end != null && n >= x.end) return tag('Đã kết thúc', 'km-tag--off');
-    return tag('Đang diễn ra', 'km-tag--on');
+    const k = KM.stateKey(x, offKey);
+    return tag({ off: offKey === 'hidden' ? 'Đang ẩn' : 'Đã tắt', wait: 'Sắp diễn ra', end: 'Đã kết thúc', on: 'Đang diễn ra' }[k], 'km-tag--' + (k === 'end' ? 'off' : k));
   };
 
   // ---------- Bộ dựng form ----------
@@ -47,7 +48,6 @@
   // t: text | number | datetime | time | textarea | lines | select | check | products | product | variant | rows
   const REG = {}; let regN = 0;
   const optsOf = (f) => (typeof f.opts === 'function' ? f.opts() : f.opts || []);
-  const khongDau = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
   const anh = (p) => `<img src="${esc(p.image || '/img/no-image.svg')}" alt="" width="40" height="40" loading="lazy">`;
   /** Dòng sản phẩm trong danh sách chọn: ảnh + tên ngắn + giá. */
   const spHtml = (p, nhan = '') => `${anh(p)}<span class="km-sp-ten"><b>${esc(p.short || p.name)}</b><small>${money(p.price)}${p.hidden ? ' · đang ẩn' : ''}${nhan}</small></span>`;

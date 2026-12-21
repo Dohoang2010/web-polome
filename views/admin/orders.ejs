@@ -1,4 +1,4 @@
-<% const qs = o => '?' + new URLSearchParams({ st, q, days, page: 1, ...o }).toString(); %>
+<% const qs = o => '?' + new URLSearchParams({ st, q, days, ...(ma ? { ma } : {}), page: 1, ...o }).toString(); %>
 <%- include('_head', { actions: '<a class="btn btn-light" href="/admin/crm">🔌 Kết nối CRM</a><a class="btn btn-light" href="/admin/orders/export' + qs({}) + '">⬇ Xuất Excel</a>' }) %>
 <div class="kpis">
   <div class="kpi"><span>Đơn trong kỳ</span><b><%= stats.n %></b><small><%= days ? days + ' ngày gần nhất' : 'toàn thời gian' %></small></div>
@@ -9,7 +9,9 @@
   <a class="kpi" href="<%= qs({ st: 'cancelled' }) %>"><span>Huỷ</span><b style="color:var(--red)"><%= stats.cancelled %></b><small>&nbsp;</small></a>
 </div>
 <div class="card">
+  <% if (ma) { %><p style="margin:0 0 12px">Đang xem đơn dùng mã <b><%= ma %></b> · <a href="/admin/orders" style="color:var(--p)">Xem mọi đơn</a></p><% } %>
   <form class="toolbar" style="padding:0 0 12px">
+    <% if (ma) { %><input type="hidden" name="ma" value="<%= ma %>"><% } %>
     <input name="q" value="<%= q %>" placeholder="Tìm mã đơn, tên khách, số điện thoại…" style="flex:3">
     <select name="st" onchange="this.form.submit()"><option value="">Mọi trạng thái</option><% Object.keys(STATUS).forEach(k => { %><option value="<%= k %>" <%= st === k ? 'selected' : '' %>><%= STATUS[k] %></option><% }) %></select>
     <select name="days" onchange="this.form.submit()"><% [['7','7 ngày'],['30','30 ngày'],['90','90 ngày'],['','Tất cả']].forEach(([v, l]) => { %><option value="<%= v %>" <%= String(days || '') === v ? 'selected' : '' %>><%= l %></option><% }) %></select>

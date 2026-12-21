@@ -190,7 +190,9 @@ function orderFilter(req) {
   const kw = [...w], ka = [...a]; // điều kiện kỳ (cho thẻ số liệu)
   if (q) { w.push('(code LIKE ? OR phone LIKE ? OR name LIKE ?)'); a.push(`%${q}%`, `%${q}%`, `%${q}%`); }
   if (st) { w.push('status = ?'); a.push(st); }
-  return { q, st, days, where: w.join(' AND '), a, kwhere: kw.join(' AND '), ka };
+  const ma = String(req.query.ma || '').trim().slice(0, 40); // đơn đã dùng 1 mã giảm giá (nút "Đơn hàng" ở Mã giảm giá)
+  if (ma) { w.push('UPPER(coupon) = UPPER(?)'); a.push(ma); }
+  return { q, st, ma, days, where: w.join(' AND '), a, kwhere: kw.join(' AND '), ka };
 }
 r.get('/don/:code', need('orders'), (req, res, next) => { const o = get('SELECT id FROM orders WHERE code = ?', String(req.params.code).toUpperCase()); o ? res.redirect('/admin/orders/' + o.id) : next(); });
 r.get('/orders/export', need('orders'), (req, res) => {
@@ -200,14 +202,14 @@ r.get('/orders/export', need('orders'), (req, res) => {
     rows.map(o => [o.code, o.created_at, o.name, o.phone, o.province, o.address, o.items, o.subtotal, o.discount, o.coupon, o.shipping, o.total, o.payment, shop.STATUS[o.status], o.note, o.admin_note]));
 });
 r.get('/orders', need('orders'), (req, res) => {
-  const { q, st, days, where, a, kwhere, ka } = orderFilter(req);
+  const { q, st, ma, days, where, a, kwhere, ka } = orderFilter(req);
   const total = get(`SELECT COUNT(*) n, COALESCE(SUM(total),0) s FROM orders WHERE ${where}`, ...a);
   const per = MOI_TRANG, pages = Math.max(1, Math.ceil(total.n / per)), page = Math.min(pages, Math.max(1, int(req.query.page, 1)));
   const stats = get(`SELECT COUNT(*) n, COALESCE(SUM(CASE WHEN status != 'cancelled' THEN total END), 0) revenue,
     SUM(status = 'pending') pending, SUM(status = 'shipping') shipping, SUM(status = 'done') done, SUM(status = 'cancelled') cancelled FROM orders WHERE ${kwhere}`, ...ka);
   const w = where; // giữ tên biến cũ cho truy vấn dưới
   res.render('admin/orders', {
-    title: 'Đơn hàng', q, st, days, stats, page, pages, per, total,
+    title: 'Đơn hàng', q, st, ma, days, stats, page, pages, per, total,
     items: all(`SELECT o.*, (SELECT SUM(qty) FROM order_items WHERE order_id = o.id) qty FROM orders o WHERE ${w} ORDER BY id DESC LIMIT ? OFFSET ?`, ...a, per, (page - 1) * per),
     counts: all('SELECT status, COUNT(*) n FROM orders GROUP BY status'),
   });
