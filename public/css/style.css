@@ -542,10 +542,10 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
   .ftr p { line-height: 1.6; margin: 10px 0; }
 }
 
-/* Ảnh món thật trên thẻ Food: rê chuột thì hiện, màn cảm ứng / điện thoại hiện sẵn */
+/* Ảnh món thật trên thẻ Food: rê chuột thì hiện; màn cảm ứng / điện thoại chỉ hiện ảnh bìa (chủ shop yêu cầu 21/12/2026) */
 .card-img img.mon { position: absolute; inset: 0; opacity: 0; transition: opacity .3s, transform .35s; }
 .card:hover .card-img img.mon, .card-img:focus-visible img.mon { opacity: 1; }
-@media (hover: none), (max-width: 760px) { .card-img img.mon { opacity: 1; } }
+@media (hover: none), (max-width: 760px) { .card-img img.mon { display: none; } .card-img .tag-hot { font-size: 10px; padding: 2px 7px; left: 6px; bottom: 6px; } .card-img .tag-off { font-size: 11px; padding: 2px 7px; } }
 /* Giá mua nhiều */
 .price.big b small { font-size: 15px; font-weight: 600; }
 .deal { display: inline-block; margin: 8px 0 14px; padding: 7px 12px; border-radius: 10px; background: #FFF3D6; color: var(--ink); font-size: 14px; } .deal b { color: var(--primary-d); }
