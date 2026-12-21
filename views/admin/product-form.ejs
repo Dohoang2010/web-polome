@@ -83,8 +83,9 @@
       <p class="hint">Giá gốc lớn hơn giá bán → hiện % giảm và vào mục “Giá sốc”. Nếu có phân loại, giá lấy theo phân loại đầu tiên.</p>
       <div class="row2">
         <label>Tồn kho<input name="stock" type="number" value="<%= p.stock ?? 0 %>"></label>
-        <label>Đã bán<input name="sold" type="number" value="<%= p.sold || 0 %>"></label>
+        <label>Đã bán ngoài web<input name="sold_ngoai" type="number" min="0" value="<%= p.sold_ngoai || 0 %>"></label>
       </div>
+      <p class="hint">Đã bán ngoài web: tổng số đã bán thật theo sổ của shop (cửa hàng, Zalo, sàn…). Khách thấy “Đã bán” = số này + <%= p.sold || 0 %> đã bán trên web; từ 10 trở lên mới hiện.</p>
       <label>Độ ưu tiên hiển thị<input name="priority" type="number" value="<%= p.priority || 0 %>"></label>
       <p class="hint">Số càng lớn càng lên đầu. Sản phẩm ưu tiên cao nhất (≥100) được làm <b>sản phẩm chủ lực</b> trên trang chủ.</p>
       <label class="check"><input type="checkbox" name="featured" <%= p.featured ? 'checked' : '' %>> ⭐ Sản phẩm nổi bật</label>

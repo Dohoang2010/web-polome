@@ -264,6 +264,19 @@ test('4 danh mục chính; link danh mục cũ chuyển sang danh mục mới', 
   assert.strictEqual((await req('GET', '/danh-muc/cho-me')).location, '/danh-muc/my-pham');
 });
 
+test('Đã bán = đơn web + số bán ngoài web điền trong quản trị; lưu sản phẩm không làm mất số đơn web', async () => {
+  const { get, run } = require('../src/db');
+  const p = get('SELECT * FROM products WHERE priority = 100'); run('UPDATE products SET sold = 14 WHERE id = ?', p.id);
+  const dat = async so => JSON.parse((await req('POST', `/admin/products/${p.id}/da-ban`, { body: { so }, who: 'adm' })).text);
+  assert.deepStrictEqual(await dat('1250'), { ok: true, web: 14, ngoai: 1250, tong: 1264 });
+  assert.match((await req('GET', '/san-pham/' + p.slug)).text, /Đã bán 1\.264/); assert.match((await req('GET', '/san-pham')).text, /Đã bán 1\.264/);
+  assert.match((await req('GET', '/admin/products', { who: 'adm' })).text, new RegExp(`value="1250" data-ban="${p.id}"`));
+  assert.strictEqual((await dat('-5')).ngoai, 0);
+  assert.notStrictEqual((await req('POST', `/admin/products/${p.id}/da-ban`, { body: { so: 9 } })).status, 200, 'khách không sửa được');
+  assert.strictEqual(get('SELECT sold_ngoai s FROM products WHERE id = ?', p.id).s, 0);
+  run('UPDATE products SET sold = ? WHERE id = ?', p.sold, p.id);
+});
+
 test('Trang chủ gọn: ảnh có số phiên bản, không có khối Bán chạy khi chưa có đơn', async () => {
   const { run } = require('../src/db');
   run('UPDATE products SET sold = 0');

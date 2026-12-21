@@ -113,13 +113,13 @@ r.get('/products', need('products'), (req, res) => {
   res.render('admin/products', { title: 'Sản phẩm', cats: all('SELECT * FROM categories ORDER BY sort'), ...ds, items: ds.items.slice((page - 1) * MOI_TRANG, page * MOI_TRANG), total, page, pages, per: MOI_TRANG });
 });
 r.get('/products/export', need('products'), (req, res) => csv(res, 'san-pham',
-  ['ID', 'Mã SKU', 'Tên sản phẩm', 'Danh mục', 'Giá bán', 'Giá gốc', 'Tồn kho', 'Đã bán', 'Phân loại', 'Hiển thị', 'Đường dẫn'],
-  productList(req).items.map(p => [p.id, p.sku, p.name, p.cat_name, p.price, p.old_price, p.stock, p.sold, p.variants.map(v => `${v.label}: ${v.price}`).join(' | '), p.active ? 'Có' : 'Ẩn', '/san-pham/' + p.slug])));
+  ['ID', 'Mã SKU', 'Tên sản phẩm', 'Danh mục', 'Giá bán', 'Giá gốc', 'Tồn kho', 'Đã bán trên web', 'Đã bán ngoài web', 'Phân loại', 'Hiển thị', 'Đường dẫn'],
+  productList(req).items.map(p => [p.id, p.sku, p.name, p.cat_name, p.price, p.old_price, p.stock, p.sold, p.sold_ngoai, p.variants.map(v => `${v.label}: ${v.price}`).join(' | '), p.active ? 'Có' : 'Ẩn', '/san-pham/' + p.slug])));
 r.post('/products/:id/copy', need('products'), (req, res) => {
   const p = get('SELECT * FROM products WHERE id = ?', int(req.params.id)); if (!p) return flash(res, '/admin/products', 'Không thấy sản phẩm');
   let slug = p.slug + '-ban-sao', i = 2; while (get('SELECT 1 FROM products WHERE slug = ?', slug)) slug = p.slug + '-ban-sao-' + i++;
   const { id, created_at, updated_at, ...rest } = p;
-  const nid = insert('products', { ...rest, name: p.name + ' (bản sao)', slug, sku: '', sold: 0, active: 0, priority: 0 });
+  const nid = insert('products', { ...rest, name: p.name + ' (bản sao)', slug, sku: '', sold: 0, sold_ngoai: 0, active: 0, priority: 0 });
   flash(res, '/admin/products/' + nid, 'Đã nhân bản – bản sao đang ẩn, sửa xong bật "Hiển thị trên web"');
 });
 r.get('/products/new', need('products'), (req, res) => res.render('admin/product-form', { title: 'Thêm sản phẩm', p: { images: [], variants: [], active: 1, stock: 100, rating: 5 }, cats: all('SELECT * FROM categories ORDER BY sort') }));
@@ -127,6 +127,7 @@ r.get('/products/:id', need('products'), (req, res, next) => {
   const p = shop.prep(get('SELECT * FROM products WHERE id = ?', req.params.id)); if (!p) return next();
   res.render('admin/product-form', { title: 'Sửa sản phẩm', p, cats: all('SELECT * FROM categories ORDER BY sort') });
 });
+const soBan = x => Math.min(9999999, Math.max(0, int(x)));
 r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCount: 20 }, { name: 'docfiles', maxCount: 20 }]), (req, res) => {
   const b = req.body, id = int(b.id);
   // Ảnh phân loại / ảnh bìa: chỉ nhận đường dẫn nội bộ /uploads/…, /img/…
@@ -149,7 +150,7 @@ r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCo
   const data = {
     name: String(b.name || '').trim() || 'Sản phẩm mới', slug, category_id: int(b.category_id) || null, brand: b.brand || '', sku: b.sku || '',
     price: variants[0] ? variants[0].price : int(b.price), old_price: variants[0] ? variants[0].old_price : int(b.old_price),
-    stock: int(b.stock), sold: int(b.sold), rating: Math.min(5, Math.max(0, parseFloat(b.rating) || 5)),
+    stock: int(b.stock), sold_ngoai: soBan(b.sold_ngoai), rating: Math.min(5, Math.max(0, parseFloat(b.rating) || 5)),
     short_desc: b.short_desc || '', description: b.description || '', usage: b.usage || '', highlights: b.highlights || '',
     images: JSON.stringify(images), cover, variants: JSON.stringify(variants), unit: b.unit || '', origin: b.origin || '',
     responsible: b.responsible || '', ages: b.ages || '', needs: b.needs || '', expiry: b.expiry || '', docs: JSON.stringify(docs),
@@ -160,6 +161,13 @@ r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCo
   flash(res, '/admin/products/' + insert('products', data), 'Đã thêm sản phẩm');
 });
 r.post('/products/:id/toggle', need('products'), (req, res) => { run('UPDATE products SET active = 1 - active WHERE id = ?', req.params.id); res.redirect('back'); });
+// Lượt bán ngoài web (theo sổ giấy của shop) – không đụng số đơn web
+r.post('/products/:id/da-ban', need('products'), (req, res) => {
+  const p = get('SELECT sold FROM products WHERE id = ?', int(req.params.id)); if (!p) return res.status(404).json({ ok: false });
+  const ngoai = soBan(req.body.so);
+  update('products', int(req.params.id), { sold_ngoai: ngoai });
+  res.json({ ok: true, web: p.sold, ngoai, tong: p.sold + ngoai });
+});
 r.post('/products/:id/quick', need('products'), (req, res) => {
   update('products', req.params.id, { price: int(req.body.price), stock: int(req.body.stock) });
   const back = (String(req.get('referer') || '').match(/\/admin\/products(\?[^#]*)?$/) || ['/admin/products'])[0].replace(/[?&]ok=[^&]*/, ''); // ở lại đúng trang / bộ lọc đang xem

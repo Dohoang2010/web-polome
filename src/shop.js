@@ -26,6 +26,7 @@ function prep(p) {
     const m = /^(\d+)\s+(\S+)/.exec(v.label), n = m ? Number(m[1]) : 0;
     if (n > 1 && v.price / n < p.variants[0].price) { p.deal = { n, unit: m[2], each: Math.round(v.price / n) }; break; }
   }
+  p.ban = (p.sold || 0) + (p.sold_ngoai || 0); // "Đã bán" hiện cho khách = đơn web + bán ngoài web
   return p;
 }
 
@@ -33,7 +34,7 @@ const SORTS = {
   pop: 'p.priority DESC, p.featured DESC, p.sold DESC, p.id DESC',
   new: 'p.id DESC',
   price_asc: 'p.price ASC', price_desc: 'p.price DESC',
-  best: 'p.sold DESC', sale: '(CASE WHEN p.old_price > p.price THEN 1.0 - p.price * 1.0 / p.old_price ELSE 0 END) DESC',
+  best: 'p.sold + p.sold_ngoai DESC', sale: '(CASE WHEN p.old_price > p.price THEN 1.0 - p.price * 1.0 / p.old_price ELSE 0 END) DESC',
 };
 
 // Tìm / lọc / sắp xếp sản phẩm cho cửa hàng

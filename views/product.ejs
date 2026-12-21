@@ -12,7 +12,7 @@
     </div>
     <div class="pd-info">
       <h1><%= p.short_desc || p.name %></h1>
-      <div class="card-meta"><%= [p.sold >= 10 ? 'Đã bán ' + p.sold : '', p.sku ? 'Mã: ' + p.sku : ''].filter(Boolean).join(' · ') %></div>
+      <div class="card-meta"><%= [p.ban >= 10 ? 'Đã bán ' + p.ban.toLocaleString('vi-VN') : '', p.sku ? 'Mã: ' + p.sku : ''].filter(Boolean).join(' · ') %></div>
       <div class="pd-price">
         <b id="pPrice"><%= money(vp(0).price) %></b>
         <s id="pOld"><%= vp(0).old > vp(0).price ? money(vp(0).old) : '' %></s>

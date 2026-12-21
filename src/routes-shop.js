@@ -31,7 +31,7 @@ r.get('/', async (req, res) => {
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
-    best: shop.listProducts({ sort: 'best', per: 10 }).items.filter(p => p.sold > 0), // chỉ sản phẩm đã có đơn thật
+    best: shop.listProducts({ sort: 'best', per: 10 }).items.filter(p => p.ban > 0), // chỉ sản phẩm đã có người mua
     rows: cats.filter(c => c.n).slice(0, 4).map(c => ({ cat: c, items: shop.listProducts({ cat: c.slug, per: 5 }).items })),
   });
 });
