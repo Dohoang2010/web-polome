@@ -320,6 +320,15 @@ test('Gói 08: đánh giá (chờ duyệt → hiện, có điểm cho Google) + 
   assert.match((await req('GET', '/api/cskh/admin/callbacks', { who: 'adm' })).text, /0912000111/);
 });
 
+test('Bảng chọn ngày giờ có ở mọi trang quản trị có ô ngày giờ; dữ liệu chọn sản phẩm có ảnh', async () => {
+  assert.strictEqual((await req('GET', '/js/chon-gio.js')).status, 200);
+  for (const u of ['/admin', '/admin/settings', '/admin/ctkm', '/admin/khuyen-mai?raw=1', '/admin/doi-tac?raw=1', '/admin/noi-dung?raw=1', '/admin/bao-cao?raw=1', '/admin/tich-diem?raw=1', '/admin/giao-dien?raw=1']) {
+    assert.match((await req('GET', u, { who: 'adm' })).text, /chon-gio\.js/, u);
+  }
+  const all = JSON.parse((await req('GET', '/api/khuyen-mai/admin/all', { who: 'adm' })).text);
+  assert.ok(all.products.length && all.products.every(p => 'image' in p && 'short' in p));
+});
+
 test('Gói 09: mã cũ đã chuyển sang, flash sale có giờ thật áp vào thẻ + giỏ, trả lượt khi huỷ', async () => {
   const all = JSON.parse((await req('GET', '/api/khuyen-mai/admin/all', { who: 'adm' })).text);
   assert.ok(JSON.stringify(all).includes('POLOME10'), 'mã cũ đã chuyển sang');
