@@ -25,8 +25,8 @@ r.get('/', async (req, res) => {
   res.render('home', {
     blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
     hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
-    banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id"),
-    sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id"),
+    banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
+    sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
     best: shop.listProducts({ sort: 'best', per: 10 }).items.filter(p => p.sold > 0), // chỉ sản phẩm đã có đơn thật
     rows: cats.filter(c => c.n).slice(0, 4).map(c => ({ cat: c, items: shop.listProducts({ cat: c.slug, per: 5 }).items })),
@@ -188,7 +188,7 @@ r.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallo
 r.get('/sitemap.xml', async (req, res) => {
   const b = res.locals.baseUrl;
   const ev = (await require('./khuyen-mai').sitemap()).map(e => e.loc.replace(/^https?:\/\/[^/]+/, ''));
-  const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug), ...ev, require('./su-kien-1212').URL_CN];
+  const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug), ...ev, ...[require('./su-kien-1212')].filter(s => Date.now() <= s.END_CN).map(s => s.URL_CN)]; // trang Tháng mua sắm: hết hạn thì bỏ khỏi sitemap
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`;
   res.type('application/xml').send((await (await require('./noi-dung')).sitemap({ existingXml: xml })).xml); // + bài Cẩm nang (gói 12)
 });

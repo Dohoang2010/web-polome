@@ -22,7 +22,7 @@
       <% dd('/san-pham?sale=1', 'hot', '🔥 Giảm giá', navProds({ sale: true })) %>
       <a href="/do-chi-so" class="<%= path === '/do-chi-so' ? 'on' : '' %>">📏 Đo chỉ số</a>
       <a href="/cam-nang" class="<%= path.startsWith('/cam-nang') ? 'on' : '' %>">📖 Cẩm nang</a>
-      <% const ctHref = (typeof su1212 !== 'undefined' && su1212) ? '/12-12' : '/thang-mua-sam'; %><a href="<%= ctHref %>" class="nav-ct" title="Chương trình đang giảm giá">🏷️ CT đang giảm giá</a>
+      <a href="<%= locals.ctUrl || '/san-pham?sale=1' %>" class="nav-ct" title="Chương trình đang giảm giá">🏷️ CT đang giảm giá</a>
       <% } %>
     </div>
   </nav>

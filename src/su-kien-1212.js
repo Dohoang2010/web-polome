@@ -93,15 +93,20 @@ function dayVe(req, res, now = Date.now()) {
   const q = req.originalUrl.indexOf('?'); res.redirect(302, URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
   return true;
 }
-// Hết sự kiện (từ 0h 13/12/2026): trang 12.12 đóng, chuyển hẳn (301) sang trang ưu đãi đang chạy, hết tháng 12 thì về trang chủ.
+// Trang ưu đãi đang mở lúc này = nơi nút "CT đang giảm giá" dẫn tới: 12.12 → Tháng mua sắm (hết 31/12/2026) → trang hàng giảm giá.
+const URL_SALE = '/san-pham?sale=1';
+const ctUrl = (now = Date.now()) => (now <= END ? URL : now <= END_CN ? URL_CN : URL_SALE);
+// Trang hết hạn (12.12 từ 0h 13/12, Tháng mua sắm từ 0h 1/1): đóng, chuyển hẳn (301) sang trang ưu đãi đang mở.
 // Google theo 301 mà bỏ trang cũ khỏi kết quả tìm kiếm; no-cache để năm sau mở lại được. Giữ ?utm_… của link quảng cáo cũ.
-function hetHan(req, res, now = Date.now()) {
-  if (now <= END) return false;
-  const q = req.originalUrl.indexOf('?');
+function hetHan(req, res, now = Date.now(), end = END) {
+  if (now <= end) return false;
+  const q = req.originalUrl.indexOf('?'), den = ctUrl(now);
   res.set('Cache-Control', 'no-cache');
-  res.redirect(301, (now <= END_CN ? URL_CN : '/') + (q < 0 ? '' : req.originalUrl.slice(q)));
+  res.redirect(301, den + (q < 0 ? '' : (den.includes('?') ? '&' : '?') + req.originalUrl.slice(q + 1)));
   return true;
 }
+// Banner trỏ vào trang sự kiện đã đóng thì tự ẩn (ảnh ghi "hết 31/12"); banner khác không đụng
+const bannerCon = (b, now = Date.now()) => { const p = String(b.link || '').replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]; return !((p === URL && now > END) || (p === URL_CN && now > END_CN)); };
 router.get(['/1212', '/12.12'], (req, res) => hetHan(req, res) || res.redirect(301, URL));
 router.get(URL, async (req, res, next) => {
   try {
@@ -122,10 +127,11 @@ const EV_CN = { crumbB: '🛍️ Tháng mua sắm', crumbT: 'cuối năm', pSmal
 router.get(URL_CN, async (req, res, next) => {
   try {
     const now = Date.now();
+    if (hetHan(req, res, now, END_CN)) return;
     res.render('su-kien-1212', { title: 'Chào mừng tháng mua sắm cuối năm', desc: 'Tháng mua sắm cuối năm tại Polome: tổng hợp ưu đãi, quà tặng đang chạy – Miến gà, Lotte, Váng sữa canxi, Gạc Sumo…',
-      ev: EV_CN, st: now <= END_CN ? 'on' : 'ended', start: new Date(now).toISOString(), end: new Date(END_CN).toISOString(),
+      ev: EV_CN, st: 'on', start: new Date(now).toISOString(), end: new Date(END_CN).toISOString(),
       blocks: await blocks(now, { s: now, e: now, ngaySale: false }), extraCss: ['/css/su-kien-1212.css?v=10'] });
   } catch (e) { next(e); }
 });
 
-module.exports = { router, navOn, blocks, dayVe, hetHan, START, END, URL, URL_CN };
+module.exports = { router, navOn, blocks, dayVe, hetHan, ctUrl, bannerCon, START, END, END_CN, URL, URL_CN, URL_SALE };

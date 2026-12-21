@@ -55,6 +55,7 @@ app.use(async (req, res, next) => {
   res.locals.cats = shop.categories();
   res.locals.cardTag = require('./src/card-tag');
   res.locals.su1212 = require('./src/su-kien-1212').navOn(); // tab 12.12 trên menu (tới hết 12/12/2026)
+  res.locals.ctUrl = require('./src/su-kien-1212').ctUrl(); // nút "CT đang giảm giá"
   res.locals.navProds = o => shop.listProducts({ per: 8, ...o }).items; // menu xổ sản phẩm
   res.locals.footerPages = all('SELECT slug, title FROM pages WHERE in_footer = 1 ORDER BY sort, id');
   try { const nd = await ndReady; res.locals.ndMenu = await nd.publicMenu(req.path); res.locals.seo = await nd.seoFor(req.path); } catch (e) { console.error('[noi-dung]', e.message); }
