@@ -18,6 +18,7 @@
         <s id="pOld"><%= vp(0).old > vp(0).price ? money(vp(0).old) : '' %></s>
         <% if (_fl[0] && _fl[0].flash) { %><span class="tag-hot">⚡ <%= _fl[0].flash.name %></span><% } %>
       </div>
+      <% if (p.deal) { %><div class="deal">🎁 Mua <%= p.deal.n %> <%= p.deal.unit %>: chỉ <b><%= money(p.deal.each) %></b>/<%= p.deal.unit %></div><% } %>
       <% if (locals.qua && qua.length) { %><div class="pd-qua"><b>🎁 Quà tặng đang chạy</b><ul><% qua.forEach(q => { q.split(' · ').forEach(x => { %><li><%= x %></li><% }) }) %></ul></div><% } %>
       <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">⚠️ <b>Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</b> Đọc kỹ hướng dẫn sử dụng trước khi dùng.</p><% } %>
       <% if (p.cat_slug === 'cho-be' && /sữa/i.test(p.name)) { %><p class="tpcn-note">🤱 <b>Sữa mẹ là thức ăn tốt nhất cho sức khỏe và sự phát triển toàn diện của trẻ nhỏ.</b></p><% } %>
@@ -45,8 +46,10 @@
       <dl class="specs"><% if (p.unit) { %><dt>Quy cách</dt><dd><%= p.unit %></dd><% } %><% if (p.origin) { %><dt>Xuất xứ</dt><dd><%= p.origin %></dd><% } %><% if (p.brand) { %><dt>Thương hiệu</dt><dd><%= p.brand %></dd><% } %></dl>
     </div>
   </div>
+  <% if (koc) { %><%- include('partials/koc-dai') %><% } %>
   <%- mk.bundle %>
   <div class="pd-tabs">
+    <% if (koc) { %><%- include('partials/mien-3-buoc') %><% } %>
     <section><h2>Mô tả sản phẩm</h2><div class="rich"><%- /<[a-z][\s\S]*>/i.test(p.description) ? p.description : String(p.description).split('\n').filter(Boolean).map(l => '<p>' + l.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</p>').join('') %></div></section>
     <section><h2>Thông tin sản phẩm</h2>
       <% const na = '<em class="muted">Đang cập nhật</em>'; %>
@@ -71,11 +74,11 @@
     </section>
     <% if (p.tpcn || p.cat_tpcn) { %><p class="tpcn-note">Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.</p><% } %>
     <%- reviews %>
-    <% if (p.usage) { %><section><h2>Cách dùng</h2><div class="rich"><% String(p.usage).split('\n').filter(Boolean).forEach(l => { %><p><%= l %></p><% }) %></div></section><% } %>
+    <% if (p.usage && !koc) { %><section><h2>Cách dùng</h2><div class="rich"><% String(p.usage).split('\n').filter(Boolean).forEach(l => { %><p><%= l %></p><% }) %></div></section><% } %>
   </div>
   <% if (mk.similar) { %><%- mk.similar %><% } else if (related.length) { %>
   <section class="block"><div class="block-hd"><h2>Sản phẩm cùng loại</h2></div><div class="grid g5"><% related.forEach(x => { %><%- include('partials/card', { p: x }) %><% }) %></div></section>
   <% } %>
 </div>
-<div class="sticky-buy"><b id="sPrice"><%= money(p.minPrice) %></b><% if (p.stock > 0) { %><button class="btn" onclick="document.getElementById('pBuy').click()">Mua ngay</button><% } %></div>
+<div class="sticky-buy"><b id="sPrice"><%= money(vp(0).price) %></b><% if (p.stock > 0) { %><button class="btn" onclick="document.getElementById('pBuy').click()">Mua ngay</button><% } %></div>
 <%- include('partials/footer') %>

@@ -4,6 +4,7 @@ import { esc, money, isoVN, vnDateTime } from './util.js';
 import { displayPrice, homeFlash, flashActive, flashEndsAt, pausingEvent } from './flash.js';
 import { publicCoupons } from './coupon.js';
 import { activeGifts, giftText } from './gift.js';
+import monThat from '../../../src/mon-that.js';
 
 /** Trạng thái trang sự kiện lúc now. */
 export function eventState(ev, now) {
@@ -20,7 +21,7 @@ export function eventState(ev, now) {
  */
 export function productCard(p, dp) {
   const off = dp.strike ? `<span class="tag-off">-${dp.pctOff}%</span>` : '';
-  return `<article class="card"><a class="card-img" href="/san-pham/${esc(p.slug)}"><img src="${esc(p.image || '')}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${off}</a>` +
+  return `<article class="card"><a class="card-img" href="/san-pham/${esc(p.slug)}"><img src="${esc(p.image || '')}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${monThat.theMon(p.slug, p.name)}${off}</a>` +
     `<div class="card-body"><a class="card-name" href="/san-pham/${esc(p.slug)}">${esc(p.short_desc || p.name)}</a>` +
     `${p.tag ? '<div class="card-ok">✓ Chính hãng</div>' : ''}` +
     `<div class="price"><b>${money(dp.price)}</b>${dp.strike ? ` <s>${money(dp.strike)}</s>` : ''}</div>` +

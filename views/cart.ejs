@@ -2,6 +2,15 @@
 <%- include('partials/header') %>
 <div class="wrap narrow-wide">
   <h1 class="page-h">Giỏ hàng</h1>
+  <div id="gioTrong" hidden>
+    <div class="empty gio-trong">
+      <svg viewBox="0 0 160 130" width="160" height="130" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="80" cy="118" rx="58" ry="7" fill="#FBE6DB"/><path d="M42 58h76l-9 44a8 8 0 0 1-8 6H59a8 8 0 0 1-8-6z" fill="#fff" stroke="#C94A1D" stroke-width="4"/><path d="M36 58h88" stroke="#C94A1D" stroke-width="5"/><path d="M56 58l14-24M104 58L90 34" stroke="#C94A1D" stroke-width="4"/><path d="M64 74v18M80 74v18M96 74v18" stroke="#F3B79C" stroke-width="4"/><path d="M68 22c-4-5 4-7 0-13M80 20c-4-5 4-7 0-13M92 22c-4-5 4-7 0-13" stroke="#F0A050" stroke-width="3"/></svg>
+      <h2>Giỏ hàng đang trống</h2>
+      <p>Chọn vài món ngon cho cả nhà nhé. Kiểm tra hàng rồi mới trả tiền.</p>
+      <a class="btn btn-lg" href="/danh-muc/food">Xem món ngon</a>
+    </div>
+    <% if (goiY.length) { %><section class="block"><div class="block-hd"><h2>🍜 Món được gợi ý</h2><a href="/danh-muc/food">Xem thêm →</a></div><div class="grid g4"><% goiY.forEach(p => { %><%- include('partials/card', { p }) %><% }) %></div></section><% } %>
+  </div>
   <div id="cartApp" class="cart-layout">
     <div class="cart-lines"><div class="empty">Đang tải giỏ hàng…</div></div>
     <aside class="summary" hidden>

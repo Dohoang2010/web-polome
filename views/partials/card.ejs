@@ -1,7 +1,7 @@
 <% const _f = fp[p.id] && fp[p.id][0]; if (_f && _f.flash) p = { ...p, minPrice: _f.price, minOld: _f.strike, off: _f.pctOff }; %>
 <article class="card">
   <a href="/san-pham/<%= p.slug %>" class="card-img">
-    <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300">
+    <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300"><%- theMon(p.slug, p.name) %>
     <% if (p.off) { %><span class="tag-off">-<%= p.off %>%</span><% } %>
     <% if (p.priority >= 100) { %><span class="tag-hot">Chủ lực</span><% } else if (p.featured) { %><span class="tag-hot alt">Nổi bật</span><% } %>
     <% if (p.stock <= 0) { %><span class="sold-out">Hết hàng</span><% } %>

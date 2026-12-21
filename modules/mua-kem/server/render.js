@@ -2,6 +2,7 @@
 // Câu bắt buộc giữ nguyên chữ (gói 03): chỉ chèn khi trong khối có sản phẩm thuộc loại đó.
 import { esc, money } from './util.js';
 import { priceOf, compareAtOf, bundleTotals } from './goi-y.js';
+import monThat from '../../../src/mon-that.js';
 
 export const LINE_SUA = 'Sữa mẹ là thức ăn tốt nhất cho sức khỏe và sự phát triển toàn diện của trẻ nhỏ.';
 export const LINE_TPCN = 'Thực phẩm này không phải là thuốc, không có tác dụng thay thế thuốc chữa bệnh.';
@@ -27,7 +28,7 @@ export function renderCard(p) {
   const off = old ? Math.round((1 - price / old) * 100) : 0;
   return `<article class="card">
   <a href="${url(p)}" class="card-img">
-    <img src="${img(p)}" alt="${esc(p.name)}" loading="lazy" width="300" height="300">
+    <img src="${img(p)}" alt="${esc(p.name)}" loading="lazy" width="300" height="300">${monThat.theMon(p.slug, p.name)}
     ${off > 0 ? `<span class="tag-off">-${off}%</span>` : ''}
   </a>
   <div class="card-body">

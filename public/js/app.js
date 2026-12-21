@@ -130,7 +130,8 @@
   if (cartApp) {
     const render = q => {
       const lines = $('.cart-lines', cartApp), sum = $('.summary', cartApp);
-      if (!q.lines.length) { lines.innerHTML = '<div class="empty">🛒 Giỏ hàng đang trống.<br><br><a class="btn" href="/san-pham">Mua sắm ngay</a></div>'; sum.hidden = true; return; }
+      const trong = !q.lines.length; $('#gioTrong').hidden = !trong; cartApp.hidden = trong;
+      if (trong) return;
       sum.hidden = false;
       lines.innerHTML = q.lines.map((l, i) => `<div class="cline"><a href="/san-pham/${esc(l.slug)}"><img src="${esc(l.image)}" alt=""></a>
         <div><a class="cline-name" href="/san-pham/${esc(l.slug)}">${esc(l.name)}</a>${l.variant ? `<div class="cline-var">${esc(l.variant)}</div>` : ''}<div class="cline-price">${money(l.price)}</div></div>
@@ -145,6 +146,7 @@
       if (del) change(Number(del.dataset.del), 0);
     });
     cartApp.addEventListener('change', e => { if (e.target.matches('.qty input')) change(Number(e.target.dataset.i), Number(e.target.value) || 1); });
+    document.addEventListener('click', e => { if (e.target.closest('.add-cart')) refresh(render); }); // thêm món gợi ý → hiện giỏ ngay
     bindCoupon(render); refresh(render);
   }
 

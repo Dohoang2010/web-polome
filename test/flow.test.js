@@ -1179,3 +1179,20 @@ test('Meta Pixel: tắt tự đoán sự kiện; Purchase chỉ khi đặt đơn
   assert.match(qb, /async function success\(o, items\) \{\n  pixelPurchase\(o\.code/);
   assert.strictEqual((qb.match(/'Purchase'/g) || []).length, 1, 'chỉ 1 chỗ bắn Purchase');
 });
+
+test('Trang trí: ảnh món thật, dải KOC, 3 bước pha miến, giỏ trống có gợi ý, giá miến không gây nhầm', async () => {
+  const { MON } = require('../src/mon-that'), M = 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai', B = 'bo-xuyen-tieu-chef-hai-200g';
+  for (const f of Object.values(MON)) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'img', 'mon', f + '.jpg')), f);
+  for (const f of ['pha-1', 'pha-2', 'ngon-ga']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'img', 'mon', f + '.webp')), f);
+  const { get, run } = require('../src/db'), cu = get('SELECT price, variants FROM products WHERE slug = ?', M);
+  run('UPDATE products SET price = 435000, variants = ? WHERE slug = ?', JSON.stringify([{ label: '1 thùng miến', price: 435000 }, { label: '2 thùng miến', price: 780000 }, { label: 'Thùng mẫu mới', price: 390000 }]), M);
+  try {
+    const home = (await req('GET', '/')).text, mien = (await req('GET', '/san-pham/' + M)).text, bo = (await req('GET', '/san-pham/' + B)).text;
+    assert.match(home, /class="mon" src="\/img\/mon\/mien-ga\.jpg/); assert.match(home, /class="koc-dai"/);
+    assert.match(home, /class="price big"><b>435\.000₫<small>\/thùng/); assert.match(home, /Mua 2 thùng: chỉ <b>390\.000₫<\/b>\/thùng/);
+    assert.match(mien, /id="sPrice">435\.000₫/, 'giá thanh mua = phân loại đang chọn'); assert.match(mien, /Ba bước là có tô miến nóng/); assert.match(mien, /class="koc-dai"/);
+    assert.doesNotMatch(bo, /koc-dai|buoc3|class="deal"/);
+  } finally { run('UPDATE products SET price = ?, variants = ? WHERE slug = ?', cu.price, cu.variants, M); }
+  const gio = (await req('GET', '/gio-hang')).text;
+  assert.match(gio, /id="gioTrong" hidden[^]*Giỏ hàng đang trống[^]*Món được gợi ý[^]*class="card"/);
+});

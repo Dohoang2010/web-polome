@@ -1,0 +1,5 @@
+<%# Dải ảnh khách / KOC ăn miến: bấm vào xem video gốc trên TikTok %>
+<div class="koc-dai">
+  <div class="koc-hd"><b>😋 <%= koc.length %> kênh ẩm thực đã ăn thử miến gà</b><a href="/mien-ga/#koc">Xem tất cả →</a></div>
+  <div class="koc-ds"><% koc.forEach(([img, name, h, id]) => { %><a href="https://www.tiktok.com/@<%= h %>/video/<%= id %>" target="_blank" rel="noopener nofollow"><img src="/img/koc/<%= img %>.webp" alt="<%= name %> ăn thử miến gà" loading="lazy" width="540" height="960"><i aria-hidden="true">▶</i><span><%= name %></span></a><% }) %></div>
+</div>

@@ -21,6 +21,11 @@ function prep(p) {
     p.minPrice = v.price; p.minOld = v.old_price || 0;
   } else { p.minPrice = p.price; p.minOld = p.old_price; }
   p.off = p.minOld > p.minPrice ? Math.round((1 - p.minPrice / p.minOld) * 100) : 0;
+  // Mua nhiều rẻ hơn: phân loại "2 thùng…" có giá mỗi thùng thấp hơn mua lẻ → ghi rõ, khỏi nhầm với giá mua 1
+  for (const v of p.variants) {
+    const m = /^(\d+)\s+(\S+)/.exec(v.label), n = m ? Number(m[1]) : 0;
+    if (n > 1 && v.price / n < p.variants[0].price) { p.deal = { n, unit: m[2], each: Math.round(v.price / n) }; break; }
+  }
   return p;
 }
 

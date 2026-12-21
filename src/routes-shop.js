@@ -14,6 +14,7 @@ const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => {
   return s[k] === '' ? '<em>(đang cập nhật)</em>' : s[k];
 });
 
+const { MON, anhMon } = require('./mon-that'), MIEN = 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai';
 // Trang chủ
 r.get('/', async (req, res) => {
   if (require('./su-kien-1212').dayVe(req, res)) return; // khách mới → trang 12.12 (đến hết 12/12)
@@ -22,7 +23,9 @@ r.get('/', async (req, res) => {
   const flashHtml = await require('./khuyen-mai').flashBlockHtml(); // gói 09: flash sale có giờ thật
   const hero = shop.listProducts({ per: 1 }).items[0]; // ưu tiên cao nhất → miến
   const posts = await (await require('./noi-dung')).service.latestArticles(4).catch(() => []); // khối Cẩm nang
+  const mon = Object.keys(MON).map(s => get('SELECT * FROM products WHERE slug = ? AND active = 1', s)).filter(Boolean).map(p => ({ slug: p.slug, name: p.short_desc || p.name, img: anhMon(p.slug) }));
   res.render('home', {
+    mon,
     blocks: (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k)),
     hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
@@ -63,10 +66,10 @@ r.get('/san-pham/:slug', async (req, res, next) => {
   const rating = await cskh.aggregateRating({ id: p.id, name: p.name, url, image: p.image });
   const related = all('SELECT * FROM products WHERE category_id = ? AND id != ? AND active = 1 ORDER BY priority DESC, sold DESC LIMIT 5', p.category_id, p.id).map(shop.prep);
   const qua = await require('./khuyen-mai').giftsFor(p.id).catch(() => []); // quà tặng đang chạy cho sản phẩm này
-  res.render('product', { p, related, mk, qua, reviews, rating, px: [['ViewContent', { content_ids: [String(p.id)], content_type: 'product', content_name: p.name, value: p.minPrice, currency: 'VND' }]], extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image, ogType: 'product' });
+  res.render('product', { p, koc: p.slug === MIEN ? require('./landing').KOC : null, related, mk, qua, reviews, rating, px: [['ViewContent', { content_ids: [String(p.id)], content_type: 'product', content_name: p.name, value: p.minPrice, currency: 'VND' }]], extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image, ogType: 'product' });
 });
 
-r.get('/gio-hang', (req, res) => res.render('cart', { title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'], extraCss: ['/hang-qua/assets/hang-qua.css?v=1'] }));
+r.get('/gio-hang', (req, res) => res.render('cart', { goiY: shop.listProducts({ cat: 'food', per: 4 }).items, title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'], extraCss: ['/hang-qua/assets/hang-qua.css?v=1'] }));
 r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/hang-qua/assets/hang-qua.css?v=1', '/tich-diem/assets/tich-diem.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1', '/tich-diem/assets/uu-dai-thanh-toan.js?v=1'] }));
 
 // API giỏ hàng & đặt hàng

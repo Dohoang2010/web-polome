@@ -53,7 +53,7 @@ const ndReady = require('./src/noi-dung');
 app.use(async (req, res, next) => {
   if (req.path.startsWith('/api/') || req.path.startsWith('/admin')) return next();
   res.locals.cats = shop.categories();
-  res.locals.cardTag = require('./src/card-tag');
+  res.locals.cardTag = require('./src/card-tag'); res.locals.theMon = require('./src/mon-that').theMon;
   res.locals.su1212 = require('./src/su-kien-1212').navOn(); // tab 12.12 trên menu (tới hết 12/12/2026)
   res.locals.ctUrl = require('./src/su-kien-1212').ctUrl(); // nút "CT đang giảm giá"
   res.locals.navProds = o => shop.listProducts({ per: 8, ...o }).items; // menu xổ sản phẩm

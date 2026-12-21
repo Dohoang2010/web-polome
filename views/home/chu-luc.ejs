@@ -1,4 +1,4 @@
-<% if (hero) { %>
+<% if (hero) { const _f = fp[hero.id] && fp[hero.id][0], _v = hero.variants[0] || hero, gia = _f && _f.flash ? { price: _f.price, old: _f.strike } : { price: _v.price, old: _v.old_price || 0 }; %>
 <section class="wrap spotlight">
   <a href="/san-pham/<%= hero.slug %>" class="spot-img"><img src="<%= site.food_img || hero.image %>" alt="<%= hero.name %>" loading="lazy"><% if (hero.off) { %><span class="tag-off big">-<%= hero.off %>%</span><% } %></a>
   <div class="spot-txt">
@@ -6,11 +6,13 @@
     <h2><a href="/san-pham/<%= hero.slug %>"><%= hero.short_desc || hero.name %></a></h2>
     <div class="card-meta"><% if (hero.sold >= 10) { %>Đã bán <%= hero.sold %> · <% } %><%= hero.cat_name %></div>
     <ul class="ticks"><% hero.highlightList.slice(0, 4).forEach(h => { %><li><%= h %></li><% }) %></ul>
-    <div class="price big"><b><%= money(hero.minPrice) %></b><% if (hero.minOld > hero.minPrice) { %><s><%= money(hero.minOld) %></s><% } %></div>
+    <div class="price big"><b><%= money(gia.price) %><% if (hero.deal) { %><small>/<%= hero.deal.unit %></small><% } %></b><% if (gia.old > gia.price) { %><s><%= money(gia.old) %></s><% } %></div>
+    <% if (hero.deal) { %><div class="deal">🎁 Mua <%= hero.deal.n %> <%= hero.deal.unit %>: chỉ <b><%= money(hero.deal.each) %></b>/<%= hero.deal.unit %></div><% } %>
     <div class="row-btns">
       <button class="btn btn-lg add-cart" data-id="<%= hero.id %>" data-go="1">Mua ngay</button>
       <a class="btn btn-lg btn-ghost" href="/san-pham/<%= hero.slug %>">Xem chi tiết</a>
     </div>
   </div>
 </section>
+<% if (hero.slug.startsWith('mien-ga')) { %><section class="wrap"><%- include('../partials/koc-dai') %></section><% } %>
 <% } %>

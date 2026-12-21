@@ -23,5 +23,5 @@
     <div class="vp-btns"><a class="btn" href="/san-pham">Xem tất cả sản phẩm</a><button type="button" class="btn vp-chat" data-cskh-chat>💬 Chat với <%= site.name %></button></div>
     <a class="vp-link" href="/trang/gioi-thieu">Tìm hiểu thêm về shop →</a>
   </div>
-  <div class="vp-pics"><% KOC.slice(0, 9).forEach(([img, name, h, id], i) => { %><a href="https://www.tiktok.com/@<%= h %>/video/<%= id %>" target="_blank" rel="noopener nofollow" class="<%= i === 0 ? 'big' : '' %>"><img src="/img/koc/<%= img %>.webp" alt="<%= name %> review sản phẩm Polome" loading="lazy" width="540" height="960"></a><% }) %></div>
+  <div class="vp-pics mon6"><% mon.forEach((m, i) => { %><a href="/san-pham/<%= m.slug %>" class="<%= i === 0 ? 'big' : '' %>"><img src="<%= m.img %>" alt="<%= m.name %>" loading="lazy" width="480" height="480"></a><% }) %></div>
 </section>
