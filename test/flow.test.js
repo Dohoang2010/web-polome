@@ -270,6 +270,7 @@ test('Đã bán = đơn web + số bán ngoài web điền trong quản trị; l
   const dat = async so => JSON.parse((await req('POST', `/admin/products/${p.id}/da-ban`, { body: { so }, who: 'adm' })).text);
   assert.deepStrictEqual(await dat('1250'), { ok: true, web: 14, ngoai: 1250, tong: 1264 });
   assert.match((await req('GET', '/san-pham/' + p.slug)).text, /Đã bán 1\.264/); assert.match((await req('GET', '/san-pham')).text, /Đã bán 1\.264/);
+  assert.match((await import('../modules/khuyen-mai/server/render.js')).productCard({ id: 1, slug: 'a', name: 'A', ban: 1264 }, { price: 1 }), /class="da-ban">🔥 Đã bán 1\.264</, 'thẻ Flash Sale cũng hiện');
   assert.match((await req('GET', '/admin/products', { who: 'adm' })).text, new RegExp(`value="1250" data-ban="${p.id}"`));
   assert.strictEqual((await dat('-5')).ngoai, 0);
   assert.notStrictEqual((await req('POST', `/admin/products/${p.id}/da-ban`, { body: { so: 9 } })).status, 200, 'khách không sửa được');

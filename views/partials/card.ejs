@@ -8,7 +8,7 @@
   </a>
   <div class="card-body">
     <a href="/san-pham/<%= p.slug %>" class="card-name"><%= p.short_desc || p.name %></a>
-    <% if (p.ban >= 10) { %><div class="card-meta">Đã bán <%= p.ban.toLocaleString('vi-VN') %></div><% } %>
+    <% if (p.ban >= 10) { %><div class="da-ban">🔥 Đã bán <%= p.ban.toLocaleString('vi-VN') %></div><% } %>
     <div class="card-ok">✓ Chính hãng</div>
     <div class="price"><b><%= p.variants.length > 1 ? 'Từ ' : '' %><%= money(p.minPrice) %></b><% if (p.minOld > p.minPrice) { %><s><%= money(p.minOld) %></s><% } %></div>
     <% const _tag = cardTag(p.slug, p.cat_slug); if (_tag) { %><span class="card-tag"><%= _tag %></span><% } %>

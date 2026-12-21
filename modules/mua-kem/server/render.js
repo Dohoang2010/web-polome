@@ -33,6 +33,7 @@ export function renderCard(p) {
   </a>
   <div class="card-body">
     <a href="${url(p)}" class="card-name">${esc(p.name)}</a>
+    ${p.ban >= 10 ? `<div class="da-ban">🔥 Đã bán ${Number(p.ban).toLocaleString('vi-VN')}</div>` : ''}
     ${p.tag ? '<div class="card-ok">✓ Chính hãng</div>' : ''}
     <div class="price"><b>${from ? 'Từ ' : ''}${money(price)}</b>${old ? `<s>${money(old)}</s>` : ''}</div>
     ${p.tag ? `<span class="card-tag">${esc(p.tag)}</span>` : ''}

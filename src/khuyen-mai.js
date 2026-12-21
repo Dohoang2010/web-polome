@@ -9,7 +9,7 @@ const loc = require('./loc-ship');
 const store = createJsonStore(dataFile('khuyen-mai'));
 const products = () => all('SELECT p.*, c.slug cat_slug FROM products p LEFT JOIN categories c ON c.id = p.category_id').map(p => {
   const imgs = JSON.parse(p.images || '[]'), vs = JSON.parse(p.variants || '[]');
-  return { id: p.id, name: p.name, short_desc: p.short_desc, slug: p.slug, price: p.price, image: imgV(imgs[0] || '/img/no-image.svg'), stock: p.stock, hidden: !p.active, compareAt: p.old_price, tag: require('./card-tag')(p.slug, p.cat_slug),
+  return { id: p.id, name: p.name, short_desc: p.short_desc, slug: p.slug, price: p.price, image: imgV(imgs[0] || '/img/no-image.svg'), stock: p.stock, ban: p.sold + p.sold_ngoai, hidden: !p.active, compareAt: p.old_price, tag: require('./card-tag')(p.slug, p.cat_slug),
     variants: vs.map(v => ({ label: v.label, price: v.price, compareAt: v.old_price })) };
 });
 

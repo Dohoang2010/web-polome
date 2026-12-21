@@ -660,3 +660,9 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
   .cart-layout > form.box:not(#checkout) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; } .cart-layout > form.box > :is(h2, p, button, label:nth-of-type(n+3)) { grid-column: 1 / -1; } .cart-layout > form.box label { margin-bottom: 8px; font-size: 13px; }
   .hq-card { padding: 12px !important; margin: 0 0 10px !important; } .hq-card p { margin: 4px 0; font-size: 13.5px; } .hq-h { font-size: 16px; margin-bottom: 4px; } .hq-sum { font-size: 19px; } .hq-ladder { grid-auto-flow: column; grid-template-columns: none !important; grid-auto-columns: 104px; overflow-x: auto; margin: 6px 0; } .hq-ladder li { padding: 6px 8px; font-size: 12.5px; }
 }
+
+/* Đã bán: nhãn đậm trên mọi thẻ sản phẩm, Flash Sale, trang chi tiết */
+.da-ban { display: inline-block; align-self: flex-start; margin: 4px 0; padding: 3px 9px; border-radius: 999px; background: #FFE8D9; color: #A93208; font-size: 13px; font-weight: 800; line-height: 1.35; white-space: nowrap; }
+@media (max-width: 760px) { .da-ban { font-size: 12.5px; padding: 2px 8px; margin: 3px 0; } }
+.pd-price .tag-hot { position: static; align-self: center; white-space: nowrap; } /* nhãn Flash Sale nằm cạnh giá, không trôi đè lên mô tả */
+.flash .km-grid { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.6) transparent; }

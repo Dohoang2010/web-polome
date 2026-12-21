@@ -17,12 +17,13 @@ export function eventState(ev, now) {
 
 /**
  * Thẻ sản phẩm đúng markup Polome: article.card > a.card-img img + span.tag-off, .card-body > a.card-name, .price b/s, button.add-cart[data-id].
- * KHÔNG in .card-meta ("★ · Đã bán") vì chưa có số liệu thật. Giá gạch + nhãn -% chỉ in khi có giá thật để gạch.
+ * "Đã bán" chỉ in khi web truyền p.ban ≥ 10 (đơn web + số shop điền theo sổ); KHÔNG in sao. Giá gạch + nhãn -% chỉ in khi có giá thật để gạch.
  */
 export function productCard(p, dp) {
   const off = dp.strike ? `<span class="tag-off">-${dp.pctOff}%</span>` : '';
   return `<article class="card"><a class="card-img" href="/san-pham/${esc(p.slug)}"><img src="${esc(p.image || '')}" alt="${esc(p.name)}" loading="lazy" width="400" height="400">${monThat.theMon(p.slug, p.name)}${off}</a>` +
     `<div class="card-body"><a class="card-name" href="/san-pham/${esc(p.slug)}">${esc(p.short_desc || p.name)}</a>` +
+    `${p.ban >= 10 ? `<div class="da-ban">🔥 Đã bán ${Number(p.ban).toLocaleString('vi-VN')}</div>` : ''}` +
     `${p.tag ? '<div class="card-ok">✓ Chính hãng</div>' : ''}` +
     `<div class="price"><b>${money(dp.price)}</b>${dp.strike ? ` <s>${money(dp.strike)}</s>` : ''}</div>` +
     `${p.tag ? `<span class="card-tag">${esc(p.tag)}</span>` : ''}` +
