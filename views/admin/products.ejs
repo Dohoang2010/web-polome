@@ -7,7 +7,7 @@
     <select name="st" onchange="this.form.submit()"><option value="">Mọi trạng thái</option><option value="on" <%= st === 'on' ? 'selected' : '' %>>Đang hiện</option><option value="off" <%= st === 'off' ? 'selected' : '' %>>Đang ẩn</option><option value="low" <%= st === 'low' ? 'selected' : '' %>>Sắp hết (≤5)</option><option value="out" <%= st === 'out' ? 'selected' : '' %>>Cháy hàng</option></select>
   </form>
   <div class="tbl-wrap"><table class="tbl">
-    <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá bán · Tồn kho</th><th class="center">Hàng</th><th title="Điền số đã bán thật theo sổ của shop, web tự cộng thêm đơn trên web">Đã bán ngoài web</th><th>Nhãn</th><th>Trạng thái</th><th></th></tr></thead>
+    <thead><tr><th>Sản phẩm</th><th>Danh mục</th><th>Giá bán · Tồn kho</th><th class="center">Hàng</th><th title="Điền số đã bán thật theo sổ của shop, web tự cộng thêm đơn trên web">Lượt bán</th><th>Nhãn</th><th>Trạng thái</th><th></th></tr></thead>
     <tbody>
     <% if (!items.length) { %><tr><td colspan="8" class="muted center">Không có sản phẩm nào</td></tr><% } %>
     <% items.forEach(p => { %>
@@ -22,7 +22,7 @@
           </form>
         </td>
         <td class="center"><span class="pill <%= p.stock > 0 ? 'ok' : 'no' %>"><%= p.stock > 0 ? 'Còn hàng' : 'Cháy hàng' %></span></td>
-        <td class="quick" style="display:table-cell"><input type="number" min="0" value="<%= p.sold_ngoai || 0 %>" data-ban="<%= p.id %>" aria-label="Đã bán ngoài web – <%= p.short_desc || p.name %>"><small class="muted" style="display:block">+ web <%= p.sold %> = <b><%= p.ban.toLocaleString('vi-VN') %></b></small></td>
+        <td class="quick" style="display:table-cell"><input type="number" min="0" value="<%= p.sold_ngoai || 0 %>" data-ban="<%= p.id %>" aria-label="Lượt bán – <%= p.short_desc || p.name %>"><small class="muted" style="display:block">+ web <%= p.sold %> = <b><%= p.ban.toLocaleString('vi-VN') %></b></small></td>
         <td><% if (p.priority >= 100) { %><span class="pill new">Chủ lực</span> <% } %><% if (p.featured) { %><span class="pill new">Nổi bật</span> <% } %><% if (p.tpcn) { %><span class="pill gray">TPBVSK</span><% } %><% if (p.old_price > p.price) { %><span class="pill gray">Giảm giá</span><% } %></td>
         <td><span class="pill <%= p.active ? 'ok' : 'gray' %>"><%= p.active ? 'Đang hiện' : 'Đang ẩn' %></span></td>
         <td><div class="acts">
@@ -36,7 +36,7 @@
     </tbody>
   </table></div>
   <%- include('_trang', { qs, page, pages, per, n: items.length, tong: total, donVi: 'sản phẩm' }) %>
-  <p class="muted small">Sửa nhanh giá & tồn kho rồi bấm 💾. Ô <b>Đã bán ngoài web</b>: điền số bán thật theo sổ của shop, gõ xong bấm Enter là tự lưu; khách thấy tổng (từ 10 trở lên). Độ ưu tiên cao hiện lên đầu trang chủ.</p>
+  <p class="muted small">Sửa nhanh giá & tồn kho rồi bấm 💾. Ô <b>Lượt bán</b>: điền số bán thật theo sổ của shop (không tính đơn web, máy tự cộng), gõ xong bấm Enter là tự lưu; khách thấy tổng (từ 10 trở lên). Độ ưu tiên cao hiện lên đầu trang chủ.</p>
 </div>
 <script>
 document.querySelectorAll('[data-ban]').forEach(o => o.addEventListener('change', async () => {
