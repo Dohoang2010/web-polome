@@ -1,6 +1,6 @@
 // Nối gói 08 "Đánh giá – Chat – Gọi lại" (modules/cskh) với Polome.
 // Đánh giá sản phẩm, "Gọi lại cho tôi", chat với shop (tin chat nối sang CRM qua src/chat-crm.js).
-// Chỉ ảnh đánh giá được tải lên.
+// Tệp khách gửi: ảnh đánh giá → uploads/danh-gia, ảnh/video chat → uploads/chat (loại tệp, dung lượng, số lượt do modules/cskh kiểm).
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
@@ -9,7 +9,7 @@ const { all, get, settings } = require('./db');
 const { dataFile, imgV } = require('./util');
 const { STATUS, quoteFull } = require('./shop');
 
-const UP = path.join(__dirname, '..', 'public', 'uploads', 'danh-gia');
+const UP = path.join(__dirname, '..', 'public', 'uploads');
 
 // Mỗi tin chat mới → đẩy sang CRM (src/chat-crm.js)
 const store = createJsonStore(dataFile('cskh'));
@@ -37,11 +37,11 @@ module.exports = createCskh({
       return { discount: q.discount, total: Math.max(0, q.subtotal - q.discount), lines: q.lines.map(l => ({ ...l, url: '/san-pham/' + l.slug })) };
     },
     saveUpload: async ({ buffer, ext, purpose }) => {
-      if (purpose !== 'review') throw new Error('Chưa bật tải tệp cho chat');
-      fs.mkdirSync(UP, { recursive: true });
-      const name = Date.now().toString(36) + crypto.randomBytes(4).toString('hex') + '.' + String(ext).replace(/[^a-z0-9]/gi, '');
-      fs.writeFileSync(path.join(UP, name), buffer);
-      return { url: '/uploads/danh-gia/' + name };
+      const dir = purpose === 'review' ? 'danh-gia' : 'chat';
+      const name = Date.now().toString(36) + crypto.randomBytes(12).toString('hex') + '.' + String(ext).replace(/[^a-z0-9]/gi, ''); // tên ngẫu nhiên dài: không đoán được ảnh của khách khác
+      await fs.promises.mkdir(path.join(UP, dir), { recursive: true });
+      await fs.promises.writeFile(path.join(UP, dir, name), buffer);
+      return { url: `/uploads/${dir}/${name}` };
     },
   },
 });

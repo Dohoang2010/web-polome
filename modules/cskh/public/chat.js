@@ -94,6 +94,7 @@
     if (!file) return;
     const isVideo = /^video\//.test(file.type);
     if (!/^image\//.test(file.type) && !(isVideo && cfg?.chat.video)) return sysNote('Bạn chỉ gửi được ảnh' + (cfg?.chat.video ? ' hoặc video' : '') + ' nhé.');
+    if (isVideo && file.size > 25 * 1048576) return sysNote('Video tối đa 25MB. Bạn gửi video ngắn hơn hoặc gửi ảnh nhé.');
     let blob = file;
     if (!isVideo) try {
       const bm = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bm.width, bm.height));

@@ -886,6 +886,28 @@ test('Chat website ↔ CRM: chatApi ds/xem/traLoi/webhook, đẩy tin mới sang
   assert.match((await req('GET', '/product.html?id=1')).location, /^\/san-pham\//);
 });
 
+test('Chat: khách gửi ảnh / video, quản trị và CRM thấy; tệp lạ, sai phiên bị chặn', async () => {
+  const J = async (u, json, who) => JSON.parse((await req('POST', u, { json, who })).text);
+  const gui = async (s, buf) => { const r = await fetch(`${base}/api/cskh/upload?for=chat&s=${s}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: buf }); return { status: r.status, ...(await r.json()) }; };
+  const a = await J('/api/cskh/chat/send', { text: 'Mình gửi ảnh nhé' }, 'chat3'), b = await J('/api/cskh/chat/send', { text: 'Khách khác' }, 'chat4');
+  const png = Buffer.from('89504E470D0A1A0A0000000D4948445200000001000000010806000000', 'hex');
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypmp42'), Buffer.alloc(32)]);
+  const xoa = [];
+  for (const [buf, kind, loai] of [[png, 'image', 'anh'], [mp4, 'video', 'video']]) {
+    const u = await gui(a.s, buf); assert.ok(u.ok, u.msg); assert.strictEqual(u.kind, kind); assert.match(u.url, /^\/uploads\/chat\/\w{30,}\.(png|mp4)$/);
+    xoa.push(path.join(__dirname, '..', 'public', u.url));
+    assert.strictEqual((await req('GET', u.url)).status, 200);
+    const t = await J('/api/cskh/chat/send', { s: a.s, attach: { type: kind, uploadId: u.id } }, 'chat3'); assert.ok(t.ok, t.msg);
+    assert.strictEqual((await J('/api/cskh/chat/send', { s: b.s, attach: { type: kind, uploadId: u.id } }, 'chat4')).ok, false, 'không gửi được tệp của phiên khác');
+    const m = (await require('../src/cskh').service.chat.adminOpen(a.s)).messages.at(-1);
+    assert.deepStrictEqual([m.attach.type, m.attach.url], [kind, u.url]);
+    assert.deepStrictEqual(require('../src/chat-crm').tin(m).dk, { loai, url: u.url }, 'CRM nhận đúng ảnh / video');
+  }
+  assert.strictEqual((await gui(a.s, Buffer.from('<svg onload=alert(1)>________________'))).status, 415);
+  assert.strictEqual((await gui('sai-phien', png)).status, 403);
+  xoa.forEach(f => fs.rmSync(f));
+});
+
 test('Chat: khách gửi giỏ hàng và đơn đã đặt (không cần đăng nhập), CRM thấy đủ món', async () => {
   const J = async (u, json, who) => JSON.parse((await req('POST', u, { json, who })).text);
   const { get, run } = require('../src/db');
