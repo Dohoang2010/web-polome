@@ -28,7 +28,7 @@ r.get('/', async (req, res) => {
   const cho = blocks.indexOf('nhom-hang'); blocks.splice(cho < 0 ? blocks.length : cho, 0, 'mua-dong'); // Bộ sưu tập mùa đông: ngay trước các nhóm hàng
   res.render('home', {
     mon, blocks,
-    muaDong: shop.listProducts({ per: 10000 }).items.filter(p => p.slug.startsWith('chan-')).slice(0, 8),
+    muaDong: shop.listProducts({ per: 10000 }).items.filter(p => /^(chan|bo-ga-goi)-/.test(p.slug)).slice(0, 8),
     hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
     sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
