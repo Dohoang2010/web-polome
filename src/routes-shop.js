@@ -68,7 +68,7 @@ r.get('/san-pham/:slug', async (req, res, next) => {
   const rating = await cskh.aggregateRating({ id: p.id, name: p.name, url, image: p.image });
   const related = all('SELECT * FROM products WHERE category_id = ? AND id != ? AND active = 1 ORDER BY priority DESC, sold DESC LIMIT 5', p.category_id, p.id).map(shop.prep);
   const qua = await require('./khuyen-mai').giftsFor(p.id).catch(() => []); // quà tặng đang chạy cho sản phẩm này
-  const _f = (res.locals.fp[p.id] || [])[0], giaHien = _f && _f.flash ? _f.price : p.variants.length ? p.variants[0].price : p.price; // giá đang hiện trên trang
+  const _f = (res.locals.fp[p.id] || [])[p.v0], giaHien = _f && _f.flash ? _f.price : p.variants.length ? p.variants[p.v0].price : p.price; // giá đang hiện trên trang
   res.render('product', { p, koc: p.slug === MIEN ? require('./landing').KOC : null, related, mk, qua, reviews, rating, px: [['ViewContent', { content_ids: [String(p.id)], content_type: 'product', content_name: p.name, value: giaHien, currency: 'VND' }]], extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image, ogType: 'product' });
 });
 

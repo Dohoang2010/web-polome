@@ -39,7 +39,7 @@
 <% if (site.zalo) { %><a class="float-zalo" href="https://zalo.me/<%= site.zalo.replace(/\D/g,'') %>" target="_blank" rel="noopener" aria-label="Chat Zalo">Zalo</a><% } %>
 <div class="toast" hidden></div>
 <% (typeof preJs !== 'undefined' ? preJs : []).forEach(s => { %><script src="<%= s %>" defer></script><% }) %>
-<script src="/js/app.js?v=17" defer></script>
+<script src="/js/app.js?v=18" defer></script>
 <link rel="stylesheet" href="/cskh/assets/cskh.css?v=2"><script src="/cskh/assets/chat.js?v=3" defer data-user="<%= customer ? 1 : '' %>"></script>
 <% (typeof extraJs !== 'undefined' ? extraJs : []).forEach(s => { %><script src="<%= s %>" defer></script><% }) %>
 <script src="/doi-tac/assets/ref-capture.js?v=1" defer></script>

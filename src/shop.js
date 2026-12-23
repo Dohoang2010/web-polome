@@ -17,9 +17,10 @@ function prep(p) {
   p.highlightList = String(p.highlights || '').split('\n').map(s => s.trim()).filter(Boolean);
   // Giá "từ": phân loại rẻ nhất
   if (p.variants.length) {
-    const v = p.variants.reduce((a, b) => (b.price < a.price ? b : a));
+    const con = p.variants.filter(v => !v.oos), v = (con.length ? con : p.variants).reduce((a, b) => (b.price < a.price ? b : a));
     p.minPrice = v.price; p.minOld = v.old_price || 0;
   } else { p.minPrice = p.price; p.minOld = p.old_price; }
+  p.v0 = Math.max(0, p.variants.findIndex(v => !v.oos)); // phân loại chọn sẵn = loại đầu tiên còn hàng
   p.off = p.minOld > p.minPrice ? Math.round((1 - p.minPrice / p.minOld) * 100) : 0;
   // Mua nhiều rẻ hơn: phân loại "2 thùng…" có giá mỗi thùng thấp hơn mua lẻ → ghi rõ, khỏi nhầm với giá mua 1
   for (const v of p.variants) {
@@ -29,6 +30,9 @@ function prep(p) {
   p.ban = (p.sold || 0) + (p.sold_ngoai || 0); // "Đã bán" hiện cho khách = đơn web + bán ngoài web
   return p;
 }
+
+// Mọi phân loại đều hết → khách thấy cả sản phẩm hết hàng (chỉ đổi khi hiển thị, không ghi vào kho)
+const hetMau = p => { if (p && p.variants.length && p.variants.every(v => v.oos)) p.stock = 0; return p; };
 
 const SORTS = {
   pop: 'p.priority DESC, p.featured DESC, p.sold DESC, p.id DESC',
@@ -51,10 +55,10 @@ function listProducts({ q = '', cat = '', min = 0, max = 0, sort = 'pop', page =
   const from = 'FROM products p LEFT JOIN categories c ON c.id = p.category_id ' + where;
   const total = get('SELECT COUNT(*) n ' + from, ...a).n;
   const rows = all(`SELECT p.*, c.name cat_name, c.slug cat_slug ${from} ORDER BY ${SORTS[sort] || SORTS.pop} LIMIT ? OFFSET ?`, ...a, per, (page - 1) * per);
-  return { items: rows.map(prep), total, page, pages: Math.max(1, Math.ceil(total / per)) };
+  return { items: rows.map(prep).map(hetMau), total, page, pages: Math.max(1, Math.ceil(total / per)) };
 }
 
-const productBySlug = slug => prep(get('SELECT p.*, c.name cat_name, c.slug cat_slug, c.tpcn cat_tpcn FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.slug = ? AND p.active = 1', slug));
+const productBySlug = slug => hetMau(prep(get('SELECT p.*, c.name cat_name, c.slug cat_slug, c.tpcn cat_tpcn FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.slug = ? AND p.active = 1', slug)));
 const categories = () => all('SELECT c.*, (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.active = 1) n FROM categories c WHERE c.active = 1 ORDER BY c.sort, c.id');
 
 // Kiểm tra mã giảm giá
@@ -83,6 +87,7 @@ function quote(items = [], couponCode = '') {
     const vi = Number(it.v) || 0, v = p.variants.length ? p.variants[vi] || p.variants[0] : null;
     let qty = Math.max(1, Math.min(99, parseInt(it.q, 10) || 1));
     if (p.stock <= 0) { errors.push(`"${p.name}" đã hết hàng`); continue; }
+    if (v && v.oos) { errors.push(`"${p.short_desc || p.name} – ${v.label}" đã hết hàng`); continue; }
     if (qty > p.stock) { qty = p.stock; errors.push(`"${p.name}" chỉ còn ${p.stock} sản phẩm`); }
     lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: (v && v.image) || p.image, variant: v ? v.label : '', price: v ? v.price : p.price, basePrice: p.variants.length ? p.variants[0].price : p.price, qty, stock: p.stock });
   }

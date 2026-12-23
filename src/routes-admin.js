@@ -143,6 +143,7 @@ r.post('/products/save', need('products'), upload.fields([{ name: 'files', maxCo
   const variants = [].concat(b.v_label || []).map((label, i) => {
     const v = { label: String(label).trim(), price: int([].concat(b.v_price)[i]), old_price: int([].concat(b.v_old)[i]) };
     const image = vImg([].concat(b.v_img || [])[i]); if (image) v.image = image;
+    if ([].concat(b.v_oos || [])[i] === '1') v.oos = true; // màu / loại này tạm hết
     return v;
   }).filter(v => v.label && v.price > 0);
   let slug = slugify(b.slug || b.name);

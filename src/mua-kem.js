@@ -8,7 +8,7 @@ const { dataFile } = require('./util');
 const listProducts = async () => all('SELECT * FROM products').map(prep).map(p => ({
   id: p.id, slug: p.slug, name: p.short_desc || p.name, image: p.image, price: p.price, compareAt: p.old_price,
   stock: p.stock, hidden: !p.active, sold: p.sold, ban: p.ban, category: '', cat: p.category_id, tag: require('./card-tag')(p.slug), // '' → dùng nhóm hàng chi tiết trong file nhãn (sữa, vitamin…)
-  variants: p.variants.map(v => ({ label: v.label, price: v.price, compareAt: v.old_price })),
+  variants: p.variants.map(v => ({ label: v.label, price: v.price, compareAt: v.old_price, oos: !!v.oos })),
 }));
 
 module.exports = createMuaKem({ store: createJsonStore(dataFile('mua-kem')), hooks: { listProducts } });

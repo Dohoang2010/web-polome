@@ -31,7 +31,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('.add-cart'); if (!b) return;
     e.preventDefault(); const g = $('.price b', b.closest('.card, .spot-txt') || b); // giá đang hiện trên thẻ → gửi kèm cho mã quảng cáo
-    Cart.add(b.dataset.id, 0, 1, soTien(g));
+    Cart.add(b.dataset.id, Number(b.dataset.v) || 0, 1, soTien(g));
     if (b.dataset.go) location.href = '/gio-hang'; else toast('✓ Đã thêm vào giỏ hàng');
   });
 
@@ -92,7 +92,7 @@
   // ===== Trang chi tiết sản phẩm =====
   const gMain = $('#gMain');
   $$('.g-thumbs button').forEach(b => b.addEventListener('click', () => { gMain.src = b.dataset.src; $$('.g-thumbs button').forEach(x => x.classList.toggle('on', x === b)); }));
-  let vi = 0;
+  let vi = Number(($('.variants button.on') || { dataset: {} }).dataset.i) || 0; // loại đầu tiên còn hàng
   // Ảnh phân loại: phân loại chưa có ảnh riêng → về ảnh chính (không giữ ảnh của phân loại bấm trước)
   const gMain0 = gMain && gMain.getAttribute('src'), coAnhPL = !!$('.variants button[data-img]');
   $$('.variants button').forEach(b => b.addEventListener('click', () => {

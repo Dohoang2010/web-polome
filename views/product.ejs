@@ -14,9 +14,9 @@
       <h1><%= p.short_desc || p.name %></h1>
       <div class="card-meta"><% if (p.ban >= 10) { %><span class="da-ban">🔥 Đã bán <%= p.ban.toLocaleString('vi-VN') %></span> <% } %><%= p.sku ? 'Mã: ' + p.sku : '' %></div>
       <div class="pd-price">
-        <b id="pPrice"><%= money(vp(0).price) %></b>
-        <s id="pOld"><%= vp(0).old > vp(0).price ? money(vp(0).old) : '' %></s>
-        <% if (_fl[0] && _fl[0].flash) { %><span class="tag-hot">⚡ <%= _fl[0].flash.name %></span><% } %>
+        <b id="pPrice"><%= money(vp(p.v0).price) %></b>
+        <s id="pOld"><%= vp(p.v0).old > vp(p.v0).price ? money(vp(p.v0).old) : '' %></s>
+        <% if (_fl[p.v0] && _fl[p.v0].flash) { %><span class="tag-hot">⚡ <%= _fl[p.v0].flash.name %></span><% } %>
       </div>
       <% if (p.deal) { %><div class="deal">🎁 Mua <%= p.deal.n %> <%= p.deal.unit %>: chỉ <b><%= money(p.deal.each) %></b>/<%= p.deal.unit %></div><% } %>
       <% if (locals.qua && qua.length) { %><div class="pd-qua"><b>🎁 Quà tặng đang chạy</b><ul><% qua.forEach(q => { q.split(' · ').forEach(x => { %><li><%= x %></li><% }) }) %></ul></div><% } %>
@@ -25,7 +25,7 @@
       <% if (p.highlightList.length) { %><ul class="ticks"><% p.highlightList.forEach(h => { %><li><%= h %></li><% }) %></ul><% } %>
       <% if (p.variants.length) { %>
       <div class="field"><label>Phân loại</label><div class="variants">
-        <% p.variants.forEach((v, i) => { %><button type="button" class="<%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-price="<%= vp(i).price %>" data-old="<%= vp(i).old %>"<% if (v.image) { %> data-img="<%= v.image %>"<% } %>><%= v.label %></button><% }) %>
+        <% p.variants.forEach((v, i) => { %><button type="button" class="<%= i === p.v0 ? 'on' : '' %>"<%= v.oos ? ' disabled' : '' %> data-i="<%= i %>" data-price="<%= vp(i).price %>" data-old="<%= vp(i).old %>"<% if (v.image) { %> data-img="<%= v.image %>"<% } %>><%= v.label %><% if (v.oos) { %><small class="het">Hết hàng</small><% } %></button><% }) %>
       </div></div>
       <% } %>
       <div class="field"><label>Số lượng</label>
@@ -80,5 +80,5 @@
   <section class="block"><div class="block-hd"><h2>Sản phẩm cùng loại</h2></div><div class="grid g5"><% related.forEach(x => { %><%- include('partials/card', { p: x }) %><% }) %></div></section>
   <% } %>
 </div>
-<div class="sticky-buy"><b id="sPrice"><%= money(vp(0).price) %></b><% if (p.stock > 0) { %><button class="btn" onclick="document.getElementById('pBuy').click()">Mua ngay</button><% } %></div>
+<div class="sticky-buy"><b id="sPrice"><%= money(vp(p.v0).price) %></b><% if (p.stock > 0) { %><button class="btn" onclick="document.getElementById('pBuy').click()">Mua ngay</button><% } %></div>
 <%- include('partials/footer') %>

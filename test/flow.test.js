@@ -1298,3 +1298,23 @@ test('Trang chủ: Bộ sưu tập mùa đông tự lấy các mẫu chăn đang
   ids.forEach(id => run('DELETE FROM products WHERE id = ?', id));
   assert.doesNotMatch((await req('GET', '/')).text, /class="mua-dong"/, 'không có chăn thì ẩn khối');
 });
+
+test('Hết hàng theo từng phân loại: khoá đúng loại đó, loại khác vẫn mua được', async () => {
+  const { run, get } = require('../src/db'), p0 = get('SELECT * FROM products WHERE id = 1');
+  const dat = (...o) => run('UPDATE products SET variants = ? WHERE id = 1', JSON.stringify(o.map((oos, i) => ({ label: 'Màu ' + (i + 1), price: 100000 * (i + 1), old_price: 0, ...(oos ? { oos: true } : {}) }))));
+  const gia = async v => JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: 1, v, q: 1 }] } })).text);
+  try {
+    dat(true, false);
+    const h = (await req('GET', '/san-pham/' + p0.slug)).text;
+    assert.match(h, /class="" disabled data-i="0"/); assert.match(h, /class="on" data-i="1"/); assert.match(h, /id="pPrice">200\.000/);
+    const het = await gia(0); assert.strictEqual(het.lines.length, 0); assert.match(het.errors.join(), /Màu 1.*hết hàng/);
+    assert.strictEqual((await gia(1)).lines.length, 1);
+    const pv = JSON.parse((await req('GET', '/api/mua-nhanh/product/1')).text).product.variants; assert.strictEqual(pv[0].stock, 0); assert.ok(pv[1].stock > 0);
+    assert.match((await req('GET', '/admin/products/1', { who: 'adm' })).text, /value="1" selected>Hết hàng/);
+    const fd = new FormData(); fd.append('id', '1'); fd.append('name', p0.name); fd.append('slug', p0.slug); fd.append('stock', '9'); fd.append('active', 'on');
+    for (const [l, o] of [['Màu 1', '0'], ['Màu 2', '1']]) { fd.append('v_label', l); fd.append('v_price', '100000'); fd.append('v_old', '0'); fd.append('v_img', ''); fd.append('v_oos', o); }
+    assert.strictEqual((await req('POST', '/admin/products/save', { form: fd, who: 'adm' })).status, 302);
+    assert.deepStrictEqual(JSON.parse(get('SELECT variants FROM products WHERE id = 1').variants).map(v => !!v.oos), [false, true]);
+    dat(true, true); assert.doesNotMatch((await req('GET', '/san-pham/' + p0.slug)).text, /id="pBuy"/, 'hết mọi loại → không còn nút mua');
+  } finally { const { id, ...r } = p0; run('UPDATE products SET ' + Object.keys(r).map(k => k + ' = ?').join(', ') + ' WHERE id = 1', ...Object.values(r)); }
+});
