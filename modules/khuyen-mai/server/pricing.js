@@ -104,23 +104,26 @@ export function tinhGio(cart, ctx = {}) {
     const fl = flashPriceFor(p, v, promo.flashSales, now, pausing);
     const price = fl ? fl.price : reg;
     lines.push({ id, v, qty, name: p.name, slug: p.slug || '', image: p.image || '', variant: va ? va.label || '' : '', stock: p.stock ?? null,
-      regularPrice: reg, price, strikePrice: fl && fl.price < reg ? reg : 0, flash: fl ? { id: fl.flash.id, name: fl.flash.name } : null, total: price * qty, comboQty: 0 });
+      regularPrice: reg, price, strikePrice: fl && fl.price < reg ? reg : 0, flash: fl ? { id: fl.flash.id, name: fl.flash.name } : null, total: price * qty, comboQty: 0, ...(p.noPromo ? { noPromo: true } : {}) });
   }
 
   // ---- 2. Combo ----
-  const combos = applyCombos(lines, promo.combos, now);
+  // noPromo: sản phẩm shop không cho áp ưu đãi – vẫn tính tiền hàng, nhưng đứng ngoài combo / mua nhiều / mã / hạng / quà / freeship
+  const kmLines = lines.filter((l) => !l.noPromo), coNoPromo = kmLines.length < lines.length;
+  const combos = applyCombos(kmLines, promo.combos, now);
   const comboDiscount = combos.reduce((s, c) => s + c.saving, 0);
   for (const l of lines) { l.eligibleQty = l.qty - l.comboQty; l.eligibleTotal = l.eligibleQty * l.price; }
   const subtotal = lines.reduce((s, l) => s + l.total, 0);
 
   // ---- 3. Mua nhiều ----
   const mb = settings.multiBuy || {};
-  const multiBuyDiscount = mb.enabled ? lines.reduce((s, l) => s + (l.eligibleQty >= mb.minQty ? Math.round(l.eligibleTotal * mb.pct / 100) : 0), 0) : 0;
-  const base = Math.max(0, subtotal - comboDiscount - multiBuyDiscount);
+  const multiBuyDiscount = mb.enabled ? kmLines.reduce((s, l) => s + (l.eligibleQty >= mb.minQty ? Math.round(l.eligibleTotal * mb.pct / 100) : 0), 0) : 0;
+  const base = Math.max(0, kmLines.reduce((s, l) => s + l.total, 0) - comboDiscount - multiBuyDiscount);
 
   // ---- 4. Mã + hạng ----
   const code = String(ctx.coupon || '').trim();
-  const cr = code && lines.length ? applyCoupon(code, base, lines, { coupons: promo.coupons, now, customer: ctx.customer, usage: ctx.couponUsage }) : null;
+  let cr = code && kmLines.length ? applyCoupon(code, base, kmLines, { coupons: promo.coupons, now, customer: ctx.customer, usage: ctx.couponUsage }) : null;
+  if (code && lines.length && (!kmLines.length || (cr && cr.ok && cr.freeship && coNoPromo))) cr = { ok: false, code, discount: 0, msg: 'Sản phẩm trong giỏ không áp dụng mã giảm giá' };
   const couponAmt = cr && cr.ok ? cr.discount : 0;
   const T = settings.tiers || {};
   const cu = ctx.customer || null;
@@ -139,7 +142,7 @@ export function tinhGio(cart, ctx = {}) {
   // ---- 5. Quà ----
   const vip = tierEligible && tierPct > 0;
   const active = activeGifts(promo.gifts, now, { pausing, productById: byId });
-  let gift = lines.length ? pickGift(lines, active, { vip }) : null;
+  let gift = kmLines.length ? pickGift(kmLines, active, { vip }) : null;
   if (gift && gift.qty) {
     const why = giftBlockReason(settings.rules, { coupon: cr, couponUsed: useCoupon, vip, tierLabel: tier.label, tierPct });
     if (why) gift = { qty: 0, hint: '', blockedReason: why };
@@ -166,7 +169,7 @@ export function tinhGio(cart, ctx = {}) {
   const discount = comboDiscount + multiBuyDiscount + (useTier ? tierAmt : 0) + (useCoupon ? couponAmt : 0) + giftDiscount;
   const sh = ctx.shipping || {};
   const fee = Math.max(0, int(sh.fee)), freeshipMin = Math.max(0, int(sh.freeshipMin));
-  const auto = !(cr && cr.ok && cr.freeship) && lines.length ? autoFreeship(base, lines, { coupons: promo.coupons, now, customer: ctx.customer }) : null;
+  const auto = !(cr && cr.ok && cr.freeship) && lines.length && !coNoPromo ? autoFreeship(base, lines, { coupons: promo.coupons, now, customer: ctx.customer }) : null;
   const freeshipBy = !lines.length ? 'empty' : cr && cr.ok && cr.freeship ? 'coupon' : auto ? 'auto' : freeshipMin > 0 && subtotal - discount >= freeshipMin ? 'threshold' : '';
   const shipping = freeshipBy ? 0 : fee;
   const total = Math.max(0, subtotal - discount) + shipping;

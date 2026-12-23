@@ -32,6 +32,7 @@ const unitsOf = label => { const m = String(label || '').match(/^\s*(\d+)/); ret
  */
 function apply(q, lines) {
   const c = cfg(); if (!active(c)) return null;
+  lines = lines.filter(l => !l.noPromo); // sản phẩm shop đánh dấu "không áp dụng ưu đãi"
   const boSet = new Set(String(c.boSlugs).split(',').map(s => s.trim()).filter(Boolean));
   const bo = lines.filter(l => boSet.has(l.slug)), mien = lines.filter(l => l.slug === c.mienSlug);
   const boN = bo.reduce((n, l) => n + unitsOf(l.variant) * l.qty, 0), mienN = mien.reduce((n, l) => n + unitsOf(l.variant) * l.qty, 0);

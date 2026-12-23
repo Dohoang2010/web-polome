@@ -59,7 +59,7 @@ export const pctPrice = (reg, pct) => Math.round(reg * (1 - pct / 100) / 100) * 
  * @returns {{price:number, flash:object}|null}  null = không có flash hoặc flash không rẻ hơn giá thường.
  */
 export function flashPriceFor(p, v, flashSales, now, pausing = null) {
-  const reg = regularPrice(p, v); if (reg == null || reg <= 0) return null;
+  const reg = regularPrice(p, v); if (reg == null || reg <= 0 || p.noPromo) return null; // noPromo: shop không cho áp ưu đãi
   let best = null;
   for (const f of flashSales || []) {
     if (!flashActive(f, now) || !allowedByEvent(f, pausing)) continue;

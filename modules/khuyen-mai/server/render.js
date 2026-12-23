@@ -32,6 +32,7 @@ export function productCard(p, dp) {
 }
 
 const visible = (p) => p && !p.hidden;
+const coUuDai = (byId) => (id) => !(byId(id) || {}).noPromo; // sản phẩm "không áp dụng ưu đãi" không nằm trong khu Flash Sale
 const cards = (ids, byId, promo, now) => ids.map(byId).filter(visible).map((p) => productCard(p, displayPrice(p, 0, promo, now))).join('');
 const countdown = (label, ts) => `<div class="km-dem"><span>${esc(label)}</span> <span class="countdown" data-countdown data-end="${esc(isoVN(ts))}"><b>00</b>:<b>00</b>:<b>00</b></span></div>`;
 
@@ -42,7 +43,7 @@ const countdown = (label, ts) => `<div class="km-dem"><span>${esc(label)}</span>
 export function renderFlashBlock(promo, products, now) {
   const h = homeFlash(promo.flashSales, now, promo.events); if (!h) return '';
   const byId = mapOf(products);
-  const ids = [...new Set(h.flash.items.map((i) => i.productId))];
+  const ids = [...new Set(h.flash.items.map((i) => i.productId))].filter(coUuDai(byId));
   const head = h.state === 'live'
     ? `<h2>⚡ ${esc(h.flash.name)}</h2>${countdown('Kết thúc sau', h.end)}`
     : `<h2>⚡ ${esc(h.flash.name)}</h2><p class="km-sap">Bắt đầu lúc ${esc(vnDateTime(h.start))}</p>`;
@@ -92,7 +93,7 @@ export function renderEventPage(ev, o) {
   const flashHtml = fl.map((f) => {
     const on = flashActive(f, now);
     return `<section class="km-khoi km-flash"><h2>⚡ ${esc(f.name)}</h2>${on ? countdown('Kết thúc sau', flashEndsAt(f, now)) : `<p class="km-sap">${esc(vnDateTime(f.start))} – ${esc(vnDateTime(f.end))}${f.dailyFrom ? ` · ${esc(f.dailyFrom)}–${esc(f.dailyTo)} mỗi ngày` : ''}</p>`}` +
-      `<div class="grid km-grid">${cards([...new Set(f.items.map((i) => i.productId))], byId, promo, now)}</div></section>`;
+      `<div class="grid km-grid">${cards([...new Set(f.items.map((i) => i.productId))].filter(coUuDai(byId)), byId, promo, now)}</div></section>`;
   }).join('');
   const qua = activeGifts((promo.gifts || []).filter((g) => g.eventId === ev.id || (!g.eventId && !(ev.pauseRegular && live))), Math.max(now, ev.start || now), { productById: byId, pausing: pausingEvent(promo.events, Math.max(now, ev.start || now)) })
     .map(({ g }) => `<li>🎁 ${esc(giftText(g))}</li>`).join('');

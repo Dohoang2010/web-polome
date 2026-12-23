@@ -95,7 +95,7 @@ export function createPromoService({ store, hooks = {}, now = Date.now, shipping
   async function publicFlash() {
     const promo = await loadPromo(), t = now(), h = homeFlash(promo.flashSales, t, promo.events); if (!h) return { ok: true, flash: null };
     const ps = await products(), byId = new Map(ps.map((p) => [Number(p.id), p]));
-    const items = [...new Set(h.flash.items.map((i) => i.productId))].map((id) => byId.get(Number(id))).filter((p) => p && !p.hidden)
+    const items = [...new Set(h.flash.items.map((i) => i.productId))].map((id) => byId.get(Number(id))).filter((p) => p && !p.hidden && !p.noPromo)
       .map((p) => ({ id: p.id, name: p.name, slug: p.slug, image: p.image, ...displayPrice(p, 0, promo, Math.max(t, h.start || t)) }));
     return { ok: true, flash: { state: h.state, id: h.flash.id, name: h.flash.name, start: isoVN(h.state === 'live' ? h.flash.start : h.start), end: isoVN(h.state === 'live' ? h.end : h.flash.end), dataEnd: h.state === 'live' ? isoVN(h.end) : '', items } };
   }
@@ -104,7 +104,7 @@ export function createPromoService({ store, hooks = {}, now = Date.now, shipping
     const out = {}; ps.filter((p) => want.has(Number(p.id)) && !p.hidden).forEach((p) => { out[p.id] = displayPrice(p, 0, promo, t); });
     return { ok: true, prices: out };
   }
-  async function coupons(productId) { const promo = await loadPromo(); return { ok: true, list: publicCoupons(promo.coupons, now(), productId ? Number(productId) : null) }; }
+  async function coupons(productId) { const promo = await loadPromo(); if (productId && (await products()).some((p) => Number(p.id) === Number(productId) && p.noPromo)) return { ok: true, list: [] }; return { ok: true, list: publicCoupons(promo.coupons, now(), productId ? Number(productId) : null) }; }
   async function combos() {
     const promo = await loadPromo(), t = now(), ps = await products(), byId = new Map(ps.map((p) => [Number(p.id), p]));
     const list = promo.combos.filter((c) => comboActive(c, t)).map((c) => {

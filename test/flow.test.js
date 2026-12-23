@@ -665,7 +665,7 @@ test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song s
   saveSettings({ ctkm_foods: { on: false } });
   const q2 = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 3 }], coupon: 'POLOME10' } })).text);
   assert.ok(!q2.ctkm && q2.coupon === 'POLOME10', 'tắt CTKM → dùng mã bình thường');
-  assert.match((await req('GET', '/trang/gioi-thieu')).text, /729\.000₫/);
+  assert.doesNotMatch((await req('GET', '/trang/gioi-thieu')).text, /CTKM Foods|tặng thêm 1 hộp/, 'banner miến không còn quảng cáo CTKM');
   await req('POST', '/admin/ctkm', { body: { on: '1', name: 'CTKM thử', bo: '2:5, 3:8', combo: '3:8', mienShip: '1:30000, 3:0', mienPrice2: '390000', mienSlug: M, boSlugs: B, mienGiftFrom: '5' }, who: 'adm' });
   const c = ctkm.cfg(); assert.strictEqual(c.name, 'CTKM thử'); assert.deepStrictEqual(c.bo, [[2, 5], [3, 8]]);
   assert.match((await req('GET', '/admin/ctkm', { who: 'adm' })).text, /2:5, 3:8/);
@@ -1317,4 +1317,30 @@ test('Hết hàng theo từng phân loại: khoá đúng loại đó, loại kh�
     assert.deepStrictEqual(JSON.parse(get('SELECT variants FROM products WHERE id = 1').variants).map(v => !!v.oos), [false, true]);
     dat(true, true); assert.doesNotMatch((await req('GET', '/san-pham/' + p0.slug)).text, /id="pBuy"/, 'hết mọi loại → không còn nút mua');
   } finally { const { id, ...r } = p0; run('UPDATE products SET ' + Object.keys(r).map(k => k + ' = ?').join(', ') + ' WHERE id = 1', ...Object.values(r)); }
+});
+
+test('Không áp dụng ưu đãi: đứng ngoài flash sale, mã, quà, CTKM, voucher; hàng khác trong giỏ vẫn được giảm', async () => {
+  const { tinhGio, renderFlashBlock } = await import('../modules/khuyen-mai/server/index.js'), now = Date.now();
+  const P = np => [{ id: 1, name: 'A', price: 1000000, noPromo: np }, { id: 2, name: 'B', price: 200000 }];
+  const promo = { flashSales: [{ id: 'f', name: 'FLASH', end: now + 1e6, items: [{ productId: 1, pct: 10 }, { productId: 2, pct: 0 }] }],
+    coupons: [{ code: 'M10', scope: 'shop', type: 'percent', value: 10, min: 0, products: [] }, { code: 'SHIP', scope: 'shop', type: 'ship', value: 0, min: 0, products: [] }],
+    gifts: [{ id: 'g', name: 'Quà', kind: 'amount', scope: 'order', tiers: [{ min: 900000, qty: 1 }], giftName: 'quà', giftOptions: [{ label: 'Quà A' }], mainProducts: [], exclude: [], start: 0, end: now + 1e6 }] };
+  const tinh = (np, coupon, cart) => tinhGio(cart || [{ id: 1, q: 1 }, { id: 2, q: 1 }], { now, products: P(np), promo, coupon, shipping: { fee: 30000 } });
+  const co = tinh(false, 'M10'), ko = tinh(true, 'M10');
+  assert.strictEqual(co.lines[0].price, 900000);
+  assert.strictEqual(ko.lines[0].price, 1000000); assert.strictEqual(ko.discount, 20000, 'mã chỉ tính trên hàng còn lại');
+  assert.strictEqual(tinh(false, '').gift.qty, 1); assert.ok(!(tinh(true, '').gift || {}).qty, 'tiền hàng không ưu đãi không tính vào mốc quà');
+  const rieng = tinh(true, 'M10', [{ id: 1, q: 2 }]); assert.strictEqual(rieng.discount, 0); assert.strictEqual(rieng.total, 2030000); assert.match(rieng.couponMsg, /không áp dụng mã/);
+  assert.strictEqual(tinh(true, 'SHIP').shipping, 30000); assert.strictEqual(tinh(true, '').shipping, 30000);
+  const khoi = renderFlashBlock({ ...promo, events: [], settings: {} }, P(true).map(p => ({ ...p, slug: 'sp-' + p.id })), now);
+  assert.doesNotMatch(khoi, /sp-1"/); assert.match(khoi, /sp-2"/);
+
+  const { get, run, saveSettings } = require('../src/db'), p = get("SELECT id, slug, price FROM products WHERE active = 1 AND stock > 5 ORDER BY id LIMIT 1");
+  try {
+    saveSettings({ ctkm_foods: { on: true, from: '', to: '', mienSlug: p.slug, mienPrice2: Math.round(p.price / 2), mienGiftFrom: 2, saleDates: '' } });
+    const bao = async () => JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: p.id, q: 3 }], province: 'Hà Nội' } })).text);
+    assert.ok((await bao()).ctkm); run('UPDATE products SET khong_uu_dai = 1 WHERE id = ?', p.id);
+    const q = await bao(); assert.ok(!q.ctkm); assert.strictEqual(q.discount, 0);
+    assert.match((await req('GET', '/admin/products/' + p.id, { who: 'adm' })).text, /name="khong_uu_dai" checked/);
+  } finally { run('UPDATE products SET khong_uu_dai = 0 WHERE id = ?', p.id); saveSettings({ ctkm_foods: { on: false } }); }
 });

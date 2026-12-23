@@ -89,7 +89,7 @@ function quote(items = [], couponCode = '') {
     if (p.stock <= 0) { errors.push(`"${p.name}" đã hết hàng`); continue; }
     if (v && v.oos) { errors.push(`"${p.short_desc || p.name} – ${v.label}" đã hết hàng`); continue; }
     if (qty > p.stock) { qty = p.stock; errors.push(`"${p.name}" chỉ còn ${p.stock} sản phẩm`); }
-    lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: (v && v.image) || p.image, variant: v ? v.label : '', price: v ? v.price : p.price, basePrice: p.variants.length ? p.variants[0].price : p.price, qty, stock: p.stock });
+    lines.push({ id: p.id, v: v ? p.variants.indexOf(v) : 0, name: p.name, slug: p.slug, image: (v && v.image) || p.image, variant: v ? v.label : '', price: v ? v.price : p.price, basePrice: p.variants.length ? p.variants[0].price : p.price, qty, stock: p.stock, noPromo: !!p.khong_uu_dai });
   }
   const subtotal = lines.reduce((t, l) => t + l.price * l.qty, 0);
   const c = couponCode ? checkCoupon(couponCode, subtotal) : { ok: false };
@@ -118,7 +118,7 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
   // Gói 07: giảm giới thiệu / voucher / điểm (chương trình tắt → 0)
   const L = body.loyalty || {}, loyal = require('./tich-diem');
   const lin = { orderCode, phone: body.phone, goodsTotal: q.subtotal - q.discount, otherDiscount: q.discount, orderTotal: q.total,
-    lines: base.lines.map(l => ({ productId: l.id, total: l.price * l.qty })), voucherCode: L.voucherCode, points: L.points, useReferral: L.useReferral, referralCode: L.referralCode };
+    lines: base.lines.map(l => ({ productId: l.id, total: l.price * l.qty, noPromo: l.noPromo })), voucherCode: L.voucherCode, points: L.points, useReferral: L.useReferral, referralCode: L.referralCode };
   const lu = (L.voucherCode || L.points || L.useReferral) ? (orderCode ? await loyal.reserve(user, lin) : await loyal.quote(user, lin)) : null;
   if (lu && lu.ok === false && orderCode && lu.code !== 'ERROR') { await require('./khuyen-mai').orderStatusChanged(orderCode, 'cancelled'); throw new Error(lu.msg); }
   q.loyaltyDiscount = lu && lu.ok !== false ? Math.min(Math.max(0, q.subtotal - q.discount), lu.totalDiscount || 0) : 0;
