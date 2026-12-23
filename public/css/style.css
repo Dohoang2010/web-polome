@@ -686,3 +686,4 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 /* Phân loại hết hàng: mờ đi, không bấm được */
 .variants button:disabled { background: #f3f3f3; color: #6b6b6b; border-style: dashed; cursor: not-allowed; }
 .variants .het { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #6b6b6b; color: #fff; font-size: 11px; font-weight: 600; }
+.md-ds s { display: block; font-size: 12px; font-weight: 400; color: #6b6b6b; }

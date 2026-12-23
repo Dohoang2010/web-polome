@@ -4,7 +4,7 @@
   <div class="md-dau"><h2>❄️ Bộ sưu tập mùa đông</h2><p>Chăn ga ấm, mềm mịn cho cả nhà</p><a href="/danh-muc/thoi-trang?sort=new">Xem tất cả →</a></div>
   <div class="md-ds">
     <% muaDong.forEach(p => { const _f = (fp[p.id] || [])[0], gia = _f && _f.flash ? _f.price : p.minPrice; %>
-    <a href="/san-pham/<%= p.slug %>"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300"><span><%= p.short_desc || p.name %></span><b><%= money(gia) %></b></a>
+    <a href="/san-pham/<%= p.slug %>"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300"><span><%= p.short_desc || p.name %></span><b><%= money(gia) %><% const cu = _f && _f.flash ? _f.strike : p.minOld; if (cu > gia) { %><s><%= money(cu) %></s><% } %></b></a>
     <% }) %>
   </div>
 </div></section>
