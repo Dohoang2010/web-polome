@@ -86,6 +86,15 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 @keyframes bn-shine { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .slide.on img.full, .slide.on:has(img.full)::after { animation: none; } }
 .eyebrow { display: inline-block; padding: 5px 12px; border-radius: 99px; background: #fff; color: var(--primary-d); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+/* Noel: nút menu + dải đếm ngược dưới menu (src/noel.js) */
+.nav-in a.nav-noel { color: #fff; background: linear-gradient(135deg, #15803D, #0F5C2E); border-radius: 10px; margin: 4px; padding: 7px 13px; border-bottom: 0; font-weight: 700; }
+.nav-in a.nav-noel:hover, .nav-in a.nav-noel.on { color: #FFE08A; }
+.dai-noel { display: block; color: #fff; background: linear-gradient(90deg, #0F5C2E, #A30D1E); }
+.dai-noel:hover { color: #fff; }
+.dai-noel-in { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 42px; font-size: 15px; white-space: nowrap; }
+.dai-noel-dem b { display: inline-block; min-width: 30px; padding: 3px 5px; margin: 0 2px; border-radius: 6px; background: #fff; color: #A30D1E; text-align: center; font-variant-numeric: tabular-nums; }
+.dai-noel em { font-style: normal; font-weight: 700; color: #FFE08A; }
+@media (max-width: 760px) { .dai-noel-in { gap: 10px; font-size: 13.5px; } .dai-noel em { display: none; } }
 /* chấm chuyển banner: vùng bấm 26×36px, chấm vẽ bằng ::before – trắng viền tối để rõ trên mọi màu banner */
 .dots { position: absolute; bottom: 2px; left: 40px; right: 12px; z-index: 3; display: flex; pointer-events: none; }
 .dots button { flex: 0 1 26px; min-width: 0; height: 36px; border: 0; background: none; cursor: pointer; padding: 0; display: grid; place-items: center; pointer-events: auto; }

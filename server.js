@@ -55,6 +55,7 @@ app.use(async (req, res, next) => {
   res.locals.cats = shop.categories();
   res.locals.cardTag = require('./src/card-tag'); res.locals.theMon = require('./src/mon-that').theMon;
   res.locals.su1212 = require('./src/su-kien-1212').navOn(); // tab 12.12 trên menu (tới hết 12/12/2026)
+  res.locals.noelEnd = require('./src/noel').dangMo(); // tab + dải đếm ngược Noel (tự tắt 0h 26/12/2026)
   res.locals.ctUrl = require('./src/su-kien-1212').ctUrl(); // nút "CT đang giảm giá"
   res.locals.navProds = o => shop.listProducts({ per: 8, ...o }).items; // menu xổ sản phẩm
   res.locals.footerPages = all('SELECT slug, title FROM pages WHERE in_footer = 1 ORDER BY sort, id');
@@ -135,6 +136,7 @@ app.use(require('./src/landing-hexacare').router); // landing Hexacare 4 chai ch
 app.use(require('./src/landing-mabelle').router); // landing áo lót MaBelle 5 mẫu chạy ads: /mabelle/
 app.use(require('./src/landing-d3k2').router); // landing Vitamin D3 K2 chạy ads: /d3k2/
 app.use(require('./src/landing-tinh').router); // landing Gạc hươu Sumo /gac-huou-non/ + Váng sữa canxi /vang-sua-canxi/ + Nước ép Lotte /lotte/
+app.use(require('./src/noel').router); // tab Noel: /noel (hết 25/12/2026)
 app.use(require('./src/su-kien-1212').router); // trang sự kiện Ngày đôi 12.12: /12-12
 app.use('/', require('./src/routes-shop'));
 

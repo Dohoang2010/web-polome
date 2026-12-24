@@ -30,8 +30,8 @@ r.get('/', async (req, res) => {
     mon, blocks,
     muaDong: shop.listProducts({ per: 10000 }).items.filter(p => /^(chan|bo-ga-goi)-/.test(p.slug)).slice(0, 8),
     hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
-    banners: all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
-    sides: all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id").filter(b => require('./su-kien-1212').bannerCon(b)),
+    banners: require('./noel').locBanner(all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id")),
+    sides: require('./noel').locBanner(all("SELECT * FROM banners WHERE active = 1 AND position = 'side' ORDER BY sort, id")),
     sale: shop.listProducts({ sale: true, sort: 'sale', per: 10 }).items,
     best: shop.listProducts({ sort: 'best', per: 10 }).items.filter(p => p.ban > 0), // chỉ sản phẩm đã có người mua
     rows: cats.filter(c => c.n).slice(0, 4).map(c => ({ cat: c, items: shop.listProducts({ cat: c.slug, per: 5 }).items })),

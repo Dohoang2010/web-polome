@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<div class="wrap ev12 noel">
+  <section class="noel-hero">
+    <div class="noel-tuyet" aria-hidden="true"></div>
+    <div class="noel-txt">
+      <p class="noel-k">Mừng Giáng sinh 2026</p>
+      <h1>Ưu đãi Noel</h1>
+      <p class="noel-s">Quà tặng và giá tốt cho cả nhà</p>
+      <div class="ev12-count"><span>Noel còn</span>
+        <span class="ev12-boxes" data-countdown data-end="<%= end %>"><i><b>00</b><small>giờ</small></i><i><b>00</b><small>phút</small></i><i><b>00</b><small>giây</small></i></span>
+      </div>
+      <p class="noel-n">Giá và quà tự tính khi bạn thêm vào giỏ. Mỗi đơn áp dụng 1 chương trình có lợi nhất.</p>
+    </div>
+    <img class="noel-canh" src="/img/noel-canh.webp?v=1" alt="Ông già Noel, cây thông và người tuyết" width="900" height="560">
+  </section>
+
+  <h2 class="noel-h">🎁 Đang áp dụng</h2>
+  <%- include('partials/su-kien-the', { blocks: dang }) %>
+  <% if (sap.length) { %>
+  <h2 class="noel-h">⏰ Mở từ 0h ngày 25/12</h2>
+  <p class="noel-p">Giá bên dưới là giá hôm nay. Từ 0h ngày 25/12 web tự trừ ưu đãi.</p>
+  <%- include('partials/su-kien-the', { blocks: sap }) %>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

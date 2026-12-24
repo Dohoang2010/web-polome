@@ -16,6 +16,7 @@ const navOn = (now = Date.now()) => now <= END;
 
 const dm = (ts) => { const d = new Date(Number(ts) + 7 * 36e5); return `${d.getUTCDate()}/${d.getUTCMonth() + 1}`; };
 const dmStr = (s) => { const [, m, d] = String(s).split('-'); return `${Number(d)}/${Number(m)}`; };
+const dmHet = (ts) => dm(Number(ts) - 1); // giờ kết thúc 0h ngày N = hết ngày N-1
 const range = (a, b) => (a && b ? `${a} – ${b}` : b ? `đến ${b}` : a ? `từ ${a}` : '');
 
 function products(where, args) {
@@ -30,8 +31,8 @@ const live = (x, now, w = { s: START, e: END }) => x && !x.off && !x.hidden && (
 // Các khối chương trình: { icon, tag, date, title, head, sub, lines[], products[] }
 async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }) {
   const out = [];
-  const c = ctkm.cfg();
-  if (ctkm.active(c)) {
+  const c = w.ctkm || ctkm.cfg(); // w.ctkm = luật Foods của đợt sắp mở (trang Noel, src/noel.js)
+  if (w.ctkm || ctkm.active(c)) {
     const date = range(c.from && dmStr(c.from), c.to && dmStr(c.to));
     const mien = bySlugs([c.mienSlug]).filter((p) => !p.khong_uu_dai); // miến đánh dấu "không áp dụng ưu đãi" → không quảng cáo giá thùng / combo / quà
     const bo = bySlugs(String(c.boSlugs || '').split(',').map((s) => s.trim()).filter(Boolean));
@@ -41,7 +42,7 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
         lines: [...ship, c.mienGiftFrom ? `Từ ${c.mienGiftFrom} thùng: tặng ${c.mienGift}` : ''].filter(Boolean), products: mien });
     }
     if (bo.length && (c.bo || []).length) {
-      out.push({ icon: '🥩', tag: 'Bò xuyên tiêu', date, title: bo[0].short_desc || bo[0].name, head: `Giảm đến ${Math.max(...c.bo.map((x) => x[1]))}%`,
+      out.push({ id: 'bo:' + c.from, icon: '🥩', tag: 'Bò xuyên tiêu', date, title: bo[0].short_desc || bo[0].name, head: `Giảm đến ${Math.max(...c.bo.map((x) => x[1]))}%`,
         lines: c.bo.map(([n, pct]) => `Mua ${n} gói giảm ${pct}%`), products: bo });
     }
     if (mien.length && bo.length) {
@@ -59,7 +60,7 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
     const unit = g.unit || 'sản phẩm';
     const line = (t) => (g.kind === 'count' ? `Mua ${t.min} ${unit} tặng ${t.qty} ${gift}` : `Đơn từ ${money(t.min)} tặng ${t.qty} ${gift}`);
     const t0 = g.tiers[0];
-    out.push({ icon: '🎀', tag: g.name.split(/[–-]/)[0].trim().slice(0, 30), date: range(g.start && dm(g.start), g.end && dm(g.end)), title: ps.length === 1 ? ps[0].short_desc || ps[0].name : g.name.split(/[–-]/).slice(1).join(' – ').trim() || g.name,
+    out.push({ id: g.id, icon: '🎀', tag: g.name.split(/[–-]/)[0].trim().slice(0, 30), date: range(g.start && dm(g.start), g.end && dmHet(g.end)), title: ps.length === 1 ? ps[0].short_desc || ps[0].name : g.name.split(/[–-]/).slice(1).join(' – ').trim() || g.name,
       head: g.kind === 'count' ? `Mua ${t0.min} tặng ${t0.qty}` : `Tặng ${gift}`, sub: g.kind === 'count' ? '' : `cho đơn từ ${money(t0.min)}`,
       lines: g.tiers.map(line), products: ps });
   }
@@ -69,13 +70,13 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
     if (!it.length) continue;
     const top = Math.max(0, ...it.map((i) => Number(i.pct) || 0));
     const [fTag, ...fRest] = String(f.name || 'Giá sốc').split(/s*[:–]s*/);
-    out.push({ icon: '⚡', tag: fTag.slice(0, 40), date: range(f.start && dm(f.start), f.end && dm(f.end)), title: fRest.join(' – ') || `${it.length} sản phẩm giá sốc`, head: top ? `Giảm đến ${top}%` : 'Giá sốc',
+    out.push({ id: f.id, icon: '⚡', tag: fTag.slice(0, 40), date: range(f.start && dm(f.start), f.end && dmHet(f.end)), title: fRest.join(' – ') || `${it.length} sản phẩm giá sốc`, head: top ? `Giảm đến ${top}%` : 'Giá sốc',
       sub: f.dailyFrom && f.dailyTo && !(f.dailyFrom === '00:00' && f.dailyTo === '23:59') ? `${f.dailyFrom}–${f.dailyTo} mỗi ngày` : '', lines: [], products: byIds([...new Set(it.map((i) => i.productId))]).slice(0, 8) });
   }
   for (const cb of await km.dataStore.listItems('combo')) {
     if (!live(cb, now, w)) continue;
     const ids = (cb.items || cb.products || []).map((i) => (typeof i === 'object' ? i.productId : i)).filter(Boolean);
-    out.push({ icon: '🧺', tag: 'Combo', date: range(cb.start && dm(cb.start), cb.end && dm(cb.end)), title: cb.name, head: cb.price ? money(cb.price) : 'Combo ưu đãi', lines: [cb.description].filter(Boolean), products: byIds(ids) });
+    out.push({ id: cb.id, icon: '🧺', tag: 'Combo', date: range(cb.start && dm(cb.start), cb.end && dmHet(cb.end)), title: cb.name, head: cb.price ? money(cb.price) : 'Combo ưu đãi', lines: [cb.description].filter(Boolean), products: byIds(ids) });
   }
   // Mã giảm giá KHÔNG hiện trên trang 12.12 (chủ shop bỏ 10/12/2026); mã vẫn dùng được ở bước thanh toán.
   return out;

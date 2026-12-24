@@ -237,12 +237,13 @@ test('Sản phẩm nhóm Sữa hiện câu bắt buộc về sữa mẹ, miến 
 
 test('Đồng hồ giá sốc chỉ hiện khi admin đặt ngày kết thúc thật', async () => {
   const { saveSettings, run } = require('../src/db');
+  const khongNoel = h => h.replace(/<a href="\/noel" class="dai-noel">[\s\S]*?<\/a>/, ''); // dải Noel có hạn thật riêng (hết 25/12)
   run('UPDATE products SET old_price = price + 10000 WHERE priority >= 85'); // có 3 sản phẩm giảm giá thật
-  assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
+  assert.doesNotMatch(khongNoel((await req('GET', '/')).text), /data-countdown/);
   saveSettings({ flash_end: '2099-12-31T23:59' });
   assert.match((await req('GET', '/')).text, /data-end="2099-12-31T16:59:00.000Z"/);
   saveSettings({ flash_end: '2000-01-01T00:00' });
-  assert.doesNotMatch((await req('GET', '/')).text, /data-countdown/);
+  assert.doesNotMatch(khongNoel((await req('GET', '/')).text), /data-countdown/);
 });
 
 test('Khối sản phẩm chủ lực: admin đặt ảnh riêng → trang chủ dùng ảnh đó, để trống → ảnh bìa', async () => {
@@ -1357,4 +1358,34 @@ test('Không áp dụng ưu đãi: đứng ngoài flash sale, mã, quà, CTKM, v
     const q = await bao(); assert.ok(!q.ctkm); assert.strictEqual(q.discount, 0);
     assert.match((await req('GET', '/admin/products/' + p.id, { who: 'adm' })).text, /name="khong_uu_dai" checked/);
   } finally { run('UPDATE products SET khong_uu_dai = 0 WHERE id = ?', p.id); saveSettings({ ctkm_foods: { on: false } }); }
+});
+
+test('Noel: tab + trang đếm ngược tới hết 25/12, hết hạn tự tắt và banner cũ hiện lại', async () => {
+  const n = require('../src/noel'), ctkm = require('../src/ctkm'), km = require('../src/khuyen-mai'), { saveSettings } = require('../src/db'); await km.ready;
+  const cuoi = Date.parse('2026-12-25T23:59:59+07:00');
+  assert.deepStrictEqual([n.dangMo(cuoi), n.dangMo(cuoi + 1)], [new Date(cuoi).toISOString(), '']);
+  // banner: còn hạn chỉ hiện bộ Noel; qua ngày về đúng bộ cũ; chưa đặt banner Noel thì không đụng gì
+  const cu = { image: '/uploads/bn-cu-pc.jpg', den: '' }, no = { image: '/uploads/bn-noel-a-pc.jpg', den: '2026-12-25' };
+  assert.deepStrictEqual(n.locBanner([no, cu], cuoi), [no]);
+  assert.deepStrictEqual(n.locBanner([no, cu], cuoi + 1000), [cu]);
+  assert.deepStrictEqual(n.locBanner([{ ...no, den: '' }, cu], cuoi + 1000), [cu], 'quên đặt ngày cuối vẫn tự ẩn');
+  assert.deepStrictEqual(n.locBanner([cu], cuoi), [cu]);
+  // trước 0h 25/12: chương trình chưa mở nằm riêng ở "sap", không lẫn vào "dang"
+  const g = (id, start, end) => ({ id, name: id + ' – quà thử', start, end, off: false, kind: 'count', scope: 'products', mainProducts: [1], unit: 'thùng', factors: {}, tiers: [{ min: 1, qty: 5 }], giftName: 'gói quà thử', giftOptions: [{ label: 'quà' }] });
+  await km.dataStore.upsertItem('gift', g('NoelCu', n.MO - 864e5, n.MO)); await km.dataStore.upsertItem('gift', g('NoelMoi', n.MO, n.MO + 864e5)); await km.dataStore.upsertItem('gift', g('NoelSuot', n.MO - 864e5, n.MO + 864e5));
+  saveSettings({ ctkm_foods: { on: true, from: '2026-12-01', to: '2026-12-31', dot: { from: '2026-12-25', to: '2027-01-01', bo: [[1, 10], [10, 20]] } } });
+  try {
+    const ids = l => l.map(b => b.id).filter(i => /^Noel/.test(i));
+    const t = await n.khoi(n.MO - 3600e3);
+    assert.deepStrictEqual([ids(t.dang).sort(), ids(t.sap)], [['NoelCu', 'NoelSuot'], ['NoelMoi']]);
+    assert.strictEqual(t.dang.find(b => b.id === 'NoelCu').date, '24/12 – 24/12', 'hết lúc 0h 25/12 = ngày cuối 24/12');
+    const bo = t.sap.find(b => String(b.id).startsWith('bo:')); assert.ok(bo && bo.head === 'Giảm đến 20%' && bo.date === '25/12 – 1/1', 'đợt Bò sắp mở');
+    const s = await n.khoi(n.MO + 3600e3);
+    assert.deepStrictEqual([ids(s.dang).sort(), s.sap], [['NoelMoi', 'NoelSuot'], []]);
+  } finally { for (const i of ['NoelCu', 'NoelMoi', 'NoelSuot']) await km.dataStore.deleteItem('gift', i); saveSettings({ ctkm_foods: { on: false, dot: null } }); }
+  const home = (await req('GET', '/')).text, r = await req('GET', '/noel');
+  if (Date.now() <= cuoi) {
+    assert.match(home, /class="nav-noel"/); assert.match(home, /class="dai-noel"/);
+    assert.strictEqual(r.status, 200); assert.ok(r.text.includes(`data-countdown data-end="${new Date(cuoi).toISOString()}"`)); assert.ok(!r.text.includes('class="dai-noel"'));
+  } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/noel')); }
 });

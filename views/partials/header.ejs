@@ -18,6 +18,7 @@
       <% const dd = (href, cls, label, items) => { %><div class="nav-dd"><a href="<%= href %>" class="<%= cls %>"><%- label %></a><% if (items.length) { %><div class="nav-pop"><div class="nav-pop-in"><% items.forEach(x => { %><a href="/san-pham/<%= x.slug %>" class="nav-pi"><img src="<%= x.image %>" alt="<%= x.name %>" loading="lazy" width="64" height="64"><span><%= x.short_desc || x.name %></span><b><%= x.variants.length > 1 ? 'Từ ' : '' %><%= money(x.minPrice) %></b></a><% }) %></div><a class="nav-more" href="<%= href %>">Xem tất cả →</a></div><% } %></div><% } %>
       <% dd('/san-pham', path === '/san-pham' && !query.sale ? 'on' : '', 'Tất cả', navProds({})) %>
       <% if (typeof su1212 !== 'undefined' && su1212) { %><a href="/12-12" class="nav-1212<%= path === '/12-12' ? ' on' : '' %>">🎁 12.12</a><% } %>
+      <% if (locals.noelEnd) { %><a href="/noel" class="nav-noel<%= path === '/noel' ? ' on' : '' %>">🎄 Noel</a><% } %>
       <% cats.forEach(c => { dd('/danh-muc/' + c.slug, path === '/danh-muc/' + c.slug ? 'on' : '', c.icon + ' ' + c.name, navProds({ cat: c.slug })) }) %>
       <% dd('/san-pham?sale=1', 'hot', '🔥 Giảm giá', navProds({ sale: true })) %>
       <a href="/do-chi-so" class="<%= path === '/do-chi-so' ? 'on' : '' %>">📏 Đo chỉ số</a>
@@ -27,6 +28,7 @@
     </div>
   </nav>
   <% if (typeof su1212 !== 'undefined' && su1212) { %><div class="sub1212"><div class="wrap sub1212-in"><a href="/" class="sub1212-home<%= path === '/' ? ' on' : '' %>">🏠 Trang chủ</a><a href="/12-12" class="sub1212-ev<%= path === '/12-12' ? ' on' : '' %>"><b>🎁 12.12</b><span>Ngày đôi</span></a></div></div><% } %>
+  <% if (locals.noelEnd && path !== '/noel') { %><a href="/noel" class="dai-noel"><span class="wrap dai-noel-in"><strong>🎄 Ưu đãi Noel</strong><span class="dai-noel-dem" data-countdown data-end="<%= noelEnd %>">còn <b>00</b>:<b>00</b>:<b>00</b></span><em>Xem ngay →</em></span></a><% } %>
 </header>
 <div class="nav-mask" onclick="document.body.classList.remove('nav-open')"></div>
 <main>

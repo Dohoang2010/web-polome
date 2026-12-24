@@ -1,0 +1,29 @@
+/* Trang /noel (src/noel.js) – thẻ chương trình dùng chung su-kien-1212.css */
+.noel { padding-top: 18px; }
+.noel-hero { position: relative; display: grid; grid-template-columns: 1fr 1.05fr; align-items: end; gap: 10px; padding: 0 28px 0 48px; border-radius: 22px; overflow: hidden; color: #fff;
+  background: radial-gradient(ellipse 75% 24% at 72% 101%, #fff 98%, transparent), radial-gradient(ellipse 80% 18% at 15% 104%, #D8E8F7 98%, transparent), radial-gradient(circle at 72% 45%, #2C73B3, #0D2A57 62%); }
+.noel-txt { position: relative; z-index: 2; align-self: center; padding: 34px 0 84px; }
+.noel-k { margin: 0; color: #FFE08A; font-weight: 700; font-size: 17px; }
+.noel-hero h1 { margin: 4px 0 6px; font-size: clamp(42px, 5.6vw, 72px); line-height: 1.08; font-weight: 900; }
+.noel-s { margin: 0 0 20px; font-size: 19px; font-weight: 600; }
+.noel .ev12-count { font-size: 17px; }
+.noel .ev12-boxes b { font-variant-numeric: tabular-nums; font-size: 28px; color: #A30D1E; }
+.noel-n { margin: 18px 0 0; max-width: 430px; font-size: 14px; color: #E3EEFB; }
+.noel-canh { position: relative; z-index: 2; display: block; width: 100%; height: auto; padding: 26px 0 14px; }
+.noel-tuyet { position: absolute; inset: -260px 0 0 50%; z-index: 1; opacity: .8; background-size: 260px 260px; animation: noel-roi 14s linear infinite;
+  background-image: radial-gradient(circle at 20px 30px, #fff 2.5px, transparent 3px), radial-gradient(circle at 120px 90px, #fff 1.8px, transparent 2.3px), radial-gradient(circle at 210px 170px, #fff 3px, transparent 3.5px), radial-gradient(circle at 70px 210px, #fff 2px, transparent 2.5px); }
+@keyframes noel-roi { to { transform: translateY(260px); } }
+@media (prefers-reduced-motion: reduce) { .noel-tuyet { animation: none; } }
+.noel-h { margin: 26px 0 0; font-size: 24px; }
+.noel-p { margin: 4px 0 0; color: var(--muted); font-size: 14.5px; }
+.noel .ev12-grid { margin-top: 14px; }
+@media (max-width: 760px) {
+  .noel { padding-top: 12px; }
+  .noel-hero { grid-template-columns: 1fr; padding: 0 18px; }
+  .noel-tuyet { display: none; }
+  .noel-txt { padding: 22px 0 0; }
+  .noel-s { margin-bottom: 14px; font-size: 17px; }
+  .noel-n { margin-top: 12px; }
+  .noel-canh { width: 88%; margin: 0 auto; padding: 8px 0 10px; }
+  .noel-h { font-size: 20px; }
+}
