@@ -29,7 +29,7 @@
           ${all[0] && all[0].masked ? '<p class="aa-note">CCCD và số tài khoản đang được che. Chỉ người có quyền thanh toán đối tác xem đủ (mỗi lần xem được ghi nhật ký).</p>' : ''}
           ${list.length ? `<div class="aa-tbl"><table class="aa-cards"><thead><tr><th>Đối tác</th><th>Kênh bán</th><th>Nhận tiền / thuế</th><th class="aa-num">Bấm</th><th class="aa-num">Đơn</th><th class="aa-num">Doanh thu</th><th class="aa-num">Hoa hồng</th><th>Trạng thái</th><th></th></tr></thead><tbody>
             ${list.map((x) => `<tr><td><b>${esc(x.code)}</b> · ${esc(x.name)}<br><small>${esc(x.phone)} · ${esc(x.email)}<br>Đăng ký ${esc(x.registered)}${x.approved ? ' · duyệt ' + esc(x.approved) : ''}</small></td>
-              <td data-l="Kênh bán"><small>${linkify(x.channel)}</small></td>
+              <td data-l="Kênh bán"><small>${linkify(x.channel)}</small>${up ? `<br><small>Link /r/${esc(x.code)} mở:</small><br><select data-land="${esc(x.code)}" style="max-width:220px" aria-label="Trang mở khi bấm link của ${esc(x.code)}"><option value="">Trang chủ</option>${(d.products || []).map((p) => `<option value="${esc(p.id)}" ${x.landing === p.id ? 'selected' : ''}>${esc(p.name.slice(0, 60))}</option>`).join('')}</select>` : ''}</td>
               <td data-l="Nhận tiền"><small>${esc(x.bankName)} ${esc(x.bankAccount)}<br>${esc(x.accountHolder)}<br>CCCD/MST ${esc(x.idNumber)}</small><br>
                 ${up ? `<select data-tax="${esc(x.code)}" aria-label="Hình thức thuế của ${esc(x.code)}">${Object.entries(TAX).map(([v, t]) => `<option value="${v}" ${x.taxType === v ? 'selected' : ''}>${t}</option>`).join('')}</select>` : esc(TAX[x.taxType] || '')}</td>
               <td class="aa-num" data-l="Bấm">${n0(x.stats.clicks)}</td><td class="aa-num" data-l="Đơn">${n0(x.stats.orders)}</td>
@@ -46,6 +46,7 @@
     b.onchange = async (e) => {
       if (e.target.id === 'pSt') { P.st = e.target.value; draw(); }
       const t = e.target.closest('[data-tax]'); if (t && await run('/partners/' + encodeURIComponent(t.dataset.tax), { action: 'update', taxType: t.value }, 'Đã đổi hình thức thuế')) AA.refresh();
+      const l = e.target.closest('[data-land]'); if (l && await run('/partners/' + encodeURIComponent(l.dataset.land), { action: 'update', landing: l.value }, 'Đã đổi trang mở khi bấm link')) AA.refresh();
     };
     b.onclick = async (e) => {
       const btn = e.target.closest('[data-act]'); if (!btn) return; const code = btn.dataset.code, act = btn.dataset.act;

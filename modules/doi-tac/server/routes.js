@@ -36,8 +36,8 @@ export function buildRoutes(s) {
       return r;
     } },
     { method: 'POST', path: `${A}/link-phone`, auth: 'public', handler: (ctx) => s.linkPhone({ clickId: ctx.clickId || ctx.body.clickId, phone: ctx.body.phone }) },
-    { method: 'GET', path: '/r/:code', auth: 'public', handler: async (ctx) => ({ __redirect: await shortTarget(s, ctx.params.code) }) },
-    { method: 'GET', path: '/r/:code/:slug', auth: 'public', handler: async (ctx) => ({ __redirect: await shortTarget(s, ctx.params.code, ctx.params.slug) }) },
+    { method: 'GET', path: '/r/:code', auth: 'public', handler: async (ctx) => ({ __redirect: await shortTarget(s, ctx.params.code, '', ctx.query) }) },
+    { method: 'GET', path: '/r/:code/:slug', auth: 'public', handler: async (ctx) => ({ __redirect: await shortTarget(s, ctx.params.code, ctx.params.slug, ctx.query) }) },
 
     // ----- đối tác (tài khoản Polome đang đăng nhập) -----
     { method: 'GET', path: `${A}/me`, auth: 'public', handler: (ctx) => s.getMe(ctx.user) },
@@ -71,11 +71,15 @@ export function buildRoutes(s) {
 }
 
 /** Link rút gọn /r/MÃ, /r/MÃ/số-sản-phẩm (ngắn) hoặc /r/MÃ/slug-san-pham (link cũ) → trang thật kèm ?aff=MÃ. Chỉ chuyển trong cùng web. */
-async function shortTarget(s, code, slug) {
+// /r/MÃ không kèm sản phẩm: về sản phẩm shop chọn cho đối tác (partner.landing), không chọn thì trang chủ. Giữ fbclid, utm_… để đo quảng cáo.
+async function shortTarget(s, code, slug, query = {}) {
   const ma = normCode(code); if (ma.length < 2) return '/';
   let sl = String(slug || '').toLowerCase();
   if (/^\d{1,9}$/.test(sl)) sl = (s.slugById && await s.slugById(sl)) || '';
-  return sl && /^[a-z0-9-]{1,150}$/.test(sl) ? `/san-pham/${sl}?aff=${ma}` : `/?aff=${ma}`;
+  if (!slug && s.landingSlug) sl = (await s.landingSlug(ma)) || '';
+  const q = new URLSearchParams({ aff: ma });
+  for (const [k, v] of Object.entries(query || {})) if (k !== 'aff' && typeof v === 'string' && k.length <= 40 && v.length <= 500) q.set(k, v);
+  return (sl && /^[a-z0-9-]{1,150}$/.test(sl) ? `/san-pham/${sl}` : '/') + '?' + q;
 }
 
 /** Tìm route khớp method + đường dẫn. Trả { route, params } hoặc null. */

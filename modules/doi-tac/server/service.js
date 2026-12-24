@@ -278,9 +278,9 @@ export function createAffiliateService({ store, hooks = {}, now = () => Date.now
       bankAccount: showSensitive ? p.bankAccount : maskTail(p.bankAccount), accountHolder: p.accountHolder,
       idNumber: showSensitive ? p.idNumber : maskTail(p.idNumber, 3), masked: !showSensitive,
       taxType: p.taxType, status: p.status, statusLabel: PARTNER_STATUS_LABEL[p.status], registered: vnDate(p.registeredAt),
-      approved: p.approvedAt ? vnDate(p.approvedAt) : '', note: p.note || '', stats: st[p.code] || { clicks: 0, orders: 0, revenue: 0, commission: 0 },
+      approved: p.approvedAt ? vnDate(p.approvedAt) : '', note: p.note || '', landing: p.landing || '', stats: st[p.code] || { clicks: 0, orders: 0, revenue: 0, commission: 0 },
     }));
-    return { ok: true, list };
+    return { ok: true, list, products: (await products()).filter((x) => !x.hidden).map((x) => ({ id: x.id, name: x.name })) };
   }
 
   async function partnerAction(code, action, data = {}, by = 'quản trị') {
@@ -298,9 +298,10 @@ export function createAffiliateService({ store, hooks = {}, now = () => Date.now
       if (action === 'update') {
         if (data.taxType != null) { if (!TAX_TYPES.includes(data.taxType)) return { ok: false, msg: 'Hình thức thuế không hợp lệ' }; patch.taxType = data.taxType; }
         if (data.note != null) patch.note = cut(data.note, 300);
+        if (data.landing != null) { const id = String(data.landing); if (id && !(await products()).some((x) => x.id === id && !x.hidden)) return { ok: false, msg: 'Sản phẩm không còn bán' }; patch.landing = id; }
       }
       await store.updatePartner(p.code, patch);
-      const what = { approve: 'Duyệt', reject: 'Từ chối', lock: 'Khoá', unlock: 'Mở khoá', update: 'Cập nhật' + (patch.taxType ? ' hình thức thuế: ' + TAX_TYPE_LABEL[patch.taxType] : '') }[action];
+      const what = { approve: 'Duyệt', reject: 'Từ chối', lock: 'Khoá', unlock: 'Mở khoá', update: 'Cập nhật' + (patch.taxType ? ' hình thức thuế: ' + TAX_TYPE_LABEL[patch.taxType] : '') + (patch.landing != null ? ' trang mở khi bấm link: ' + (patch.landing ? 'sản phẩm ' + patch.landing : 'trang chủ') : '') }[action];
       await log('Đối tác', p.code, `${what} – bởi ${by}`, by);
       if (action === 'approve') await email(p.email, `Chào mừng bạn trở thành đối tác ${shop}`,
         `Xin chào ${p.name},\n\nĐăng ký đối tác của bạn đã được duyệt. Mã đối tác: ${p.code}\nĐăng nhập tài khoản ${shop} rồi vào ${site}/doi-tac để lấy link sản phẩm và theo dõi hoa hồng.\n\n${shop}`);
@@ -541,6 +542,8 @@ export function createAffiliateService({ store, hooks = {}, now = () => Date.now
     adminPartners, partnerAction, adminOrders, manualAssign, adminRates, setProductRates, setCategoryRate,
     adminCampaigns, saveCampaign, setCampaignStatus, deleteCampaign, adminPeriods, payPeriod, adminConfig, saveConfig, exportCsv,
     listLog: (n) => store.listLog(n),
+    /** Sản phẩm mở ra khi khách bấm link gọn /r/MÃ của đối tác ('' = trang chủ; sản phẩm đã ẩn cũng về trang chủ). */
+    landingSlug: async (code) => { const p = await store.getPartner(normCode(code)); return p && p.landing ? ((await products()).find((x) => x.id === String(p.landing) && !x.hidden) || {}).slug || '' : ''; },
     slugById: async (id) => ((await products()).find((x) => x.id === String(id)) || {}).slug || '',
   };
 }
