@@ -274,7 +274,7 @@ r.post('/customers/:id/delete', need('customers'), (req, res) => { run('DELETE F
 r.get('/banners', need('banners'), (req, res) => res.render('admin/banners', { title: 'Banner', items: all('SELECT * FROM banners ORDER BY position, sort, id'), edit: req.query.edit ? get('SELECT * FROM banners WHERE id = ?', req.query.edit) : null }));
 r.post('/banners/save', need('banners'), upload.single('file'), (req, res) => {
   const b = req.body, id = int(b.id);
-  const data = { title: b.title || '', subtitle: b.subtitle || '', link: b.link || '', button: b.button || '', color: b.color || '', position: b.position === 'side' ? 'side' : 'hero', sort: int(b.sort), active: b.active ? 1 : 0, image: req.file ? saveMedia([req.file])[0] : (b.image || '') };
+  const data = { title: b.title || '', subtitle: b.subtitle || '', link: b.link || '', button: b.button || '', color: b.color || '', den: /^\d{4}-\d{2}-\d{2}$/.test(b.den || '') ? b.den : '', position: b.position === 'side' ? 'side' : 'hero', sort: int(b.sort), active: b.active ? 1 : 0, image: req.file ? saveMedia([req.file])[0] : (b.image || '') };
   id ? update('banners', id, data) : insert('banners', data);
   flash(res, '/admin/banners', 'Đã lưu banner');
 });
@@ -353,10 +353,10 @@ r.get(Object.keys(KM_TABS), need('coupons'), (req, res) => {
 // CTKM Foods (src/ctkm.js) – bảng luật dạng "số:giá trị" để chủ shop tự sửa
 const ctkm = require('./ctkm');
 const pairs = s => String(s || '').split(/[,;\n]/).map(x => x.split(':').map(Number)).filter(([a, b]) => a > 0 && b >= 0).sort((a, b) => a[0] - b[0]);
-r.get('/ctkm', need('coupons'), (req, res) => res.render('admin/ctkm', { title: 'CTKM Foods', c: ctkm.cfg(), on: ctkm.active(ctkm.cfg()) }));
+r.get('/ctkm', need('coupons'), (req, res) => res.render('admin/ctkm', { title: 'CTKM Foods', c: ctkm.raw(), dot: ctkm.raw().dot || null, dangDot: ctkm.inDot(ctkm.raw()), on: ctkm.active(ctkm.cfg()) }));
 r.post('/ctkm', need('coupons'), (req, res) => {
   const b = req.body;
-  ctkm.save({ on: !!b.on, saleDay: !!b.saleDay, name: String(b.name || '').slice(0, 80) || ctkm.DEFAULT.name, from: b.from || '', to: b.to || '',
+  ctkm.save({ ...(ctkm.raw().dot ? { dot: ctkm.raw().dot } : {}), on: !!b.on, saleDay: !!b.saleDay, name: String(b.name || '').slice(0, 80) || ctkm.DEFAULT.name, from: b.from || '', to: b.to || '',
     boSlugs: String(b.boSlugs || '').slice(0, 500), mienSlug: String(b.mienSlug || '').trim(), mienPrice2: int(b.mienPrice2), mienGiftFrom: int(b.mienGiftFrom) || 999,
     mienGift: String(b.mienGift || '').slice(0, 120), saleGift: String(b.saleGift || '').slice(0, 120),
     bo: pairs(b.bo), combo: pairs(b.combo), mienShip: pairs(b.mienShip) });

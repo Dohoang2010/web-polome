@@ -64,6 +64,7 @@ const addCol = (t, c, def) => { if (!db.prepare(`PRAGMA table_info(${t})`).all()
 addCol('categories', 'tpcn', 'INTEGER DEFAULT 0'); // 1 = cả danh mục là thực phẩm bảo vệ sức khoẻ
 addCol('products', 'tpcn', 'INTEGER DEFAULT 0');
 addCol('products', 'sold_ngoai', 'INTEGER DEFAULT 0'); // lượt bán ngoài web chủ shop điền theo sổ giấy; khách thấy sold + sold_ngoai
+addCol('banners', 'den', "TEXT DEFAULT ''"); // ngày cuối hiện banner (YYYY-MM-DD), qua ngày tự ẩn; trống = luôn hiện
 addCol('products', 'khong_uu_dai', 'INTEGER DEFAULT 0'); // 1 = không áp dụng chương trình nào (flash sale, mã, quà, combo, CTKM, voucher, điểm…)
 addCol('products', 'preorder', 'INTEGER DEFAULT 0'); // 1 = hàng đặt trước (shop gọi xác nhận ngày giao)
 // Bảng "Thông tin sản phẩm"

@@ -33,7 +33,7 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
   const c = ctkm.cfg();
   if (ctkm.active(c)) {
     const date = range(c.from && dmStr(c.from), c.to && dmStr(c.to));
-    const mien = bySlugs([c.mienSlug]);
+    const mien = bySlugs([c.mienSlug]).filter((p) => !p.khong_uu_dai); // miến đánh dấu "không áp dụng ưu đãi" → không quảng cáo giá thùng / combo / quà
     const bo = bySlugs(String(c.boSlugs || '').split(',').map((s) => s.trim()).filter(Boolean));
     if (mien.length) {
       const ship = (c.mienShip || []).map(([n, fee]) => `${n} thùng${n === Math.max(...c.mienShip.map((x) => x[0])) ? ' trở lên' : ''}: ${fee ? 'phí ship ' + money(fee) : 'FREESHIP'}`);
@@ -93,10 +93,10 @@ function dayVe(req, res, now = Date.now()) {
   const q = req.originalUrl.indexOf('?'); res.redirect(302, URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
   return true;
 }
-// Trang ưu đãi đang mở lúc này = nơi nút "Đang giảm giá" dẫn tới: 12.12 → Tháng mua sắm (hết 31/12/2026) → trang hàng giảm giá.
+// Trang ưu đãi đang mở lúc này = nơi nút "Đang giảm giá" dẫn tới: 12.12 → Tháng mua sắm (hết 01/01/2027) → trang hàng giảm giá.
 const URL_SALE = '/san-pham?sale=1';
 const ctUrl = (now = Date.now()) => (now <= END ? URL : now <= END_CN ? URL_CN : URL_SALE);
-// Trang hết hạn (12.12 từ 0h 13/12, Tháng mua sắm từ 0h 1/1): đóng, chuyển hẳn (301) sang trang ưu đãi đang mở.
+// Trang hết hạn (12.12 từ 0h 13/12, Tháng mua sắm từ 0h 2/1): đóng, chuyển hẳn (301) sang trang ưu đãi đang mở.
 // Google theo 301 mà bỏ trang cũ khỏi kết quả tìm kiếm; no-cache để năm sau mở lại được. Giữ ?utm_… của link quảng cáo cũ.
 function hetHan(req, res, now = Date.now(), end = END) {
   if (now <= end) return false;
@@ -105,8 +105,8 @@ function hetHan(req, res, now = Date.now(), end = END) {
   res.redirect(301, den + (q < 0 ? '' : (den.includes('?') ? '&' : '?') + req.originalUrl.slice(q + 1)));
   return true;
 }
-// Banner trỏ vào trang sự kiện đã đóng thì tự ẩn (ảnh ghi "hết 31/12"); banner khác không đụng
-const bannerCon = (b, now = Date.now()) => { const p = String(b.link || '').replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]; return !((p === URL && now > END) || (p === URL_CN && now > END_CN)); };
+// Banner trỏ vào trang sự kiện đã đóng thì tự ẩn (ảnh ghi ngày hết); banner có ngày cuối (cột den) qua ngày cũng ẩn; banner khác không đụng
+const bannerCon = (b, now = Date.now()) => { if (b.den && now > Date.parse(b.den + 'T23:59:59+07:00')) return false; const p = String(b.link || '').replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]; return !((p === URL && now > END) || (p === URL_CN && now > END_CN)); };
 router.get(['/1212', '/12.12'], (req, res) => hetHan(req, res) || res.redirect(301, URL));
 router.get(URL, async (req, res, next) => {
   try {
@@ -121,9 +121,9 @@ router.get(URL, async (req, res, next) => {
 
 // Trang "Chào mừng tháng mua sắm cuối năm" (14/12/2026): cùng giao diện trang 12.12, tự liệt kê chương trình ĐANG chạy.
 // Nút "Đang giảm giá" trên menu và loạt banner cuối năm dẫn về đây.
-const URL_CN = '/thang-mua-sam', END_CN = Date.parse('2026-12-31T23:59:59+07:00');
+const URL_CN = '/thang-mua-sam', END_CN = Date.parse('2027-01-01T23:59:59+07:00');
 const EV_CN = { crumbB: '🛍️ Tháng mua sắm', crumbT: 'cuối năm', pSmall: 'Chào mừng tháng mua sắm', pBig: 'CUỐI NĂM', pEm: 'Ưu đãi cho cả nhà', hang: 'SALE',
-  kicker: 'Chào mừng tháng mua sắm', big: 'CUỐI NĂM', bigTxt: true, slogan: 'Quà tặng & giá tốt đến hết 31/12' };
+  kicker: 'Chào mừng tháng mua sắm', big: 'CUỐI NĂM', bigTxt: true, slogan: 'Quà tặng & giá tốt đến hết 01/01' };
 router.get(URL_CN, async (req, res, next) => {
   try {
     const now = Date.now();

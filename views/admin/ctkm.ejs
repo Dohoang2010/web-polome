@@ -1,5 +1,6 @@
 <%- include('_head') %>
 <% const fmt = l => l.map(x => x.join(':')).join(', '); %>
+<% if (dot) { %><p class="note">🗓️ <b><%= dot.name %></b> (<%= dot.from.split('-').reverse().join('/') %> – hết <%= dot.to.split('-').reverse().join('/') %>)<%= dangDot ? ' đang chạy' : '' %>: Bò <%= (dot.bo || []).map(x => 'từ ' + x[0] + ' gói giảm ' + x[1] + '%').join(', ') %>. Trong đợt này web dùng mức trên thay cho luật bên dưới, hết đợt tự về luật bên dưới.</p><% } %>
 <form method="post" action="/admin/ctkm" class="form-2col">
   <div>
     <div class="card">

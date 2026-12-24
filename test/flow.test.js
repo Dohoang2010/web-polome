@@ -656,6 +656,14 @@ test('CTKM Foods: Miến theo thùng, Bò theo gói, combo, không chạy song s
   saveSettings({ ctkm_foods: { on: true, from: '', to: '', saleDates: '2020-01-01' } });
   assert.ok(!ctkm.saleToday(ctkm.cfg()), 'ngày thường không tặng muối');
   saveSettings({ ctkm_foods: { on: true, from: '', to: '', saleDates: '' } });
+  // đợt sale hẹn ngày (dot): trong đợt đè luật gốc, ngoài đợt về luật gốc, lưu ở admin không mất đợt
+  const dot = { from: homNay, to: homNay, name: 'Sale thử', bo: [[1, 10], [3, 15], [6, 17], [10, 20]] };
+  saveSettings({ ctkm_foods: { on: true, from: '2020-01-01', to: '2020-01-02', saleDates: '', dot } });
+  for (const [n, pct] of [[1, 10], [2, 10], [3, 15], [6, 17], [10, 20]]) assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói', 339000, n)]).discount, Math.round(339000 * n * pct / 100), `đợt: ${n} gói −${pct}%`);
+  await req('POST', '/admin/ctkm', { body: { on: '1', name: 'Gốc', bo: '2:5', combo: '3:8', mienShip: '3:0', mienPrice2: '390000', mienSlug: M, boSlugs: B, mienGiftFrom: '5' }, who: 'adm' });
+  assert.deepStrictEqual(ctkm.raw().bo, [[2, 5]]); assert.strictEqual(ctkm.cfg().name, 'Sale thử');
+  saveSettings({ ctkm_foods: { on: true, from: '', to: '', saleDates: '', dot: { ...dot, from: '2020-01-01', to: '2020-01-02' } } });
+  assert.strictEqual(ctkm.apply({ shipping: 30000 }, [bo('1 gói', 339000)]), null, 'hết đợt → luật gốc');
   // qua /api/quote: CTKM lợi hơn mã POLOME10 → chỉ áp CTKM, bỏ mã
   const p = get('SELECT slug, id, price FROM products WHERE priority = 100');
   saveSettings({ ctkm_foods: { on: true, from: '', to: '', mienSlug: p.slug, mienPrice2: Math.round(p.price / 2), saleDates: '' } });
@@ -1014,10 +1022,11 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   const goi = (url, now, end) => { const o = {}; const kq = ev.hetHan({ originalUrl: url }, { set() {}, redirect: (s, u) => (o.to = [s, u]) }, now, end); return [kq, o.to]; };
   assert.deepStrictEqual(goi('/12-12', ev.END), [false, undefined], 'còn trong ngày → vẫn mở');
   assert.deepStrictEqual(goi('/12-12?utm_source=fb', ev.END + 1), [true, [301, '/thang-mua-sam?utm_source=fb']]);
-  // 0h ngày 1/1/2027: Tháng mua sắm cũng đóng → mọi link cũ về trang hàng giảm giá, nút menu đổi theo, banner của nó tự ẩn
-  const tet = Date.parse('2027-01-01T00:00:00+07:00');
+  // 0h ngày 2/1/2027: Tháng mua sắm cũng đóng → mọi link cũ về trang hàng giảm giá, nút menu đổi theo, banner của nó tự ẩn
+  const tet = Date.parse('2027-01-02T00:00:00+07:00');
+  assert.deepStrictEqual([tet - 1000, tet].map(t => ev.bannerCon({ link: '/danh-muc/food', den: '2027-01-01' }, t)), [true, false], 'banner có ngày cuối tự ẩn');
   assert.deepStrictEqual(goi('/1212', tet), [true, [301, '/san-pham?sale=1']]);
-  assert.deepStrictEqual(goi('/thang-mua-sam', tet - 1000, ev.END_CN), [false, undefined], '23:59:59 ngày 31/12 vẫn mở');
+  assert.deepStrictEqual(goi('/thang-mua-sam', tet - 1000, ev.END_CN), [false, undefined], '23:59:59 ngày 1/1 vẫn mở');
   assert.deepStrictEqual(goi('/thang-mua-sam?utm_source=fb', tet, ev.END_CN), [true, [301, '/san-pham?sale=1&utm_source=fb']]);
   assert.deepStrictEqual([ev.END, tet - 1000, tet].map(ev.ctUrl), ['/12-12', '/thang-mua-sam', '/san-pham?sale=1']);
   assert.deepStrictEqual(['/thang-mua-sam', 'https://polome.vn/thang-mua-sam?a=1', '/danh-muc/food', ''].map(link => [tet - 1000, tet].map(t => ev.bannerCon({ link }, t))), [[true, false], [true, false], [true, true], [true, true]]);
@@ -1049,7 +1058,7 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
 
 test('Trang Tháng mua sắm cuối năm: liệt kê chương trình ĐANG chạy, menu Đang giảm giá dẫn về đây', async () => {
   const ev = require('../src/su-kien-1212'), km = require('../src/khuyen-mai'); await km.ready;
-  if (Date.now() > ev.END_CN) { // từ 1/1/2027: trang đóng, nút menu + trang chủ + sitemap không còn nhắc tới
+  if (Date.now() > ev.END_CN) { // từ 2/1/2027: trang đóng, nút menu + trang chủ + sitemap không còn nhắc tới
     const r = await fetch(base + ev.URL_CN, { redirect: 'manual' });
     assert.deepStrictEqual([r.status, r.headers.get('location')], [301, ev.URL_SALE]);
     const home = (await req('GET', '/')).text;
@@ -1149,7 +1158,7 @@ test('SEO: H1 trang chủ, alt ảnh, breadcrumb, og:image, sitemap có /thang-m
   const noAlt = (r.text.match(/<img [^>]*>/g) || []).filter(x => !/alt="[^"]+"/.test(x) && !/facebook\.com\/tr/.test(x));
   assert.deepStrictEqual(noAlt.filter(x => !/logo-mark/.test(x)), [], 'ảnh trang sản phẩm đều có alt (trừ logo chân trang)');
   const s = await req('GET', '/sitemap.xml');
-  assert.strictEqual(s.text.includes('/thang-mua-sam</loc>'), Date.now() <= require('../src/su-kien-1212').END_CN, 'sitemap có trang tháng mua sắm tới hết 31/12');
+  assert.strictEqual(s.text.includes('/thang-mua-sam</loc>'), Date.now() <= require('../src/su-kien-1212').END_CN, 'sitemap có trang tháng mua sắm tới hết 1/1');
 });
 
 test('Danh mục: đoạn đầu là mô tả ngắn, phần sau dòng trống là bài giới thiệu cuối trang', async () => {

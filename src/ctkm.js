@@ -15,8 +15,11 @@ const DEFAULT = {
   saleDay: false, saleGift: '1 lọ muối xuyên tiêu',      // bật "Hôm nay là ngày sale" → tặng thêm
   saleDates: '2026-12-12',                               // ngày sale tự bật (YYYY-MM-DD, cách nhau dấu phẩy) – không cần bấm tay
 };
-const cfg = () => ({ ...DEFAULT, ...(settings().ctkm_foods || {}) });
 const today = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).slice(0, 10);
+// Luật gốc (trang admin sửa luật này). `dot` = đợt sale hẹn ngày { from, to, name, bo… }: trong đợt thì đè lên luật gốc, hết đợt tự về luật gốc.
+const raw = () => ({ ...DEFAULT, ...(settings().ctkm_foods || {}) });
+const inDot = c => !!(c.dot && c.dot.from && c.dot.to && today() >= c.dot.from && today() <= c.dot.to);
+const cfg = () => { const c = raw(); return inDot(c) ? { ...c, ...c.dot } : c; };
 const active = c => c.on && (!c.from || today() >= c.from) && (!c.to || today() <= c.to);
 // Ngày sale: bấm tay ở Admin, hoặc hôm nay trùng 1 ngày trong saleDates
 const saleDates = c => String(c.saleDates || '').split(/[\s,;]+/).filter(Boolean);
@@ -59,4 +62,4 @@ function apply(q, lines) {
   return { name: c.name, discount: Math.round(discount), ship, gifts, text: [text, ship !== null ? `phí ship ${ship ? ship.toLocaleString('vi-VN') + '₫' : 'miễn phí'}` : '', gifts.length ? 'tặng ' + gifts.join(' + ') : ''].filter(Boolean).join(' · ') };
 }
 
-module.exports = { DEFAULT, cfg, active, saleDates, saleToday, apply, unitsOf, save: c => saveSettings({ ctkm_foods: c }) };
+module.exports = { DEFAULT, raw, inDot, cfg, active, saleDates, saleToday, apply, unitsOf, save: c => saveSettings({ ctkm_foods: c }) };
