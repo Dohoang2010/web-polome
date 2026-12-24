@@ -45,7 +45,7 @@ router.get(URL, async (req, res, next) => {
     const now = Date.now();
     if (ev.hetHan(req, res, now, END)) return;
     res.render('noel', { title: 'Ưu đãi Noel 2026', desc: 'Ưu đãi Noel tại Polome: tổng hợp quà tặng và giảm giá đang chạy – đồ ăn, đồ cho bé, mỹ phẩm, chăn ấm.',
-      end: dangMo(now), ...(await khoi(now)), extraCss: ['/css/su-kien-1212.css?v=10', '/css/noel.css?v=1'] });
+      end: dangMo(now), ...(await khoi(now)), extraCss: ['/css/su-kien-1212.css?v=10', '/css/noel.css?v=2'] });
   } catch (e) { next(e); }
 });
 
