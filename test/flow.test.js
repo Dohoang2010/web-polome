@@ -724,6 +724,22 @@ test('Landing Hexacare 4 chai: gắn pixel, nút mua đúng loại vào giỏ, l
   delete process.env.LANDING_HX_DIR;
 });
 
+test('Landing Bộ 3: phân loại theo tên, sửa hotline và freeship, giữ utm', async () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'b3-')); process.env.LANDING_BO3_DIR = d; fs.mkdirSync(path.join(d, 'js'));
+  fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body>0393 266 266 <small>3.519.000₫ · freeship</small></body></html>');
+  fs.writeFileSync(path.join(d, 'js', 'site.js'), "const vaoGio = (gio, link) => { }; const x = 'Freeship cả đơn';"); fs.writeFileSync(path.join(d, 'README.md'), 'x');
+  const db = require('../src/db'), cu = get('SELECT * FROM products WHERE id = 63'), V = JSON.stringify(['1 Hộp váng sữa', 'Váng sữa 90 gói + Men Kids hộp to 60 gói (xanh)', 'Váng sữa 90 gói + Men Kids hộp nhỏ 20 gói (xanh)'].map((label, i) => ({ label, price: i + 1 })));
+  if (cu) db.run('UPDATE products SET variants = ?, active = 1 WHERE id = 63', V); else db.run("INSERT INTO products (id, name, slug, category_id, price, stock, variants, active) VALUES (63, 'Bộ thử', 'bo-3-thu', ?, 1, 5, ?, 1)", get('SELECT id FROM categories LIMIT 1').id, V);
+  try {
+    const b = require('../src/landing-bo3').bang(); assert.deepStrictEqual([b['63:0'], b['63:2'], b['63:3']], [{ v: 2, gia: 3 }, { v: 1, gia: 2 }, undefined]);
+    assert.strictEqual((await req('GET', '/bo-3?utm_source=fb')).location, '/bo-3/?utm_source=fb');
+    const t = (await req('GET', '/bo-3/')).text; assert.match(t, /0393 226 266/); assert.doesNotMatch(t, /freeship|0393 266 266/i); assert.match(t, /window\.BO3=/); assert.match(t, /og:image/);
+    const j = (await req('GET', '/bo-3/js/site.js?v=9')).text; assert.match(j, /window\.BO3\(gio\)/); assert.doesNotMatch(j, /freeship/i);
+    assert.strictEqual((await req('GET', '/bo-3/README.md')).status, 404);
+  } finally { if (cu) db.run('UPDATE products SET variants = ?, active = ? WHERE id = 63', cu.variants, cu.active); else db.run('DELETE FROM products WHERE id = 63'); }
+  fs.rmSync(d, { recursive: true, force: true }); assert.strictEqual((await req('GET', '/bo-3/')).status, 404); delete process.env.LANDING_BO3_DIR;
+});
+
 test('Landing D3K2: gói 1 lọ / 2 lọ / combo theo tên phân loại, giữ utm', async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'd3-')); process.env.LANDING_D3_DIR = d;
   fs.mkdirSync(path.join(d, 'js'));

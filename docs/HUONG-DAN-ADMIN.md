@@ -118,6 +118,7 @@ Mật khẩu tối thiểu 8 ký tự. Bỏ tick "Cho phép đăng nhập" để
 - Đổi banner trang Giới thiệu: sửa ở Trang nội dung › Giới thiệu.
 
 ## Landing Miến gà chạy quảng cáo
+- Landing Bộ 3 cho bé (canxi, D3K2, men Sysy): **https://polome.vn/bo-3/**. Giá ghi trong repo `qanh140303-design/bo-3-landing`; đổi giá trên web thì sửa cả ở đó.
 - Địa chỉ: **https://polome.vn/mien-ga/** (dán link này vào quảng cáo, có thể thêm `?utm_source=facebook`).
 - Nút "Đặt hàng ngay" cho miến vào giỏ rồi mở trang thanh toán của web → đơn vào Admin như đơn thường, áp CTKM tự động. Có thêm nút Zalo / Gọi lấy từ Cài đặt.
 - Mã quảng cáo ở Admin › Cấu hình Ads tự gắn lên landing (ViewContent, AddToCart).

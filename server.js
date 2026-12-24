@@ -135,6 +135,7 @@ app.use(require('./src/landing').router); // landing Miến gà chạy ads: /mie
 app.use(require('./src/landing-hexacare').router); // landing Hexacare 4 chai chạy ads: /hexacare/ (link cũ /hexacare-be-gai → /hexacare/#be)
 app.use(require('./src/landing-mabelle').router); // landing áo lót MaBelle 5 mẫu chạy ads: /mabelle/
 app.use(require('./src/landing-d3k2').router); // landing Vitamin D3 K2 chạy ads: /d3k2/
+app.use(require('./src/landing-bo3').router); // landing Bộ 3 canxi + D3K2 + men Sysy: /bo-3/
 app.use(require('./src/landing-tinh').router); // landing Gạc hươu Sumo /gac-huou-non/ + Váng sữa canxi /vang-sua-canxi/ + Nước ép Lotte /lotte/
 app.use(require('./src/noel').router); // tab Noel: /noel (hết 25/12/2026)
 app.use(require('./src/su-kien-1212').router); // trang sự kiện Ngày đôi 12.12: /12-12

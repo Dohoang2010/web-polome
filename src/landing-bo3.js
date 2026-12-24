@@ -1,0 +1,89 @@
+// Landing page Bộ 3 cho bé (canxi Calciumore + D3K2 + men Sysy, bục xoay 3D): https://polome.vn/bo-3/
+// Mã trang để nguyên từ repo qanh140303-design/bo-3-landing, đặt ở landing/bo-3 (không đưa vào git).
+// Cập nhật trang: sudo -u polome sh /opt/polome/tools/landing-update.sh trên VPS. Máy chủ chỉ sửa lúc trả trang:
+// - gắn mã quảng cáo, ảnh xem trước khi dán link; nút mua tìm đúng phân loại theo TÊN trên web (không phụ thuộc thứ tự);
+// - sửa chỗ trang ghi khác web: hotline cũ, "freeship" (web tính ship từ 30.000₫); quà 2 hộp canxi tự ẩn khi hết hạn.
+const fs = require('fs'), path = require('path'), ejs = require('ejs'), express = require('express');
+const { settings, get } = require('./db');
+
+const URL = '/bo-3', WEB = 'https://polome.vn';
+const HET_QUA = Date.parse('2027-01-01T23:59:59+07:00'); // hạn quà "mua 2 hộp canxi" ghi trên trang
+const dir = () => process.env.LANDING_BO3_DIR || path.join(__dirname, '..', 'landing', 'bo-3');
+
+// mã sản phẩm + thứ tự phân loại mà trang ghi cứng → chữ nhận ra phân loại đó trên web
+const GOI = {
+  63: [/váng sữa.*kids.*20 gói/i, /váng sữa.*baby.*20 gói/i, /váng sữa.*kids.*60 gói/i, /váng sữa.*baby.*60 gói/i],
+  62: [/^\s*1 hộp.*\+.*d3k2/i, /^\s*2 hộp.*tặng.*d3k2/i],
+  24: [/^\s*1 hộp(?!.*d3k2)/i],
+  15: [/^\s*1 lọ\s*$/i],
+  65: [/^men baby(?!.*20 gói)/i, /^men kids(?!.*20 gói)/i, /20 gói.*kids/i, /20 gói.*baby/i],
+};
+
+/** { "63:2": { v, gia }, … } theo phân loại thật; món ẩn hoặc không tìm thấy thì không có khoá (nút mua sẽ mở trang sản phẩm). */
+function bang() {
+  const o = {};
+  for (const [id, L] of Object.entries(GOI)) {
+    const p = get('SELECT price, variants FROM products WHERE id = ? AND active = 1', +id);
+    if (!p) continue;
+    let vs = []; try { vs = JSON.parse(p.variants || '[]'); } catch { /* phân loại hỏng: coi như không có */ }
+    L.forEach((re, i) => { const v = vs.findIndex(x => re.test(String(x.label))); if (v >= 0) o[id + ':' + i] = { v, gia: vs[v].price }; });
+  }
+  return o;
+}
+
+const SUA = {
+  'index.html': [
+    [/0393266266/g, '0393226266'], [/0393 266 266/g, '0393 226 266'],
+    [/<meta name="claude:search"[^>]*>\s*/, ''],
+    [' · freeship</small>', '</small>'], [', freeship cả đơn. Thêm', '. Thêm'], [' Freeship cả đơn.</p>', ' Phí ship từ 30.000₫.</p>'],
+    ['Canxi + men Sysy, freeship cả đơn', 'Canxi + men Sysy, giảm đến 337.000₫'],
+    ['Miễn phí giao hàng cho đơn từ 500.000₫', 'Giao toàn quốc, phí từ 30.000₫'],
+    ['Mốc 500.000₫ tính sau giảm giá.', 'Phí tính theo cân nặng và địa chỉ nhận.'],
+    ['Combo canxi + men Sysy: freeship cả đơn.', 'Bạn thấy phí ở trang thanh toán trước khi đặt hàng.'],
+  ],
+  'js/site.js': [
+    [/const GIAO = \{.*\};/, "const GIAO = { nhan: 'GIAO HÀNG', ve: ['Giao toàn quốc', 'Phí ship từ 30.000₫'], loi: 'Nhận hàng mới trả tiền. Phí ship từ 30.000₫.' };"],
+    ["'Freeship cả đơn'", "'Phí ship từ 30.000₫'"], [/ Freeship cả đơn\.`/g, ' Phí ship từ 30.000₫.`'], [' Miễn phí giao hàng.`', ' Phí ship từ 30.000₫.`'],
+    [/là đơn được miễn phí giao hàng/g, 'để giao chung một chuyến'], [', được miễn phí giao hàng.', '.'],
+    ['Đơn dưới 500.000₫ chưa được miễn phí giao hàng.', 'Phí ship từ 30.000₫, tính theo địa chỉ.'],
+    ['const vaoGio = (gio, link) => {', 'const vaoGio = (gio, link) => { if (window.BO3) { gio = window.BO3(gio); if (!gio) { location.href = link; return; } }'],
+  ],
+  'js/tu-van.js': [[/0393 266 266/g, '0393 226 266']],
+};
+const HET = { // sau hạn quà: bỏ thẻ ưu đãi, dòng noscript và lựa chọn "lấy 2 hộp canxi"
+  'index.html': [[/<article class="ve lo">\s*<p class="loai">QUÀ TẶNG[\s\S]*?<\/article>/, ''], [/<p><a href="[^"]*">2 hộp canxi<\/a>.*<\/p>/, '']],
+  'js/site.js': [['list = ds(tuoi, to);', "list = ds(tuoi, to).filter((c) => c.id !== 'b32');"]],
+};
+
+const daBao = new Set();
+/** Đọc tệp của trang rồi sửa. Repo đổi câu chữ làm một chỗ sửa không còn khớp thì ghi log để biết mà xem lại. */
+function doc(ten) {
+  let s = fs.readFileSync(path.join(dir(), ten), 'utf8');
+  for (const [a, b] of [...SUA[ten], ...(Date.now() > HET_QUA && HET[ten] || [])]) {
+    const moi = s.replace(a, () => b);
+    if (moi === s && !daBao.has(ten + a)) { daBao.add(ten + a); console.warn(`[bo-3] ${ten}: không còn thấy "${a}", xem lại src/landing-bo3.js`); }
+    s = moi;
+  }
+  return s;
+}
+
+function page() {
+  if (!fs.existsSync(path.join(dir(), 'index.html'))) return null;
+  const B = bang(), gia = B['63:2'] && B['15:0'] ? B['63:2'].gia + B['15:0'].gia : 0, h = doc('index.html');
+  const pixel = ejs.render(fs.readFileSync(path.join(__dirname, '..', 'views', 'partials', 'pixel.ejs'), 'utf8'),
+    { site: settings(), px: [['ViewContent', { content_ids: ['63', '15'], content_type: 'product', content_name: 'Bộ 3 canxi, D3K2, men Sysy', currency: 'VND', value: gia }]] });
+  const og = `<link rel="canonical" href="${WEB}${URL}/"><meta property="og:type" content="website"><meta property="og:url" content="${WEB}${URL}/"><meta property="og:title" content="Bộ 3 cho bé: canxi, D3K2, men Sysy"><meta property="og:description" content="Chọn combo theo tuổi bé, giá và ưu đãi đang chạy trên Polome."><meta property="og:image" content="${WEB}/img/bo-3-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`;
+  // site.js gọi BO3(giỏ) trước khi ghi giỏ: đổi sang phân loại thật và báo AddToCart
+  const mua = `<script>window.BO3=function(g){var B=${JSON.stringify(B)},t=0,k=[];for(var i=0;i<g.length;i++){var x=B[g[i][0]+':'+g[i][1]];if(!x)return null;t+=x.gia;k.push([g[i][0],x.v])}
+try{var d={content_ids:k.map(function(x){return String(x[0])}),content_type:'product',currency:'VND',value:t,num_items:k.length};window.fbq&&fbq('track','AddToCart',d);window.adsKhac&&adsKhac('AddToCart',d)}catch(_){}return k}</script>`;
+  return h.replace('</head>', () => og + pixel + mua + '</head>');
+}
+
+const q = req => { const i = req.originalUrl.indexOf('?'); return i < 0 ? '' : req.originalUrl.slice(i); }; // giữ ?utm_…, fbclid
+const router = express.Router({ strict: true });
+router.get(URL, (req, res) => res.redirect(301, URL + '/' + q(req)));
+router.get(URL + '/', (req, res, next) => { const h = page(); if (!h) return next(); res.set('Cache-Control', 'no-cache').type('html').send(h); });
+router.get([URL + '/js/site.js', URL + '/js/tu-van.js'], (req, res, next) => { const t = req.path.slice(URL.length + 1); if (!fs.existsSync(path.join(dir(), t))) return next(); res.set('Cache-Control', 'no-cache').type('js').send(doc(t)); });
+router.use(URL, (req, res, next) => /\.md$/i.test(req.path) ? next() : express.static(dir(), { index: false, maxAge: '30d', dotfiles: 'deny' })(req, res, next));
+
+module.exports = { router, page, doc, bang };
