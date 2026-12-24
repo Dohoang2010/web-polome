@@ -237,7 +237,7 @@ test('Sản phẩm nhóm Sữa hiện câu bắt buộc về sữa mẹ, miến 
 
 test('Đồng hồ giá sốc chỉ hiện khi admin đặt ngày kết thúc thật', async () => {
   const { saveSettings, run } = require('../src/db');
-  const khongNoel = h => h.replace(/<a href="\/noel" class="dai-noel">[\s\S]*?<\/a>/, ''); // dải Noel có hạn thật riêng (hết 25/12)
+  const khongNoel = h => h.replace(/<span class="sub-noel-dem"[\s\S]*?<\/span>/, ''); // dải Noel có hạn thật riêng (hết 25/12)
   run('UPDATE products SET old_price = price + 10000 WHERE priority >= 85'); // có 3 sản phẩm giảm giá thật
   assert.doesNotMatch(khongNoel((await req('GET', '/')).text), /data-countdown/);
   saveSettings({ flash_end: '2099-12-31T23:59' });
@@ -507,7 +507,7 @@ test('Gói 12: Cẩm nang (lọc mã độc), SEO từng trang, Menu, sitemap', 
   const j = (u, body) => req('POST', u, { json: body, who: 'adm' }).then(r => JSON.parse(r.text));
   assert.strictEqual((await req('GET', '/cam-nang')).status, 200);
   const home0 = (await req('GET', '/')).text; // menu mặc định + chân trang có "Cẩm nang"
-  assert.match(home0, /<a href="\/cam-nang" class="">📖 Cẩm nang<\/a>/); assert.match(home0, /<a href="\/cam-nang">Cẩm nang<\/a>/);
+  assert.match(home0, /<a href="\/cam-nang" class=""><i class="nav-e">📖 <\/i>Cẩm nang<\/a>/); assert.match(home0, /<a href="\/cam-nang">Cẩm nang<\/a>/);
   const p = await j('/api/noi-dung/admin/posts', { title: 'Bữa tối 15 phút với miến gà', html: '<p>Nấu nhanh.</p><script>alert(1)</script>', status: 'published' });
   assert.ok(p.ok, JSON.stringify(p));
   const page = (await req('GET', '/cam-nang/bua-toi-15-phut-voi-mien-ga')).text;
@@ -1099,7 +1099,7 @@ test('Trang sản phẩm hiện quà tặng đang chạy của đúng sản ph�
 
 test('Menu: bỏ nút Tra cứu đơn, thay bằng nút Chương trình đang giảm giá', async () => {
   const r = await req('GET', '/san-pham');
-  assert.match(r.text, /class="nav-ct" title="Chương trình đang giảm giá">🏷️ Đang giảm giá</);
+  assert.match(r.text, /class="nav-ct" title="Chương trình đang giảm giá"><i class="nav-e">🏷️ <\/i>Đang giảm giá</);
   assert.ok(!r.text.includes('<a href="/tra-cuu-don">Tra cứu đơn</a>'), 'nút Tra cứu đơn đã bỏ khỏi menu');
 });
 
@@ -1385,7 +1385,7 @@ test('Noel: tab + trang đếm ngược tới hết 25/12, hết hạn tự tắ
   } finally { for (const i of ['NoelCu', 'NoelMoi', 'NoelSuot']) await km.dataStore.deleteItem('gift', i); saveSettings({ ctkm_foods: { on: false, dot: null } }); }
   const home = (await req('GET', '/')).text, r = await req('GET', '/noel');
   if (Date.now() <= cuoi) {
-    assert.match(home, /class="nav-noel"/); assert.match(home, /class="dai-noel"/);
-    assert.strictEqual(r.status, 200); assert.ok(r.text.includes(`data-countdown data-end="${new Date(cuoi).toISOString()}"`)); assert.ok(!r.text.includes('class="dai-noel"'));
+    assert.match(home, /class="sub-noel-ev"/); assert.match(home, /class="sub-noel-dem" data-countdown/); assert.ok(home.indexOf('sub-noel') > home.indexOf('</nav>'), 'Noel ở hàng dưới, không nằm trong thanh danh mục');
+    assert.strictEqual(r.status, 200); assert.ok(r.text.includes(`data-countdown data-end="${new Date(cuoi).toISOString()}"`)); assert.ok(!r.text.includes('sub-noel-dem'));
   } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/noel')); }
 });

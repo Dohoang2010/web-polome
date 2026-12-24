@@ -86,15 +86,16 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 @keyframes bn-shine { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { .slide.on img.full, .slide.on:has(img.full)::after { animation: none; } }
 .eyebrow { display: inline-block; padding: 5px 12px; border-radius: 99px; background: #fff; color: var(--primary-d); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
-/* Noel: nút menu + dải đếm ngược dưới menu (src/noel.js) */
-.nav-in a.nav-noel { color: #fff; background: linear-gradient(135deg, #15803D, #0F5C2E); border-radius: 10px; margin: 4px; padding: 7px 13px; border-bottom: 0; font-weight: 700; }
-.nav-in a.nav-noel:hover, .nav-in a.nav-noel.on { color: #FFE08A; }
-.dai-noel { display: block; color: #fff; background: linear-gradient(90deg, #0F5C2E, #A30D1E); }
-.dai-noel:hover { color: #fff; }
-.dai-noel-in { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 42px; font-size: 15px; white-space: nowrap; }
-.dai-noel-dem b { display: inline-block; min-width: 30px; padding: 3px 5px; margin: 0 2px; border-radius: 6px; background: #fff; color: #A30D1E; text-align: center; font-variant-numeric: tabular-nums; }
-.dai-noel em { font-style: normal; font-weight: 700; color: #FFE08A; }
-@media (max-width: 760px) { .dai-noel-in { gap: 10px; font-size: 13.5px; } .dai-noel em { display: none; } }
+/* Hàng dưới menu dịp Noel: Trang chủ | Noel | đếm ngược (src/noel.js, tự tắt hết 25/12) */
+.sub-noel { background: #fff; border-bottom: 1px solid var(--line); }
+.sub-noel-in { display: flex; align-items: center; gap: 24px; min-height: 48px; white-space: nowrap; }
+.sub-noel a { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px; font-weight: 700; font-size: 15px; color: var(--ink-2); border-bottom: 2.5px solid transparent; }
+.sub-noel a.on, .sub-noel a:hover { border-color: var(--primary); }
+.sub-noel-ev b { padding: 5px 12px; border-radius: 8px; color: #fff; background: linear-gradient(135deg, #C8102E, #E5533D); box-shadow: 0 4px 12px rgba(200, 16, 46, .3); }
+.sub-noel-ev span { font-size: 13.5px; color: #146C3A; }
+.sub-noel-dem { font-weight: 600; font-size: 14px; color: var(--ink-2); } .sub-noel-dem em { font-style: normal; }
+.sub-noel-dem b { display: inline-block; min-width: 28px; padding: 3px 4px; border-radius: 6px; background: #A30D1E; color: #fff; text-align: center; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .sub-noel-in { gap: 10px; min-height: 44px; } .sub-noel a { min-height: 44px; padding: 0 2px; font-size: 14px; } .sub-noel-ev span, .sub-noel-dem em { display: none; } .sub-noel-dem { margin-left: auto; } }
 /* chấm chuyển banner: vùng bấm 26×36px, chấm vẽ bằng ::before – trắng viền tối để rõ trên mọi màu banner */
 .dots { position: absolute; bottom: 2px; left: 40px; right: 12px; z-index: 3; display: flex; pointer-events: none; }
 .dots button { flex: 0 1 26px; min-width: 0; height: 36px; border: 0; background: none; cursor: pointer; padding: 0; display: grid; place-items: center; pointer-events: auto; }
@@ -388,14 +389,20 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .cskh-chat__fab .cskh-chat__fab-txt { display: none !important; }
 @media (max-width: 760px) { .cskh-chat__fab { width: 48px !important; height: 48px !important; } }
 /* Menu chính (máy tính): mỗi nút một màu nền, trải đủ chiều ngang; rê chuột xổ sản phẩm */
-.nav-dd { display: contents; } .nav-pop { display: none; }
+.nav-dd { display: contents; } .nav-pop { display: none; } .nav-e { font-style: normal; } .nav-all svg { margin-right: 6px; vertical-align: -2px; } .nav-dd > a.nav-all svg { flex: none; }
 @media (min-width: 761px) {
-  .nav-in { gap: 6px; padding: 8px 16px; position: relative; overflow: visible; }
-  .nav-dd { display: flex; flex: 1 1 auto; }
-  .nav-in > a, .nav-dd > a { flex: 1 1 auto; text-align: center; padding: 9px 8px; border: 0; border-radius: 10px; background: var(--nb, #FDEEE9); }
-  .nav-in > :nth-child(6n+2) { --nb: #FFF3D6; } .nav-in > :nth-child(6n+3) { --nb: #E3EEFB; } .nav-in > :nth-child(6n+4) { --nb: #FCE4EC; }
-  .nav-in > :nth-child(6n+5) { --nb: #E6F4EA; } .nav-in > :nth-child(6n) { --nb: #EFE8FB; }
-  .nav-in > a.on, .nav-in > a:hover, .nav-dd > a.on, .nav-dd:hover > a { background: var(--primary); color: #fff; }
+  .nav { border-bottom: 2.5px solid var(--primary); }
+  .nav-in { gap: 2px; padding: 0 16px; position: relative; overflow: visible; align-items: center; justify-content: space-between; min-height: 52px; }
+  .nav-e { display: none; }
+  .nav-dd { display: flex; }
+  .nav-in > a, .nav-dd > a { display: inline-flex; align-items: center; gap: 7px; min-height: 52px; padding: 0 9px; border: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; color: var(--ink); }
+  .nav-dd > a:not(.nav-all):not(:last-child)::after { content: ""; width: 6px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); opacity: .6; }
+  .nav-in > a.on, .nav-in > a:hover, .nav-dd > a.on, .nav-dd:hover > a { color: var(--primary); }
+  .nav-dd > a.nav-all, .nav-dd:hover > a.nav-all { min-height: 40px; padding: 0 16px; border-radius: 8px; background: var(--primary); color: #fff; }
+  .nav-dd > a.nav-all:hover { background: var(--primary-d); }
+  .nav-dd > a.hot, .nav-in > a.nav-ct { color: var(--red); }
+  .nav-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .nav-cats a { padding: 8px 14px; border: 0; border-radius: 99px; background: var(--primary-l); color: var(--primary-d); }
   .nav-pop { position: absolute; left: 16px; right: 16px; top: 100%; z-index: 60; background: #fff; border-radius: 14px; box-shadow: 0 16px 40px rgba(42,30,23,.16); padding: 14px; }
   .nav-dd:hover .nav-pop, .nav-dd:focus-within .nav-pop { display: block; }
   .nav-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -16px; height: 16px; } /* cầu nối khe giữa nút và bảng xổ: rê chuột xuống không bị đóng */
@@ -490,8 +497,7 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 /* Tab 12.12 trên menu (10/12/2026) */
 .nav-in a.nav-1212 { color: #fff; background: linear-gradient(135deg, #7C3AED, #6366F1); border-radius: 10px; margin: 4px 4px; padding: 7px 13px; border-bottom: 0; }
 .nav-in a.nav-1212:hover, .nav-in a.nav-1212.on { color: #FFE08A; }
-.nav-in a.nav-ct { color: #fff; background: linear-gradient(135deg, #EF4444, #F97316); border-radius: 10px; margin: 0; padding: 7px 13px; border-bottom: 0; font-weight: 700; }
-.nav-in a.nav-ct:hover { color: #FFE08A; }
+.nav-in a.nav-ct { color: var(--red); }
 /* Dải 12.12 dưới menu (10/12/2026) – nổi bật như mẫu, hiện cả trên điện thoại */
 .sub1212 { background: #fff; border-top: 2px solid #F3A07E; border-bottom: 1px solid var(--line); }
 .sub1212-in { display: flex; align-items: center; gap: 22px; min-height: 46px; }
@@ -696,3 +702,6 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 .variants button:disabled { background: #f3f3f3; color: #6b6b6b; border-style: dashed; cursor: not-allowed; }
 .variants .het { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: #6b6b6b; color: #fff; font-size: 11px; font-weight: 600; }
 .md-ds s { display: block; font-size: 12px; font-weight: 400; color: #6b6b6b; }
+/* Thanh danh mục trên màn hẹp (máy tính bảng, laptop nhỏ): thu chữ, chật quá thì xuống hàng thay vì tràn ra ngoài */
+@media (min-width: 761px) and (max-width: 1220px) { .nav-in { flex-wrap: wrap; } .nav-in > a, .nav-dd > a { font-size: 11.5px; padding: 0 5px; gap: 5px; } .nav-dd > a.nav-all, .nav-dd:hover > a.nav-all { padding: 0 10px; } .nav-all svg { margin-right: 2px; } }
+@media (min-width: 761px) and (max-width: 1000px) { .nav-in { justify-content: flex-start; column-gap: 10px; } .nav-in > a, .nav-dd > a { min-height: 42px; } }
