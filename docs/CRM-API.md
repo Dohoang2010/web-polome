@@ -55,7 +55,7 @@ Trạng thái đơn: `pending` (chờ xác nhận) · `confirmed` (đã xác nh�
 
 - `GET /customers?since=<created_at>&limit=` – khách mới (tên, SĐT, email, địa chỉ, số đơn, tổng chi). Phân trang bằng `next` như đơn.
 - `POST /customers` – CRM đẩy khách về web, kể cả **chi tiêu và số đơn mua trước khi có web** (để Thành viên / hạng tính đủ). Body: `{ "customers": [{ "phone": "0912345678", "name": "…", "email": "…", "address": "…", "spent": 6000000, "orders": 3, "note": "…" }] }` (tối đa 1000 khách / lần; gửi lại cùng SĐT là cập nhật). Trả `{ ok, saved, invalid_phones }`.
-- `GET /products` – toàn bộ sản phẩm: `id, sku, name, slug, price, stock, sold, active, variants[{label, price}]`.
+- `GET /products` – toàn bộ sản phẩm: `id, sku, name, slug, price, stock, sold, active, variants[{label, price}]`. Thêm `?day-du=1`: có cả `short_desc, brand, origin, unit, ages, needs, description (HTML), highlights (mỗi dòng 1 ý), usage, responsible`.
 - `POST /products/<id>/stock` – đồng bộ tồn kho từ kho / CRM. Body: `{ "stock": 120 }`.
 
 ## 4. Webhook (web tự báo)

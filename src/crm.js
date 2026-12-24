@@ -104,8 +104,10 @@ api.post('/customers', (req, res) => {
   }
   res.json({ ok: true, saved: n, invalid_phones: bad });
 });
+// ?day-du=1: thêm nội dung giới thiệu (CRM nhập vào Kho kiến thức AI dưới dạng nháp)
 api.get('/products', (req, res) => {
-  res.json({ ok: true, products: all('SELECT id, sku, name, slug, price, stock, sold, active, variants FROM products ORDER BY id')
+  const them = req.query['day-du'] === '1' ? ', short_desc, brand, origin, unit, ages, needs, description, highlights, usage, responsible' : '';
+  res.json({ ok: true, products: all(`SELECT id, sku, name, slug, price, stock, sold, active, variants${them} FROM products ORDER BY id`)
     .map(p => ({ ...p, active: !!p.active, variants: JSON.parse(p.variants || '[]').map(v => ({ label: v.label, price: v.price })) })) });
 });
 // CRM / kho đồng bộ tồn kho
