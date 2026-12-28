@@ -1466,7 +1466,7 @@ test('Trang chủ: bảng điểm danh cạnh khối miến – tắt thì ẩn,
     assert.match(await trang('ddn'), /data-diem-danh/);
     const bam = () => req('POST', '/api/tich-diem/diem-danh', { json: {}, who: 'ddn' });
     await bam(); await bam();
-    assert.match(await trang('ddn'), /Hôm nay đã điểm danh · chuỗi 1 ngày/);
+    assert.match(await trang('ddn'), /Đã điểm danh · chuỗi 1 ngày/);
     assert.strictEqual((await s.checkinOverview('0966000333')).points.balance, DEFAULT_CHECKIN.diemNgay, 'bấm 2 lần chỉ cộng 1 lần');
     run('UPDATE products SET khong_uu_dai = 1 WHERE id = ?', mien.id);
     const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: mien.id, v: 0, q: 1 }], phone: '0966000333', loyalty: { points: 1000 } }, who: 'ddn' })).text);

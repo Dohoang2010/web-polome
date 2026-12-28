@@ -724,11 +724,15 @@ button[data-cskh-goi-lai]:hover { background: #E6F4EA !important; }
 .ddn .btn { margin-top: auto; } .ddn .btn:disabled { background: var(--green); color: #fff; opacity: 1; }
 .ddn .ddn-ghi { margin-top: 8px; font-size: 12px; text-align: center; } .ddn-ghi a { color: var(--primary-d); font-weight: 700; text-decoration: underline; }
 @media (min-width: 1000px) {
-  .nua-doi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .nua-doi .spotlight { grid-template-columns: 42% minmax(0, 1fr); gap: 20px; padding: 18px; }
-  .ddn-lich span { height: 40px; } .ddn-lich { gap: 4px; }
-  .nua-doi .spot-txt h2 { font-size: 20px; line-height: 1.3; } .nua-doi .spot-txt .ticks { margin: 10px 0; gap: 5px; } .nua-doi .spot-txt .ticks li { font-size: 13px; line-height: 1.4; }
-  .nua-doi .spot-txt .row-btns { flex-wrap: nowrap; } .nua-doi .spot-txt .btn-lg { flex: 1; padding: 11px 10px; font-size: 14px; white-space: nowrap; }
+  /* miến 3 phần, điểm danh 1 phần */
+  .nua-doi { display: grid; grid-template-columns: minmax(0, 3fr) minmax(290px, 1fr); gap: 16px; }
+  .nua-doi .spotlight { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); gap: 26px; padding: 16px 22px; }
+  .nua-doi .spot-txt h2 { font-size: clamp(19px, 1.9vw, 24px); line-height: 1.3; margin: 6px 0 2px; } .nua-doi .spot-txt .ticks { margin: 8px 0; gap: 5px; } .nua-doi .spot-txt .ticks li { font-size: 13px; line-height: 1.45; }
+  .nua-doi .spot-txt .price.big { margin: 6px 0; } .nua-doi .spot-txt .deal { margin: 0; } .nua-doi .spot-txt .row-btns { margin-top: 12px; } .nua-doi .spot-txt .btn-lg { padding: 11px 24px; font-size: 15px; }
+  .nua-doi .ddn-lich span { height: 33px; }
+  .nua-doi .ddn { padding: 12px 14px; } .nua-doi .ddn h2 { font-size: 15px; } .nua-doi .ddn p { font-size: 12.5px; line-height: 1.4; } .nua-doi .ddn .ddn-ghi { font-size: 11.5px; }
+  .nua-doi .ddn-hd { align-items: flex-start; } .nua-doi .ddn-hd > span { width: 34px; height: 34px; font-size: 18px; }
+  .nua-doi .ddn-chu { gap: 4px 9px; font-size: 11px; justify-content: center; } .nua-doi .ddn .btn { padding: 10px 8px; font-size: 13.5px; }
 }
 @media (min-width: 761px) and (max-width: 999px) { .ddn { margin-top: 14px; } }
 @media (max-width: 760px) {

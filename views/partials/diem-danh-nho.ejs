@@ -6,6 +6,6 @@
   <div class="ddn-lich"><% ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].forEach(t => { %><i><%= t %></i><% }) %><% dd.ngay.forEach(x => { %><span class="<%= [x.khac && 'khac', x.qua && 'qua', x.nay && 'nay', x.co && 'co', x.doi && 'doi', x.tuanNay && 'tuan'].filter(Boolean).join(' ') %>"<% if (x.nay) { %> aria-current="date"<% } %>><%= x.n %><% if (x.co) { %><em class="sr-only"> đã điểm danh</em><% } %></span><% }) %></div>
   <div class="ddn-chu"><span class="a">Đã điểm danh</span><span class="b">Hôm nay</span><span class="c">Ngày đôi</span></div>
   <% if (!dd.dang) { %><a class="btn btn-block" href="/dang-nhap?back=/">Đăng nhập để điểm danh</a>
-  <% } else { %><button type="button" class="btn btn-block" data-diem-danh <%= dd.xong ? 'disabled' : '' %>><%= dd.xong ? 'Hôm nay đã điểm danh · chuỗi ' + dd.chuoi + ' ngày' : 'Điểm danh hôm nay' %></button><% } %>
+  <% } else { %><button type="button" class="btn btn-block" data-diem-danh <%= dd.xong ? 'disabled' : '' %>><%= dd.xong ? 'Đã điểm danh · chuỗi ' + dd.chuoi + ' ngày' : 'Điểm danh hôm nay' %></button><% } %>
   <p class="ddn-ghi">Voucher cho đơn từ <%= money(dd.min) %>. Điểm và voucher không dùng cho miến, chăn. <a href="/diem-danh">Thể lệ</a></p>
 </section>
