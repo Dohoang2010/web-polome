@@ -400,12 +400,13 @@ r.post('/orders/:id/paid', need('orders'), (req, res) => {
   flash(res, '/admin/orders/' + req.params.id, 'Đã cập nhật trạng thái nhận tiền');
 });
 r.get('/settings', need('settings'), (req, res) => res.render('admin/settings', { title: 'Cài đặt cửa hàng' }));
-r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), (req, res) => {
+r.post('/settings', need('settings'), upload.fields([{ name: 'logo_file', maxCount: 1 }, { name: 'favicon_file', maxCount: 1 }]), async (req, res) => {
   const b = req.body, s = {};
   for (const k of SETTING_KEYS) if (b[k] !== undefined) s[k] = String(b[k]).trim();
   if (req.files.logo_file) s.logo = saveMedia(req.files.logo_file)[0]; else if (b.remove_logo) s.logo = '';
   if (req.files.favicon_file) s.favicon = saveMedia(req.files.favicon_file)[0];
   saveSettings(s);
+  if (b.hop_qua_form) await require('./hop-qua').dat(!!b.hop_qua);
   require('./mua-nhanh').rebuild(); // tài khoản chuyển khoản mới áp dụng ngay
   flash(res, '/admin/settings', 'Đã lưu cài đặt');
 });

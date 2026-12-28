@@ -96,7 +96,7 @@ function orderBody(o, items, ids) {
     shippingAddress: { name: o.name, mobile: o.phone, email: o.email || undefined, address: o.address },
     carrier: { customerShipFee: o.shipping || 0 },
     products,
-    payment: { ...(o.discount ? { discountAmount: o.discount, discountType: 'cash' } : {}), ...(o.coupon ? { couponCode: o.coupon } : {}) },
+    payment: { ...(o.discount ? { discountAmount: o.discount, discountType: 'cash' } : {}), ...(o.coupon && !require('./hop-qua').tim(o.coupon) ? { couponCode: o.coupon } : {}) },
   } };
 }
 

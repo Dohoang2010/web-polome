@@ -41,6 +41,7 @@ Xoá danh mục không xoá sản phẩm – sản phẩm chuyển thành "chưa
 - **Combo**: bộ sản phẩm giá gộp – khách bỏ đủ bộ vào giỏ là tự được giá combo.
 - **Mã giảm giá**: giảm %, giảm tiền, miễn ship; toàn shop / theo sản phẩm / riêng tư; đơn tối thiểu, giảm tối đa, hạn dùng, tổng lượt, mỗi SĐT 1 lần. Huỷ đơn → tự trả lượt.
   Mã cũ `POLOME10`, `GIAM50K`, `FREESHIP` đã được chuyển vào đây.
+- **Trò Mở hộp quà** (bật / tắt ở Cài đặt cửa hàng): đặt hàng xong khách mở 1 trong 3 hộp 3D, hộp nào cũng có cùng một mã giảm cho đơn sau. Mức giảm và đơn tối thiểu = dòng `HOPQUA` ở Mã giảm giá (đổi mức là đổi cả mã khách đã nhận). Mã riêng `QUA…` dùng được khi đơn trước Hoàn thành, đúng SĐT, 1 lần, hạn 30 ngày.
 - **Quà tặng** (theo tiền / theo thùng, khách chọn vị), **Trang sự kiện** `/su-kien/...`, **Hạng khách** (đang TẮT), **Tính thử** để thử giỏ trước khi chạy.
 - Đơn có quà: xem dòng 🎁 trong trang đơn hàng để đóng gói kèm.
 

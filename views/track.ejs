@@ -8,6 +8,6 @@
     <button class="btn">Tra cứu</button>
   </form>
   <% if (err) { %><p class="alert"><%= err %></p><% } %>
-  <% if (typeof o !== 'undefined') { %><%- include('partials/order-detail') %><% } %>
+  <% if (typeof o !== 'undefined') { %><%- include('partials/hop-qua') %><%- include('partials/order-detail') %><% } %>
 </div>
 <%- include('partials/footer') %>

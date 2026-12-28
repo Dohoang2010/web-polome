@@ -106,6 +106,11 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
   await km.ready;
   const base = quote(body.items, ''); // bỏ hàng ẩn / hết hàng, giới hạn theo tồn kho
   const b = { ...body, items: base.lines.map(l => ({ id: l.id, v: l.v, q: l.qty })) };
+  // Mã từ trò Mở hộp quà: kiểm mã riêng của khách rồi tính tiền bằng mã chung HOPQUA
+  const hq = require('./hop-qua'), qua = body.coupon ? hq.tim(body.coupon) : null, kq = qua && hq.kiem(qua, body.phone);
+  if (kq && !kq.ok && orderCode) throw new Error(kq.msg);
+  if (qua) b.coupon = kq.ok ? hq.MA_CHUNG : '';
+  else if (hq.chuan(body.coupon) === hq.MA_CHUNG) b.coupon = 'KHONGCOMANAY'; // mã chung không cho gõ tay
   let q, summary = null;
   if (orderCode) {
     const k = await km.placeOrder(orderCode, b, user);
@@ -113,6 +118,11 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
     q = toPolomeQuote(k.quote); summary = k.summary;
   } else q = await km.quote(b, user);
   q.errors = [...base.errors, ...(q.errors || [])];
+  if (qua) {
+    if (q.coupon === hq.MA_CHUNG) q.coupon = qua.code;
+    q.couponMsg = kq.ok ? String(q.couponMsg || '').replaceAll(hq.MA_CHUNG, qua.code) : kq.msg;
+    if (summary) summary = JSON.parse(JSON.stringify(summary).replaceAll(hq.MA_CHUNG, qua.code));
+  }
   // Ảnh phân loại (10/12/2026): dòng giỏ hiện ảnh của phân loại khách chọn (gói 09 chỉ biết ảnh chính của SP)
   if (Array.isArray(q.lines)) q.lines = q.lines.map(l => { const b = base.lines.find(x => x.id === Number(l.id) && x.v === (Number(l.v) || 0)); return b && b.image ? { ...l, image: b.image } : l; });
   // Gói 07: giảm giới thiệu / voucher / điểm (chương trình tắt → 0)
@@ -175,6 +185,8 @@ async function createOrder(body, customer) {
   const note = (q.ship.method === 'express' ? '🚀 Giao hoả tốc. ' : '') + String(body.note || '');
 
   try { return tx(() => {
+    const hq = require('./hop-qua'), qua = q.coupon && hq.tim(q.coupon), kq = qua && hq.kiem(qua, phone);
+    if (kq && !kq.ok) throw new Error(kq.msg); // 2 đơn cùng lúc dùng 1 mã quà → đơn sau bị chặn
     // Khách hàng: tìm theo SĐT, chưa có thì tạo
     let cus = customerId ? get('SELECT * FROM customers WHERE id = ?', customerId) : get('SELECT * FROM customers WHERE phone = ?', phone);
     if (!cus) cus = { id: insert('customers', { name, phone, email: body.email || '', address, province }) };

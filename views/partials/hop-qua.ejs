@@ -1,0 +1,26 @@
+<% const _q = typeof hq === 'undefined' ? null : hq; if (_q) { %>
+<section class="hop-qua" data-hop-qua data-don="<%= _q.order %>" data-sdt="<%= _q.phone || '' %>" aria-live="polite">
+<% if (!_q.mo) { %>
+  <h2>Bạn có 1 hộp quà cảm ơn</h2>
+  <p>Chọn 1 hộp để mở. Hộp nào cũng có quà như nhau.</p>
+  <div class="hq-hang"><% ['đỏ', 'vàng', 'xanh'].forEach((m, i) => { %><button type="button" class="hq-hop hq-<%= i + 1 %>" data-hop="<%= i + 1 %>" aria-label="Mở hộp quà màu <%= m %>"><span class="hq-hinh" style="background-image:url(/img/hop-qua/<%= i + 1 %>-0.webp)"></span></button><% }) %></div>
+  <p class="hq-loi" hidden></p>
+<% } else { const TT = { cho: ['Chờ đơn này giao xong', 'Mã tự dùng được ngay khi đơn này giao xong.'], dung: ['Dùng được ngay', 'Đơn của bạn đã giao xong, mời bạn dùng mã.'], da: ['Đã dùng', 'Cảm ơn bạn đã quay lại mua hàng.'], het: ['Hết hạn', 'Mã này đã quá hạn dùng.'], huy: ['Không còn hiệu lực', 'Đơn nhận quà đã huỷ nên mã không dùng được.'] }[_q.tt]; %>
+  <img class="hq-da-mo" src="/img/hop-qua/<%= _q.hop %>-mo.webp" alt="" width="440" height="440">
+  <p class="hq-tt hq-tt-<%= _q.tt %>"><%= TT[0] %></p>
+  <h2>Quà của bạn: giảm <%= money(_q.value) %> cho đơn sau</h2>
+  <div class="hq-ma"><b><%= _q.code %></b><% if (_q.tt === 'cho' || _q.tt === 'dung') { %><button type="button" class="btn btn-sm" data-chep="<%= _q.code %>">Chép mã</button><% } %></div>
+  <p><%= TT[1] %></p>
+  <% if (_q.tt === 'cho' || _q.tt === 'dung') { %>
+  <ul class="hq-luat">
+    <li>Đơn từ <b><%= money(_q.min) %></b>, chưa tính miến và chăn</li>
+    <li>Dùng 1 lần đến hết <b><%= _q.han %></b>, đúng số điện thoại đã đặt đơn này</li>
+    <li>Không dùng chung với quà tặng kèm sản phẩm</li>
+    <li>Quên mã thì vào <a href="/tra-cuu-don">Tra cứu đơn hàng</a> để xem lại</li>
+  </ul>
+  <% if (_q.goiY.length) { %><h3>Dùng mã được cho các món này</h3>
+  <div class="hq-goi-y"><% _q.goiY.forEach(p => { %><a href="/san-pham/<%= p.slug %>"><img src="<%= p.image %>" alt="" width="120" height="120" loading="lazy"><span><%= p.short_desc || p.name %></span><b><%= p.variants.length > 1 ? 'Từ ' : '' %><%= money(p.minPrice) %></b></a><% }) %></div><% } %>
+  <% } %>
+<% } %>
+</section>
+<% } %>

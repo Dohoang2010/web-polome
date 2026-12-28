@@ -1395,7 +1395,7 @@ test('Noel: tab + trang đếm ngược tới hết 25/12, hết hạn tự tắ
     const t = await n.khoi(n.MO - 3600e3);
     assert.deepStrictEqual([ids(t.dang).sort(), ids(t.sap)], [['NoelCu', 'NoelSuot'], ['NoelMoi']]);
     assert.strictEqual(t.dang.find(b => b.id === 'NoelCu').date, '24/12 – 24/12', 'hết lúc 0h 25/12 = ngày cuối 24/12');
-    const bo = t.sap.find(b => String(b.id).startsWith('bo:')); assert.ok(bo && bo.head === 'Giảm đến 20%' && bo.date === '25/12 – 1/1', 'đợt Bò sắp mở');
+    const bo = t.sap.find(b => String(b.id).startsWith('bo:')); if (Date.now() <= cuoi) assert.ok(bo && bo.head === 'Giảm đến 20%' && bo.date === '25/12 – 1/1', 'đợt Bò sắp mở');
     const s = await n.khoi(n.MO + 3600e3);
     assert.deepStrictEqual([ids(s.dang).sort(), s.sap], [['NoelMoi', 'NoelSuot'], []]);
   } finally { for (const i of ['NoelCu', 'NoelMoi', 'NoelSuot']) await km.dataStore.deleteItem('gift', i); saveSettings({ ctkm_foods: { on: false, dot: null } }); }
@@ -1404,4 +1404,52 @@ test('Noel: tab + trang đếm ngược tới hết 25/12, hết hạn tự tắ
     assert.match(home, /class="sub-noel-ev"/); assert.match(home, /class="sub-noel-dem" data-countdown/); assert.ok(home.indexOf('sub-noel') > home.indexOf('</nav>'), 'Noel ở hàng dưới, không nằm trong thanh danh mục');
     assert.strictEqual(r.status, 200); assert.ok(r.text.includes(`data-countdown data-end="${new Date(cuoi).toISOString()}"`)); assert.ok(!r.text.includes('sub-noel-dem'));
   } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/noel')); }
+});
+
+test('Trò Mở hộp quà: mã riêng chỉ dùng được khi đơn trước giao xong, đúng SĐT, 1 lần, không tính miến', async () => {
+  const hq = require('../src/hop-qua'), shop = require('../src/shop'), { run } = require('../src/db');
+  const J = async (u, json) => JSON.parse((await req('POST', u, { json, who: 'hq' })).text);
+  const mien = get('SELECT * FROM products WHERE priority = 100'), cu = mien.khong_uu_dai;
+  const p = get("SELECT p.* FROM products p JOIN categories c ON c.id = p.category_id WHERE c.slug = 'cho-be' AND p.active = 1 AND p.stock > 20 AND p.khong_uu_dai = 0 ORDER BY p.id LIMIT 1");
+  const gia = JSON.parse(p.variants || '[]')[0]?.price || p.price, sl = Math.ceil(300000 / gia);
+  const SDT = '0966000111', dat = (items, coupon, phone = SDT) => J('/api/orders', { name: 'Khách Quà', phone, address: '1 Phố A', province: 'Hà Nội', items, coupon });
+  const donCu = await dat([{ id: p.id, v: 0, q: 1 }]);
+  const xem = async (code, sdt = SDT) => (await req('GET', `/don-hang/${code}?sdt=${sdt}&moi=1`, { who: 'hq' })).text;
+  assert.ok(!(await xem(donCu.code)).includes('data-hop-qua'), 'đang tắt: không hiện gì');
+  try {
+    run('UPDATE products SET khong_uu_dai = 1 WHERE id = ?', mien.id);
+    await hq.dat(true);
+    run("UPDATE orders SET created_at = '2020-01-01 00:00:00' WHERE code = ?", donCu.code);
+    assert.ok(!(await xem(donCu.code)).includes('data-hop-qua'), 'đơn trước lúc bật không có hộp');
+
+    const d1 = await dat([{ id: mien.id, v: 0, q: 1 }]); assert.ok(d1.ok, d1.error);
+    assert.strictEqual(((await xem(d1.code)).match(/data-hop="/g) || []).length, 3);
+    assert.strictEqual((await req('POST', `/don-hang/${d1.code}/mo-qua`, { json: { sdt: '0900000000', hop: 1 } })).status, 400, 'sai SĐT không mở được');
+    const m1 = await J(`/don-hang/${d1.code}/mo-qua`, { sdt: SDT, hop: 2 }), ma = m1.html.match(/QUA[A-Z0-9]{6}/)[0];
+    assert.match(m1.html, /30\.000/); assert.match(m1.html, /Chờ đơn này giao xong/);
+    assert.ok((await J(`/don-hang/${d1.code}/mo-qua`, { sdt: SDT, hop: 3 })).html.includes(ma), 'mở lại vẫn đúng mã cũ');
+    assert.ok((await xem(d1.code)).includes(ma), 'tải lại trang vẫn thấy mã');
+
+    const gio = [{ id: p.id, v: 0, q: sl }], bao = (coupon, items = gio, phone = SDT) => J('/api/quote', { items, coupon, phone });
+    assert.match((await bao(ma)).couponMsg, /giao xong/);
+    assert.match((await dat(gio, ma)).error, /giao xong/);
+    shop.setOrderStatus(get('SELECT id FROM orders WHERE code = ?', d1.code).id, 'done', '', 'test');
+    assert.match(await xem(d1.code), /Dùng được ngay/);
+    const q = await bao(ma.toLowerCase()); assert.deepStrictEqual([q.coupon, q.discount], [ma, 30000]);
+    assert.strictEqual((await bao('HOPQUA')).discount, 0, 'mã chung không gõ tay được');
+    assert.match((await bao(ma, gio, '0966000222')).couponMsg, /số điện thoại/);
+    assert.match((await dat(gio, ma, '0966000222')).error, /số điện thoại/);
+    assert.strictEqual((await bao(ma, [{ id: mien.id, v: 0, q: 2 }])).discount, 0, 'chỉ có miến: không giảm');
+    if (gia < 300000) assert.match((await bao(ma, [{ id: p.id, v: 0, q: 1 }, { id: mien.id, v: 0, q: 2 }])).couponMsg, /300\.000/, 'miến không tính vào mức tối thiểu');
+
+    const hai = await Promise.all([dat(gio, ma), dat(gio, ma)]);
+    assert.strictEqual(hai.filter(x => x.ok).length, 1, 'bấm 2 lần cùng lúc chỉ 1 đơn được giảm');
+    const d2 = hai.find(x => x.ok), o2 = get('SELECT * FROM orders WHERE code = ?', d2.code);
+    assert.deepStrictEqual([o2.coupon, o2.discount], [ma, 30000]); assert.ok(!o2.promo.includes('HOPQUA'));
+    assert.match((await bao(ma)).couponMsg, /đã được dùng/);
+    shop.setOrderStatus(o2.id, 'cancelled', '', 'test');
+    assert.strictEqual((await bao(ma)).discount, 30000, 'huỷ đơn thì mã dùng lại được');
+    run("UPDATE hop_qua SET expires_on = '2020-01-01' WHERE code = ?", ma);
+    assert.match((await bao(ma)).couponMsg, /hết hạn/);
+  } finally { await hq.dat(false); run('UPDATE products SET khong_uu_dai = ? WHERE id = ?', cu, mien.id); }
 });

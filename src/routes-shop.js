@@ -121,20 +121,28 @@ function findOrder(code, phone, customer) {
 function orderView(o) {
   return { o, items: all('SELECT * FROM order_items WHERE order_id = ?', o.id), logs: all('SELECT * FROM order_logs WHERE order_id = ? ORDER BY id', o.id) };
 }
-r.get('/don-hang/:code', (req, res, next) => {
+const HQ_CSS = ['/css/hop-qua.css?v=1'], HQ_JS = ['/js/hop-qua.js?v=1'];
+const khoiQua = o => require('./hop-qua').khoi(o).catch(e => { console.error('[hop-qua]', e.message); return null; }); // lỗi trò chơi không được làm hỏng trang đơn
+r.post('/don-hang/:code/mo-qua', async (req, res) => {
+  const o = findOrder(req.params.code, req.body.sdt, req.customer);
+  const hq = o && await require('./hop-qua').mo(o, req.body.hop).catch(e => { console.error('[hop-qua]', e.message); return null; });
+  if (!hq) return res.status(400).json({ ok: false, error: 'Chưa mở được hộp quà, bạn tải lại trang rồi thử lại nhé' });
+  res.render('partials/hop-qua', { hq }, (e, html) => (e ? res.status(500).json({ ok: false, error: 'Bạn tải lại trang để xem quà nhé' }) : res.json({ ok: true, html })));
+});
+r.get('/don-hang/:code', async (req, res, next) => {
   const o = findOrder(req.params.code, req.query.sdt || parseCookies(req).dh_sdt, req.customer); if (!o) return next();
   const v = orderView(o), justPlaced = req.query.moi === '1';
   // Trang vừa đặt xong: mã quảng cáo chạy nên trình duyệt bỏ ?sdt= khỏi địa chỉ (partials/pixel) → cookie này để tải lại trang vẫn xem được đơn
   if (req.query.sdt) res.cookie('dh_sdt', o.phone, { httpOnly: true, sameSite: 'lax', path: '/don-hang/' + o.code, maxAge: 7 * 864e5 });
   res.set('Referrer-Policy', 'origin'); // trang sau không thấy SĐT trong địa chỉ trang trước
   const px = justPlaced ? [['Purchase', { value: o.total, currency: 'VND', content_type: 'product', content_ids: v.items.map(i => String(i.product_id)), num_items: v.items.reduce((s, i) => s + i.qty, 0) }, o.code]] : [];
-  res.render('order', { title: 'Đơn hàng ' + o.code, noindex: true, ...v, justPlaced, px, khongAds: !justPlaced });
+  res.render('order', { title: 'Đơn hàng ' + o.code, noindex: true, ...v, justPlaced, px, khongAds: !justPlaced, hq: await khoiQua(o), extraCss: HQ_CSS, extraJs: HQ_JS });
 });
-r.get('/tra-cuu-don', (req, res) => {
+r.get('/tra-cuu-don', async (req, res) => {
   let o = null, err = '';
   if (req.query.ma) { o = findOrder(req.query.ma, req.query.sdt, req.customer); if (!o) err = 'Không tìm thấy đơn hàng với mã và số điện thoại này.'; }
   res.set('Referrer-Policy', 'origin');
-  res.render('track', { khongAds: true, title: 'Tra cứu đơn hàng', err, ...(o ? orderView(o) : {}) });
+  res.render('track', { khongAds: true, title: 'Tra cứu đơn hàng', err, ...(o ? { ...orderView(o), hq: await khoiQua(o) } : {}), extraCss: HQ_CSS, extraJs: HQ_JS });
 });
 
 // Tài khoản khách

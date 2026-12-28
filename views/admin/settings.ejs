@@ -31,6 +31,12 @@
       <p class="hint">Có số tài khoản → khách thấy lựa chọn "Chuyển khoản VietQR" (mã QR đúng số tiền, nội dung = tên_thanhtoan_mãđơn). Nhận tiền rồi bấm "Đã nhận tiền" trong trang đơn. Quét thử bằng 2 app ngân hàng trước khi dùng.</p>
     </div>
     <div class="card">
+      <h3>🎁 Trò Mở hộp quà</h3>
+      <input type="hidden" name="hop_qua_form" value="1">
+      <label class="check"><input type="checkbox" name="hop_qua" value="1" <%= site.hop_qua_tu ? 'checked' : '' %>> Bật cho đơn đặt từ bây giờ</label>
+      <p class="hint">Đặt hàng xong khách mở 1 trong 3 hộp, hộp nào cũng có cùng một mã giảm cho đơn sau (hạn 30 ngày, dùng được khi đơn trước giao xong). Đổi mức giảm ở <a href="/admin/ma-giam-gia">Mã giảm giá</a>, dòng HOPQUA. Tắt trò: khách đã nhận mã vẫn dùng được. Tắt mã HOPQUA: mọi mã quà ngừng dùng.</p>
+    </div>
+    <div class="card">
       <h3>Mạng xã hội</h3>
       <div class="row2"><label>Zalo (số điện thoại)<input name="zalo" value="<%= site.zalo %>"></label><label>Facebook (link)<input name="facebook" value="<%= site.facebook %>"></label></div>
       <div class="row2"><label>TikTok (link)<input name="tiktok" value="<%= site.tiktok %>"></label><label>YouTube (link)<input name="youtube" value="<%= site.youtube %>"></label></div>
