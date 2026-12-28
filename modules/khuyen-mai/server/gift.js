@@ -1,5 +1,5 @@
 // QUÀ TẶNG THEO ĐƠN / THEO THÙNG (thuần) – chuyển từ HCK js/app.js ctDangChay / ctDat / giftForGop / giftFor / giftForCu.
-import { money } from './util.js';
+import { inScope, money, plKey } from './util.js';
 import { allowedByEvent } from './flash.js';
 
 /** Phân loại "2 thùng" tính là 2 thùng khi đơn vị trùng; không đọc được thì 1 (HCK heSoMacDinh). */
@@ -19,12 +19,12 @@ export function unitFactor(g, line) {
   return leadNumber(label, g.unit);
 }
 
-const includes = (g, id) => (g.scope === 'order' ? !(g.exclude || []).map(Number).includes(Number(id)) : (g.mainProducts || []).map(Number).includes(Number(id)));
+const includes = (g, l) => (g.scope === 'order' ? !inScope(g.exclude, g.excludeVariants, l) : inScope(g.mainProducts, g.mainVariants, l));
 
 /** Mức khách đã đạt: tổng tiền hoặc tổng số lượng quy đổi. Phần đã vào combo không tính (HCK: combo đã giảm không nhận quà). */
 export function measure(g, lines) {
   return (lines || []).reduce((s, l) => {
-    if (!includes(g, l.id)) return s;
+    if (!includes(g, l)) return s;
     const q = l.eligibleQty ?? l.qty;
     if (g.kind === 'count') return s + q * unitFactor(g, l);
     return s + (l.eligibleTotal ?? l.total);
@@ -36,6 +36,10 @@ function giftChoices(g, productById) {
   return (g.giftOptions || []).filter((o) => !o.off).map((o) => {
     if (!o.productId) return o.label ? { label: o.label, productId: null, value: 0, isDefault: !!o.isDefault } : null;
     const p = productById(o.productId); if (!p || p.hidden || (p.stock != null && p.stock <= 0)) return null;
+    if (o.variant) { // quà là đúng 1 phân loại: hết hàng / không còn thì bỏ lựa chọn này
+      const v = (p.variants || []).find((x) => plKey(x.label) === plKey(o.variant));
+      return v && !v.oos ? { label: o.label || `${p.short_desc || p.name} – ${v.label}`, productId: p.id, value: Number(v.price) || 0, isDefault: !!o.isDefault } : null;
+    }
     const prices = Array.isArray(p.variants) && p.variants.length ? p.variants.filter((v) => !v.oos).map((v) => Number(v.price)) : [Number(p.price)];
     return { label: o.label || p.name, productId: p.id, value: prices.length ? Math.min(...prices) : 0, isDefault: !!o.isDefault };
   }).filter(Boolean);

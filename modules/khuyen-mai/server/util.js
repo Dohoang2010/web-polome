@@ -85,3 +85,21 @@ export function hhmm(t) {
   if (!m || +m[1] > 24 || +m[2] > 59) return null;
   return Math.min(1440, +m[1] * 60 + +m[2]);
 }
+
+/** Tên phân loại để so khớp (bỏ khoảng trắng thừa, không phân biệt hoa thường). */
+export const plKey = (s) => String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
+/** Phân loại được chọn riêng { idSP: [tên phân loại] }. SP không có trong bảng = mọi phân loại. Lưu theo TÊN: đổi thứ tự / xoá phân loại khác không làm ưu đãi nhảy nhầm. */
+export function variantMap(m, ids) {
+  const out = {};
+  for (const [k, v] of Object.entries(m && typeof m === 'object' && !Array.isArray(m) ? m : {})) {
+    const ls = [...new Set((Array.isArray(v) ? v : []).map((x) => cut(x, 200)).filter(Boolean))].slice(0, 200);
+    if (ids.includes(Number(k)) && ls.length) out[Number(k)] = ls;
+  }
+  return out;
+}
+/** Dòng giỏ { id, variant } có thuộc danh sách sản phẩm (và phân loại đã chọn riêng) không. */
+export function inScope(ids, map, line) {
+  if (!(ids || []).map(Number).includes(Number(line.id))) return false;
+  const ls = (map || {})[line.id];
+  return !ls || ls.some((x) => plKey(x) === plKey(line.variant));
+}

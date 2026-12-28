@@ -3,6 +3,7 @@
   'use strict';
   const KM = window.KM, { esc, money, vnText, tag } = KM;
   const eventOpts = () => [['', '— không gắn —']].concat((KM.data.event || []).map((e) => [e.id, e.title]));
+  const PL_HELP = 'Tích sản phẩm = mọi phân loại. Muốn chỉ vài phân loại được ưu đãi thì tích đúng các ô phân loại đó.';
   const OFF = { k: 'off', t: 'check', label: 'Tạm tắt' };
 
   // Cột Sản phẩm của Flash sale: 1 hàng ảnh nhỏ (mỗi sản phẩm 1 ảnh), quá 6 thì nút +N bấm để xem hết. Rê chuột vào ảnh thấy tên và mức giảm.
@@ -67,13 +68,13 @@
         { k: 'start', t: 'datetime', label: 'Bắt đầu' }, { k: 'end', t: 'datetime', label: 'Hết hạn' },
         { k: 'totalLimit', t: 'number', label: 'Tổng lượt dùng (0 = không giới hạn)', min: 0, step: 1 },
         { k: 'oncePerCustomer', t: 'check', label: 'Mỗi số điện thoại dùng 1 lần' }, { k: 'firstOrderOnly', t: 'check', label: 'Chỉ cho đơn đầu tiên' }, OFF,
-        { k: 'products', t: 'products', label: 'Sản phẩm áp dụng' },
+        { k: 'products', t: 'products', pl: 'productVariants', label: 'Sản phẩm, phân loại áp dụng', help: PL_HELP },
         { k: 'description', t: 'textarea', label: 'Mô tả hiện cho khách' },
       ],
       blank: () => ({ scope: 'shop', type: 'percent' }),
     },
 
-    { key: 'gift', kind: 'gift', label: 'Quà tặng', title: 'Chương trình quà tặng',
+    { key: 'gift', kind: 'gift', label: 'Quà tặng', title: 'Chương trình quà tặng', list: listQua,
       intro: 'Theo tiền (vd đơn từ 1.000.000đ tặng 1 hộp) hoặc theo số lượng (vd 1 thùng tặng 5 gói, 2 thùng tặng 10). Các chương trình không cộng dồn: web lấy chương trình có quà giá trị cao nhất, trừ chương trình đánh dấu "cộng dồn".',
       fields: [
         { k: 'name', label: 'Tên chương trình', wide: true },
@@ -87,14 +88,14 @@
         { k: 'eventId', t: 'select', label: 'Gắn trang sự kiện', opts: eventOpts },
         { k: 'stack', t: 'check', label: 'Cộng dồn với chương trình khác' }, { k: 'newCustomersOnly', t: 'check', label: 'Chỉ khách chưa có hạng', help: 'Khách có hạng giảm % thì nhận chiết khấu thay quà (như shop cũ).' }, OFF,
         { k: 'tiers', t: 'rows', label: 'Mốc tặng', addLabel: 'Thêm mốc', fields: [{ k: 'min', t: 'number', label: 'Từ (đ hoặc số lượng)', min: 0 }, { k: 'qty', t: 'number', label: 'Tặng (số quà)', min: 1, step: 1 }] },
-        { k: 'mainProducts', t: 'products', label: 'Sản phẩm chính (khi "Chỉ sản phẩm chính")' },
-        { k: 'exclude', t: 'products', label: 'Không tính (khi "Cả đơn")' },
-        { k: 'giftOptions', t: 'rows', label: 'Khách chọn 1 trong các quà', addLabel: 'Thêm lựa chọn', fields: [{ k: 'label', label: 'Tên lựa chọn (vd Vị cam)' }, { k: 'productId', t: 'product', label: 'hoặc sản phẩm làm quà' }, { k: 'isDefault', t: 'check', label: 'Mặc định khi khách chưa chọn' }] },
+        { k: 'mainProducts', t: 'products', pl: 'mainVariants', help: PL_HELP, label: 'Sản phẩm chính (khi "Chỉ sản phẩm chính")' },
+        { k: 'exclude', t: 'products', pl: 'excludeVariants', label: 'Không tính (khi "Cả đơn")' },
+        { k: 'giftOptions', t: 'rows', label: 'Khách chọn 1 trong các quà', addLabel: 'Thêm lựa chọn', fields: [{ k: 'label', label: 'Tên lựa chọn (vd Vị cam)' }, { k: 'productId', t: 'product', label: 'hoặc sản phẩm làm quà' }, { k: 'variant', t: 'variant', nhan: true, label: 'Phân loại làm quà' }, { k: 'isDefault', t: 'check', label: 'Mặc định khi khách chưa chọn' }] },
         { k: 'description', t: 'textarea', label: 'Mô tả cho khách (để trống tự viết)' },
       ],
       blank: () => ({ kind: 'amount', scope: 'products', tiers: [{}], giftOptions: [{}] }),
       cols: ['Chương trình', 'Thời gian', 'Trạng thái'], // mốc tặng chỉ hiện khi rê chuột vào tên hoặc bấm Sửa
-      row: (x) => [`<span title="${x.tiers.map((b) => `${x.kind === 'count' ? b.min + ' ' + esc(x.unit) : money(b.min)} → ${b.qty} ${esc(x.giftName)}`).join('&#10;')}">${esc(x.name)}</span>${x.stack ? ' ' + tag('cộng dồn') : ''}`, `${vnText(x.start)} → ${vnText(x.end)}`, KM.state(x)] },
+      row: (x) => [`<span title="${x.tiers.map((b) => `${x.kind === 'count' ? b.min + ' ' + esc(x.unit) : money(b.min)} → ${b.qty} ${esc(x.giftName)}`).join('&#10;')}">${esc(x.name)}</span>${x.stack ? ' ' + tag('cộng dồn') : ''}`, `${vnText(x.start)} → ${vnText(x.end)}`, tagQua(x)] },
 
     { key: 'event', kind: 'event', label: 'Trang sự kiện', title: 'Trang sự kiện / landing riêng', offKey: 'hidden',
       intro: 'Mỗi sự kiện có trang riêng /su-kien/&lt;đường-dẫn&gt;. Trang tự hiện từ ngày "Hiện trang từ", đếm ngược tới giờ bắt đầu rồi giờ kết thúc; hết giờ trang báo đã kết thúc.',
@@ -121,14 +122,42 @@
   const listOf = (d) => KM.data[d.kind] || [];
   const idOf = (d, x) => (d.idOf ? d.idOf(x) : x.id);
 
+  // ---------- Quà tặng: tab trạng thái + tìm kiếm ----------
+  const TT_QUA = { on: 'Đang diễn ra', wait: 'Sắp diễn ra', off: 'Đang tạm dừng', end: 'Đã kết thúc' };
+  const ttQua = (x) => (x.end != null && KM.now() >= x.end ? 'end' : KM.stateKey(x)); // hết giờ thì là đã kết thúc, dù đang tạm dừng
+  function tagQua(x) { const k = ttQua(x); return tag(TT_QUA[k], 'km-tag--' + (k === 'end' ? 'off' : k === 'off' ? 'dung' : k)); }
+  const locQua = { st: '', q: '' };
+  function listQua(d, body) {
+    const thu = Object.keys(TT_QUA), tat = listOf(d).slice().sort((a, b) => thu.indexOf(ttQua(a)) - thu.indexOf(ttQua(b)) || (b.start || 0) - (a.start || 0));
+    const chu = (x) => KM.timSP([x.name, x.giftName, x.description, ...(x.mainProducts || []).map(KM.pname), ...(x.giftOptions || []).map((o) => o.label || (o.productId ? KM.pname(o.productId) : ''))].join(' '));
+    body.innerHTML = `<div class="km-card"><div class="km-head"><h2>${esc(d.title)}</h2>${KM.canEdit ? `<a class="km-btn" href="#/${d.key}/moi">+ Tạo mới</a>` : ''}</div>
+      <p class="km-note">${d.intro}</p>
+      <form class="km-vc-tim" role="search"><input type="search" value="${esc(locQua.q)}" placeholder="Tìm tên chương trình, sản phẩm, quà…" aria-label="Tìm chương trình quà tặng"><button class="km-btn km-btn--vien">Tìm</button></form>
+      <div class="km-tabs km-vc-tabs" role="group" aria-label="Lọc theo trạng thái">${[['', 'Tất cả'], ...Object.entries(TT_QUA)].map(([k, t]) => `<button type="button" data-st="${k}" aria-pressed="${locQua.st === k}">${t} <small></small></button>`).join('')}</div>
+      <div id="quaBang"></div></div>`;
+    const ve = () => {
+      const q = KM.timSP(locQua.q.trim()), khop = tat.filter((x) => !q || chu(x).includes(q)), ds = khop.filter((x) => !locQua.st || ttQua(x) === locQua.st);
+      KM.$$('[data-st]', body).forEach((b) => { b.setAttribute('aria-pressed', b.dataset.st === locQua.st); KM.$('small', b).textContent = khop.filter((x) => !b.dataset.st || ttQua(x) === b.dataset.st).length; });
+      KM.$('#quaBang').innerHTML = ds.length ? bang(d, ds) : KM.empty(tat.length ? 'Không có chương trình nào phù hợp' : 'Chưa có chương trình nào');
+    };
+    const f = KM.$('.km-vc-tim', body), tim = () => { locQua.q = KM.$('input', f).value; ve(); };
+    f.onsubmit = (e) => { e.preventDefault(); tim(); }; f.oninput = tim;
+    const chung = thaoTac(d);
+    body.onclick = (e) => { const st = e.target.closest('[data-st]'); if (st) { locQua.st = st.dataset.st; return ve(); } return chung(e); };
+    ve();
+  }
+
+  const bang = (d, items) => `<div class="km-tbl"><table><thead><tr>${d.cols.map((c) => `<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${items.map((x) => `<tr>${d.row(x).map((c) => `<td>${c}</td>`).join('')}<td class="km-num">${KM.canEdit ? `
+        <a class="km-btn km-btn--light km-btn--sm" href="#/${d.key}/sua/${encodeURIComponent(idOf(d, x))}">Sửa</a>
+        ${d.kind === 'gift' && ttQua(x) === 'end' ? '' : `<button class="km-btn km-btn--light km-btn--sm" data-off="${esc(idOf(d, x))}" data-v="${x[d.offKey || 'off'] ? 0 : 1}">${nutTat(d, x)}</button>`}
+        <button class="km-btn km-btn--light km-btn--sm" data-del="${esc(idOf(d, x))}">Xoá</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+  const nutTat = (d, x) => (d.offKey ? (x[d.offKey] ? 'Hiện' : 'Ẩn') : d.kind === 'gift' ? (x.off ? 'Chạy tiếp' : 'Tạm dừng') : x.off ? 'Bật' : 'Tắt');
+
   function list(d, body) {
     const items = listOf(d);
     body.innerHTML = `<div class="km-card"><div class="km-head"><h2>${esc(d.title)}</h2>${KM.canEdit ? `<a class="km-btn" href="#/${d.key}/moi">+ Tạo mới</a>` : ''}</div>
       <p class="km-note">${d.intro}</p>
-      ${items.length ? `<div class="km-tbl"><table><thead><tr>${d.cols.map((c) => `<th>${c}</th>`).join('')}<th></th></tr></thead><tbody>${items.map((x) => `<tr>${d.row(x).map((c) => `<td>${c}</td>`).join('')}<td class="km-num">${KM.canEdit ? `
-        <a class="km-btn km-btn--light km-btn--sm" href="#/${d.key}/sua/${encodeURIComponent(idOf(d, x))}">Sửa</a>
-        <button class="km-btn km-btn--light km-btn--sm" data-off="${esc(idOf(d, x))}" data-v="${x[d.offKey || 'off'] ? 0 : 1}">${x[d.offKey || 'off'] ? (d.offKey ? 'Hiện' : 'Bật') : (d.offKey ? 'Ẩn' : 'Tắt')}</button>
-        <button class="km-btn km-btn--light km-btn--sm" data-del="${esc(idOf(d, x))}">Xoá</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : KM.empty('Chưa có mục nào', KM.canEdit ? 'Bấm "Tạo mới" để thêm.' : '')}</div>`;
+      ${items.length ? bang(d, items) : KM.empty('Chưa có mục nào', KM.canEdit ? 'Bấm "Tạo mới" để thêm.' : '')}</div>`;
     body.onclick = thaoTac(d);
   }
   /** Nút Tắt/Bật và Xoá trong danh sách. */
@@ -178,7 +207,7 @@
   function dongMa(x) {
     const id = encodeURIComponent(x.code), o = (nhan, html) => `<td data-nhan="${nhan}"><div>${html}</div></td>`;
     return `<tr><td><div class="km-vc-ten"><i aria-hidden="true">${x.type === 'ship' ? 'Ship' : x.type === 'percent' ? '%' : '₫'}</i><span>${KM.state(x)}<b>${esc(x.name || x.code)}</b><small>Mã: ${esc(x.code)}</small></span></div></td>
-      ${o('Loại mã', LOAI_MA[x.scope][0])}${o('Áp dụng', x.scope === 'product' ? `<span title="${esc((x.products || []).map(KM.pname).join('\n'))}">${(x.products || []).length} sản phẩm</span>` : 'Tất cả sản phẩm')}
+      ${o('Loại mã', LOAI_MA[x.scope][0])}${o('Áp dụng', x.scope === 'product' ? `<span title="${esc((x.products || []).map((i) => KM.pname(i) + ((x.productVariants || {})[i] ? ' – chỉ: ' + x.productVariants[i].join('; ') : '')).join('\n'))}">${(x.products || []).length} sản phẩm${Object.keys(x.productVariants || {}).length ? '<br><small class="km-muted">theo phân loại</small>' : ''}</span>` : 'Tất cả sản phẩm')}
       ${o('Người mua', (x.firstOrderOnly ? 'Khách mua lần đầu' : 'Tất cả') + (x.oncePerCustomer ? '<br><small class="km-muted">mỗi SĐT 1 lần</small>' : ''))}
       ${o('Giảm giá', `<b>${esc(cText(x))}</b>${x.min ? `<br><small class="km-muted">đơn từ ${money(x.min)}</small>` : ''}`)}
       ${o('Lượt tối đa', x.totalLimit ? x.totalLimit.toLocaleString('vi-VN') : 'Không giới hạn')}${o('Đã dùng', x.used || 0)}

@@ -114,3 +114,13 @@ body.km { margin: 0; font: 15px/1.5 'Montserrat', system-ui, sans-serif; color: 
   .km .km-vc td:nth-child(n) { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border: 0; text-align: right; } .km .km-vc td:first-child { text-align: left; padding-bottom: 8px; }
   .km-vc td[data-nhan]::before { content: attr(data-nhan); color: var(--km-muted); text-align: left; flex: none; } .km-vc-viec > div { display: flex; flex-wrap: wrap; gap: 4px 18px; } .km-vc-viec a, .km-vc-viec button { padding: 9px 0; }
 }
+
+/* Phân loại của từng sản phẩm trong bảng chọn */
+.km-sp-muc { border-bottom: 1px solid var(--km-line); } .km-sp-muc .km-sp-dong { border-bottom: 0; }
+.km-pl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 10px 10px 60px; } .km-picker .km-pl { padding-left: 86px; }
+.km-pl small { flex: 0 0 100%; color: var(--km-ink-2); font-size: 12.5px; }
+.km .km-pl label, .km-pl button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 10px; border: 1px solid #D5D9E3; border-radius: 8px; background: #fff; font: inherit; font-size: 13px; font-weight: 500; color: var(--km-ink); text-align: left; cursor: pointer; }
+.km-pl i { font-style: normal; color: var(--km-muted); white-space: nowrap; } .km-pl :is(label, button):hover, .km-pl label:has(:checked) { border-color: var(--km-p-d); } .km-pl label:has(:checked) { background: var(--km-p-l); }
+.km-pl button:focus-visible { outline: 3px solid var(--km-ink); outline-offset: 1px; }
+.km-tag--dung { background: var(--km-red-l); color: var(--km-red); }
+@media (max-width: 640px) { .km-pl, .km-picker .km-pl { padding-left: 10px; } .km .km-pl label, .km-pl button { min-height: 44px; } }

@@ -62,7 +62,7 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
     const t0 = g.tiers[0];
     out.push({ id: g.id, icon: '🎀', tag: g.name.split(/[–-]/)[0].trim().slice(0, 30), date: range(g.start && dm(g.start), g.end && dmHet(g.end)), title: ps.length === 1 ? ps[0].short_desc || ps[0].name : g.name.split(/[–-]/).slice(1).join(' – ').trim() || g.name,
       head: g.kind === 'count' ? `Mua ${t0.min} tặng ${t0.qty}` : `Tặng ${gift}`, sub: g.kind === 'count' ? '' : `cho đơn từ ${money(t0.min)}`,
-      lines: g.tiers.map(line), products: ps });
+      lines: [...g.tiers.map(line), ...ps.map((p) => { const n = km.ghiChuPL(g, p.id); return n && ps.length > 1 ? `${p.short_desc || p.name} – ${n.toLowerCase()}` : n; }).filter(Boolean)], products: ps });
   }
   for (const f of await km.dataStore.listItems('flash')) {
     if (!live(f, now, w)) continue;

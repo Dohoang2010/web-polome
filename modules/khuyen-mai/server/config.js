@@ -1,6 +1,6 @@
 // CẤU HÌNH MẶC ĐỊNH + KIỂM TRA DỮ LIỆU ADMIN NHẬP (thuần, không I/O).
 // Mỗi loại khuyến mãi có một hàm normalizeXxx(input) → { rec, errors }. errors rỗng = hợp lệ.
-import { clampNum, cut, int, normCode, parseTime, slugOk, slugify, hhmm } from './util.js';
+import { clampNum, cut, int, normCode, parseTime, slugOk, slugify, hhmm, variantMap } from './util.js';
 
 /** Hạng khách như HCK (README "Khách hàng thân thiết", window.TIERS). Tắt sẵn: chủ shop chưa chọn bật ưu đãi hạng. */
 export const DEFAULT_TIERS = {
@@ -106,7 +106,7 @@ export function normalizeCoupon(o = {}) {
   const products = scope === 'product' ? ids(o.products) : [];
   if (scope === 'product' && !products.length) errors.push('Mã theo sản phẩm cần chọn sản phẩm áp dụng');
   const rec = { code, name: cut(o.name, 120), scope, type, value, max: type === 'percent' ? Math.max(0, int(o.max)) : 0, min: Math.max(0, int(o.min)),
-    start, end, products, firstOrderOnly: bool(o.firstOrderOnly), totalLimit: Math.max(0, int(o.totalLimit)), oncePerCustomer: bool(o.oncePerCustomer),
+    start, end, products, productVariants: variantMap(o.productVariants, products), firstOrderOnly: bool(o.firstOrderOnly), totalLimit: Math.max(0, int(o.totalLimit)), oncePerCustomer: bool(o.oncePerCustomer),
     description: cut(o.description, 300), off: bool(o.off) };
   return { rec, errors };
 }
@@ -132,12 +132,12 @@ export function normalizeGift(o = {}) {
   const mainProducts = ids(o.mainProducts), exclude = ids(o.exclude);
   if (scope === 'products' && !mainProducts.length) errors.push('Chọn sản phẩm tính quà');
   // isDefault (thêm 01/12/2026 cho gói 16): lựa chọn tự chọn sẵn khi khách chưa chọn vị (HCK: vị đầu tiên). Không đánh dấu → lựa chọn đầu tiên.
-  const giftOptions = (Array.isArray(o.giftOptions) ? o.giftOptions : []).map((g) => ({ label: cut(g.label, 80), productId: Number(g.productId) > 0 ? Number(g.productId) : null, off: bool(g.off), isDefault: bool(g.isDefault) }))
+  const giftOptions = (Array.isArray(o.giftOptions) ? o.giftOptions : []).map((g) => ({ label: cut(g.label, 80), productId: Number(g.productId) > 0 ? Number(g.productId) : null, variant: Number(g.productId) > 0 ? cut(g.variant, 200) : '', off: bool(g.off), isDefault: bool(g.isDefault) }))
     .filter((g) => g.label || g.productId);
   if (!giftOptions.length) errors.push('Nhập ít nhất 1 quà (tên quà hoặc sản phẩm làm quà)');
   const factors = {};
   for (const [k, v] of Object.entries(o.factors && typeof o.factors === 'object' ? o.factors : {})) if (/^\d+:(\d+|\*)$/.test(k) && Number(v) >= 0) factors[k] = Number(v);
-  const rec = { id: cut(o.id, 40), name: cut(o.name, 120) || 'Quà tặng', start, end, off: bool(o.off), kind, scope, tiers, mainProducts, exclude,
+  const rec = { id: cut(o.id, 40), name: cut(o.name, 120) || 'Quà tặng', start, end, off: bool(o.off), kind, scope, tiers, mainProducts, exclude, mainVariants: variantMap(o.mainVariants, mainProducts), excludeVariants: variantMap(o.excludeVariants, exclude),
     unit: cut(o.unit, 20) || (kind === 'count' ? 'thùng' : ''), keyword: cut(o.keyword, 20), factors,
     giftName: cut(o.giftName, 80) || 'quà tặng', giftOptions, giftValue: Math.max(0, int(o.giftValue)),
     stack: bool(o.stack), orDiscountPct: clampNum(o.orDiscountPct, 0, 50, 0), newCustomersOnly: bool(o.newCustomersOnly),

@@ -67,6 +67,8 @@ km.flashMap = async () => {
 // Trang sản phẩm: các chương trình quà tặng đang chạy có áp cho sản phẩm này → ['Mua 2 hộp tặng …', …]
 const giftMod = require('../modules/khuyen-mai/server/gift.js');
 const { pausingEvent } = require('../modules/khuyen-mai/server/flash.js');
+// Chương trình chỉ tính vài phân loại → 'Chỉ áp dụng: …' (' · ' trong tên đổi thành ', ' vì trang sản phẩm tách dòng theo ' · ')
+km.ghiChuPL = (g, id) => { const ls = (g.mainVariants || {})[id]; return ls && ls.length ? 'Chỉ áp dụng: ' + ls.map((x) => x.replaceAll(' · ', ', ')).join('; ') : ''; };
 km.giftsFor = async (id, t = Date.now()) => {
   await km.ready;
   const [gifts, events] = await Promise.all([store.listItems('gift'), store.listItems('event')]);
@@ -74,5 +76,5 @@ km.giftsFor = async (id, t = Date.now()) => {
   if ((byId(id) || {}).noPromo) return [];
   return giftMod.activeGifts(gifts, t, { pausing: pausingEvent(events, t), productById: byId })
     .filter(({ g }) => g.scope === 'products' && (g.mainProducts || []).map(Number).includes(Number(id)))
-    .map(({ g }) => giftMod.giftText(g));
+    .map(({ g }) => [giftMod.giftText(g), km.ghiChuPL(g, id)].filter(Boolean).join(' · '));
 };

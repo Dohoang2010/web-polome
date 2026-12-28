@@ -1,5 +1,5 @@
 // MÃ GIẢM GIÁ (thuần) – chuyển từ HCK js/app.js applyCoupon / maShipTuDong / couponsFor. Câu báo lỗi giữ như HCK.
-import { money, normCode } from './util.js';
+import { inScope, money, normCode } from './util.js';
 
 const findCoupon = (coupons, code) => {
   const c = normCode(code); if (!c) return null;
@@ -28,10 +28,10 @@ export function applyCoupon(code, base, lines, o = {}) {
   if (c.oncePerCustomer && Number(u.byCustomer) > 0) return { ok: false, msg: 'Mã chỉ dùng 1 lần cho mỗi khách – số điện thoại này đã dùng mã rồi' };
   let b = Math.max(0, Number(base) || 0);
   if (c.scope === 'product') {
-    const ls = lines || [], set = new Set((c.products || []).map(Number));
+    const ls = lines || [];
     const tong = ls.reduce((s, l) => s + l.total, 0);
-    const tienSP = ls.reduce((s, l) => s + (set.has(Number(l.id)) ? (l.eligibleTotal ?? l.total) : 0), 0);
-    if (!tienSP) return { ok: false, msg: 'Mã chỉ áp dụng cho một số sản phẩm – giỏ hàng chưa có sản phẩm nào trong số đó' };
+    const tienSP = ls.reduce((s, l) => s + (inScope(c.products, c.productVariants, l) ? (l.eligibleTotal ?? l.total) : 0), 0);
+    if (!tienSP) return { ok: false, msg: 'Mã chỉ áp dụng cho một số sản phẩm / phân loại – giỏ hàng chưa có sản phẩm nào trong số đó' };
     b = tong ? Math.round(b * tienSP / tong) : 0;   // HCK: phần tiền của sản phẩm áp dụng (theo tỉ lệ, sau giảm chung)
   }
   if (b < (c.min || 0)) return { ok: false, msg: `Mã áp dụng cho ${c.scope === 'product' ? 'sản phẩm áp dụng' : 'đơn'} từ ${money(c.min)}` };
@@ -62,7 +62,7 @@ export function publicCoupons(coupons, now, productId = null) {
   return list.filter((c) => !c.off && c.scope !== 'private' && (c.end == null || now < c.end) && (c.start == null || now >= c.start)
     && (productId == null || c.scope !== 'product' || (c.products || []).map(Number).includes(Number(productId))))
     .map((c) => ({ code: c.code, name: c.name, scope: c.scope, type: c.type, value: c.value, max: c.max, min: c.min, end: c.end, firstOrderOnly: c.firstOrderOnly,
-      text: couponText(c), products: c.scope === 'product' ? c.products : [] }));
+      text: couponText(c), products: c.scope === 'product' ? c.products : [], productVariants: (c.scope === 'product' && c.productVariants) || {} }));
 }
 
 /** 'Giảm 10% (tối đa 30.000₫) · đơn từ 500.000₫' */

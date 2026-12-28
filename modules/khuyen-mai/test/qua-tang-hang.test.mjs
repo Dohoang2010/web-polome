@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { tinhGio, tierOf } from '../server/pricing.js';
 import { leadNumber } from '../server/gift.js';
-import { DEFAULT_TIERS } from '../server/config.js';
+import { DEFAULT_TIERS, normalizeCoupon, normalizeGift } from '../server/config.js';
 import { T, gift, coupon, combo, flash, ctx } from './_du-lieu.mjs';
 
 const qua = (cart, promo, x) => tinhGio(cart, ctx(promo, x)).gift;
@@ -105,4 +105,23 @@ test('hạng + mã không cộng dồn: lấy mức lợi hơn, bằng nhau gi�
   assert.equal(tinhGio([{ id: 4, q: 3 }], ctx(promo({ tierWithCoupon: true }), { ...cu, coupon: 'G10' })).discount, 126000 + 88200);
   const chan = tinhGio([{ id: 4, q: 3 }], ctx(promo({ giftWithTier: false }), cu));
   assert.equal(so(chan.gift), 0); assert.match(chan.gift.blockedReason, /Hạng Gold/);
+});
+
+test('ưu đãi theo phân loại: quà tặng, loại trừ, mã giảm giá chỉ tính đúng phân loại đã tích; quà là 1 phân loại', () => {
+  const co = (v, g) => so(qua([{ id: 2, v, q: 4 }], { gifts: [gift(g)] }));
+  const chi = { mainProducts: [2], mainVariants: { 2: ['thùng  24 gói'] } }; // khác hoa thường / khoảng trắng vẫn khớp
+  assert.deepEqual([co(1, chi), co(2, chi), co(2, { mainProducts: [2] })], [1, 0, 2]);
+  const don = { scope: 'order', mainProducts: [], exclude: [2], excludeVariants: { 2: ['2 thùng'] } };
+  assert.deepEqual([co(1, don), co(2, don)], [1, 0]);
+  const ma = coupon({ scope: 'product', products: [2], productVariants: { 2: ['Thùng 24 gói'] } });
+  const r = tinhGio([{ id: 2, v: 1, q: 1 }, { id: 2, v: 2, q: 1 }], ctx({ coupons: [ma] }, { coupon: 'G10' }));
+  assert.equal(r.couponDiscount, 33000, 'chỉ 10% của thùng 24 gói');
+  assert.match(tinhGio([{ id: 2, v: 2, q: 1 }], ctx({ coupons: [ma] }, { coupon: 'G10' })).couponMsg, /phân loại/);
+  const q = (o) => qua([{ id: 4, q: 3 }], { gifts: [gift({ giftOptions: [{ label: '', productId: 2, ...o }] })] });
+  assert.equal(q({ variant: 'Gói lẻ' }).chosen, 'Nước dinh dưỡng thử – Gói lẻ');
+  assert.equal(so(q({ variant: 'Không còn' })), 0, 'phân loại làm quà không còn → không tặng');
+  // Lưu: bỏ phân loại của sản phẩm không chọn, giữ đúng tên
+  const n = normalizeGift({ ...gift({ mainProducts: [2] }), mainVariants: { 2: ['Gói lẻ', 'Gói lẻ', ''], 9: ['x'], 4: [] }, giftOptions: [{ label: 'a', productId: 2, variant: 'Gói lẻ' }] }).rec;
+  assert.deepEqual([n.mainVariants, n.giftOptions[0].variant], [{ 2: ['Gói lẻ'] }, 'Gói lẻ']);
+  assert.deepEqual(normalizeCoupon({ code: 'ABC', value: 5, scope: 'product', products: [2], productVariants: { 2: ['2 thùng'] } }).rec.productVariants, { 2: ['2 thùng'] });
 });
