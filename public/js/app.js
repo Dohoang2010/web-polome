@@ -43,6 +43,12 @@
 
   // ===== Điện thoại: chân trang bấm mới mở, nút Bộ lọc, đoạn viết dài thu gọn =====
   $$('.ftr-mo').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', b.closest('div').classList.toggle('mo'))));
+  // Bảng điểm danh ở trang chủ: máy chủ cộng điểm, xong thì tải lại để lịch cập nhật
+  $$('[data-diem-danh]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    const r = await fetch('/api/tich-diem/diem-danh', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(x => x.json()).catch(() => ({ msg: 'Mạng đang chập chờn, bạn bấm lại nhé' }));
+    toast(r.message || r.msg || 'Chưa điểm danh được'); if (r.ok) setTimeout(() => location.reload(), 1200); else b.disabled = false;
+  }));
   $$('.loc-nut').forEach(b => b.addEventListener('click', () => { const mo = $('#boLoc').classList.toggle('mo'); b.setAttribute('aria-expanded', mo); }));
   if (matchMedia('(max-width: 760px)').matches) $$('.cat-intro, .pd-tabs section > .rich').forEach(d => {
     if (d.scrollHeight < 420) return;
@@ -114,13 +120,14 @@
     return (q.shipping && left > 0 ? `<div class="ship-hint">🚚 Mua thêm <b>${money(left)}</b> để được miễn phí giao hàng</div>` : '') +
       `<div><span>Tạm tính</span><span>${money(q.subtotal)}</span></div>` +
       (q.ctkm ? `<div class="ctkm-row">🎁 ${esc(q.ctkm.name)}: ${esc(q.ctkm.text)}</div>` : '') +
-      (q.discount ? `<div><span>Giảm giá (${esc(q.ctkm ? 'CTKM' : q.coupon)})</span><span>−${money(q.discount)}</span></div>` : '') +
+      (q.discount ? `<div><span>Giảm giá (${esc(q.ctkm ? 'CTKM' : [q.coupon, q.loyaltyDiscount && 'điểm, voucher'].filter(Boolean).join(' + '))})</span><span>−${money(q.discount)}</span></div>` : '') +
       `<div><span>Phí giao hàng</span><span>${q.shippingText || (q.shipping ? money(q.shipping) : 'Miễn phí')}</span></div>` +
       `<div class="total"><span>Tổng cộng</span><span>${money(q.total)}</span></div>`;
   }
   async function refresh(render) {
     const q = await post('/api/quote', { items: Cart.get(), coupon: Cart.coupon.get(), ...(window.PolomeShip ? PolomeShip.quoteFields() : {}), ...(window.PolomeHQ ? PolomeHQ.orderFields() : {}), phone: ($('#checkout') || {}).phone ? $('#checkout').phone.value : '', loyalty: window.PolomeUuDai && PolomeUuDai.value ? PolomeUuDai.value() : undefined });
-    if (window.PolomeUuDai) { PolomeUuDai.source = () => ({ phone: ($('#checkout') || {}).phone ? $('#checkout').phone.value : '', goodsTotal: q.subtotal - q.discount + (q.loyaltyDiscount || 0), lines: q.lines.map(l => ({ productId: l.id, total: l.price * l.qty })) }); }
+    if (window.PolomeUuDai) { PolomeUuDai.source = () => ({ phone: ($('#checkout') || {}).phone ? $('#checkout').phone.value : '', goodsTotal: q.subtotal - q.discount + (q.loyaltyDiscount || 0), lines: q.lines.map(l => ({ noPromo: l.noPromo, productId: l.id, total: l.price * l.qty })) }); }
+    if (window.PolomeUuDai && PolomeUuDai.ketQua) PolomeUuDai.ketQua(q.loyaltyDiscount || 0);
     window.PolomeShip && PolomeShip.setQuote(q.ship); // gói 04: cập nhật phí ở mục Vận chuyển
     // đồng bộ lại giỏ theo kết quả máy chủ (bỏ hàng hết, giảm số lượng vượt tồn)
     Cart.set(q.lines.map(l => ({ id: l.id, v: l.v, q: l.qty })));

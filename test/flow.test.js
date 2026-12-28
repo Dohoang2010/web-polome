@@ -1453,3 +1453,23 @@ test('Trò Mở hộp quà: mã riêng chỉ dùng được khi đơn trước g
     assert.match((await bao(ma)).couponMsg, /hết hạn/);
   } finally { await hq.dat(false); run('UPDATE products SET khong_uu_dai = ? WHERE id = ?', cu, mien.id); }
 });
+
+test('Trang chủ: bảng điểm danh cạnh khối miến – tắt thì ẩn, bấm được 1 lần / ngày, điểm và voucher không tính miến', async () => {
+  const s = require('../src/tich-diem').service, { DEFAULT_CHECKIN } = await import('../modules/tich-diem/server/config.js');
+  const { get, run } = require('../src/db'), mien = get('SELECT id, khong_uu_dai FROM products WHERE active = 1 ORDER BY priority DESC LIMIT 1');
+  const trang = async who => (await req('GET', '/', { who })).text;
+  assert.ok(!(await trang('khach-la')).includes('class="ddn"'), 'đang tắt: không hiện bảng');
+  try {
+    await s.saveCheckinConfig({ ...DEFAULT_CHECKIN, bat: true }, 'test');
+    const a = await trang('khach-la'); assert.match(a, /nua-doi/); assert.match(a, /Đăng nhập để điểm danh/); assert.strictEqual((a.match(/aria-current="date"/g) || []).length, 1);
+    await req('POST', '/dang-ky', { body: { name: 'Điểm Danh', phone: '0966000333', password: 'matkhau1' }, who: 'ddn' });
+    assert.match(await trang('ddn'), /data-diem-danh/);
+    const bam = () => req('POST', '/api/tich-diem/diem-danh', { json: {}, who: 'ddn' });
+    await bam(); await bam();
+    assert.match(await trang('ddn'), /Hôm nay đã điểm danh · chuỗi 1 ngày/);
+    assert.strictEqual((await s.checkinOverview('0966000333')).points.balance, DEFAULT_CHECKIN.diemNgay, 'bấm 2 lần chỉ cộng 1 lần');
+    run('UPDATE products SET khong_uu_dai = 1 WHERE id = ?', mien.id);
+    const q = JSON.parse((await req('POST', '/api/quote', { json: { items: [{ id: mien.id, v: 0, q: 1 }], phone: '0966000333', loyalty: { points: 1000 } }, who: 'ddn' })).text);
+    assert.strictEqual(q.discount, 0, 'miến không dùng điểm');
+  } finally { await s.saveCheckinConfig({ ...DEFAULT_CHECKIN, bat: false }, 'test'); run('UPDATE products SET khong_uu_dai = ? WHERE id = ?', mien.khong_uu_dai, mien.id); }
+});

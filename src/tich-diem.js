@@ -24,6 +24,22 @@ loyal.ready = (async () => {
   if (!(await store.getConfig('referral'))) await store.saveConfig('referral', { ...DEFAULT_REFERRAL, bat: false });
 })();
 
+// Bảng điểm danh nhỏ ở trang chủ (cạnh khối miến): chương trình tắt → null, trang chủ không hiện bảng
+loyal.bangNho = async khach => {
+  try {
+    const { config: c, today } = await loyal.service.checkinPublicConfig();
+    if (!c.bat || (c.batDau && today < c.batDau) || (c.ketThuc && today > c.ketThuc)) return null;
+    const o = khach ? await loyal.service.checkinOverview(khach.phone) : null, co = new Set(o ? o.calendar.map(x => x.day) : []);
+    const [y, m, d] = today.split('-').map(Number), dau = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // thứ Hai đầu tuần
+    const tuan = Math.floor((dau + d - 1) / 7), so = Math.ceil((dau + new Date(Date.UTC(y, m, 0)).getUTCDate()) / 7) * 7;
+    const o_ = Array.from({ length: so }, (_, i) => {
+      const t = new Date(Date.UTC(y, m - 1, 1 - dau + i)), k = t.toISOString().slice(0, 10);
+      return { n: t.getUTCDate(), khac: t.getUTCMonth() !== m - 1, qua: k < today, nay: k === today, co: co.has(k), doi: t.getUTCMonth() === m - 1 && t.getUTCDate() === m, tuanNay: Math.floor(i / 7) === tuan };
+    });
+    return { thang: m + '/' + y, ngay: o_, diem: c.diemNgay, doi: c.ngayDoi, min: c.donToiThieu, dang: !!khach, xong: !!(o && o.checkedInToday), chuoi: o ? o.streak : 0 };
+  } catch (e) { console.error('[diem-danh]', e.message); return null; }
+};
+
 // 4 trang khách của gói, bọc header / footer Polome: lấy <main>, CSS và script của trang gốc
 const PUB = path.join(__dirname, '..', 'modules', 'tich-diem', 'public');
 loyal.pagePart = file => {

@@ -27,7 +27,7 @@ r.get('/', async (req, res) => {
   const blocks = (res.locals.gdBlocks || []).map(b => b.key || b).filter(k => ['banner', 'danh-muc', 'chu-luc', 'flash', 'do-chi-so', 'nhom-hang', 'ban-chay'].includes(k));
   const cho = blocks.indexOf('nhom-hang'); blocks.splice(cho < 0 ? blocks.length : cho, 0, 'mua-dong'); // Bộ sưu tập mùa đông: ngay trước các nhóm hàng
   res.render('home', {
-    mon, blocks,
+    mon, blocks, dd: hero ? await require('./tich-diem').bangNho(req.customer) : null,
     muaDong: shop.listProducts({ per: 10000 }).items.filter(p => /^(chan|bo-ga-goi)-/.test(p.slug)).slice(0, 8),
     hero, ageHtml, flashHtml, posts, koc: require('./landing').KOC, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/khuyen-mai/assets/su-kien.css?v=1'],
     banners: require('./noel').locBanner(all("SELECT * FROM banners WHERE active = 1 AND position = 'hero' ORDER BY sort, id")),
@@ -73,7 +73,7 @@ r.get('/san-pham/:slug', async (req, res, next) => {
 });
 
 r.get('/gio-hang', (req, res) => res.render('cart', { goiY: shop.listProducts({ cat: 'food', per: 4 }).items, title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'], extraCss: ['/hang-qua/assets/hang-qua.css?v=1'] }));
-r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/hang-qua/assets/hang-qua.css?v=1', '/tich-diem/assets/tich-diem.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1', '/tich-diem/assets/uu-dai-thanh-toan.js?v=1'] }));
+r.get('/thanh-toan', (req, res) => res.render('checkout', { title: 'Thanh toán', noindex: true, px: [['InitiateCheckout', { currency: 'VND' }]], provinces: PROVINCES, extraCss: ['/loc-ship/assets/loc-ship.css?v=1', '/hang-qua/assets/hang-qua.css?v=1', '/tich-diem/assets/tich-diem.css?v=1'], preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1', '/tich-diem/assets/uu-dai-thanh-toan.js?v=2'] }));
 
 // API giỏ hàng & đặt hàng
 r.post('/api/quote', async (req, res) => { try { res.json(await shop.quoteFull(req.body, req.customer)); } catch (e) { res.status(400).json({ error: e.message }); } });

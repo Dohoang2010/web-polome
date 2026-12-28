@@ -15,6 +15,9 @@
   const post = (p, b) => fetch(API + p, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then((r) => r.json()).catch(() => ({ ok: false, msg: 'Không kết nối được máy chủ' }));
   const get = (p) => fetch(API + p, { credentials: 'same-origin' }).then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) })).catch(() => ({ ok: false }));
   const S = { ref: '', useRef: false, refMsg: '', voucher: '', usePoints: false, vouchers: [], points: null, logged: false, quote: null };
+  S.thuc = null; // số giảm máy chủ thật sự trừ vào đơn (null = chưa biết)
+  S.chon = () => S.usePoints || !!S.voucher || S.useRef;
+  const ketQua = (n) => { if (S.thuc !== n) { S.thuc = n; render(); } };
   const box = () => document.getElementById('plUuDai');
   const src = () => { try { return (window.PolomeUuDai.source && window.PolomeUuDai.source()) || {}; } catch { return {}; } };
 
@@ -28,7 +31,8 @@
       ${S.logged ? `<h3>Voucher</h3>${vcs.length ? `<div role="radiogroup" aria-label="Chọn voucher">${[{ code: '', name: 'Không dùng voucher' }, ...vcs].map((v) => `<label class="td-small" style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="radio" name="pluVc" value="${esc(v.code)}" ${S.voucher === v.code ? 'checked' : ''}> ${esc(v.name)}${v.code ? ` <small class="td-muted">· đơn từ ${money(v.minOrder)}</small>` : ''}</label>`).join('')}</div>` : '<p class="td-small td-muted">Chưa có voucher. <a href="/diem-danh">Điểm danh để nhận</a></p>'}
         ${S.points && S.points.available > 0 ? `<label class="td-small" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:6px"><input type="checkbox" id="pluPts" ${S.usePoints ? 'checked' : ''}> Dùng điểm (bạn có ${S.points.available.toLocaleString('vi-VN')} điểm, tối đa ${S.points.maxPercent}% tiền hàng)</label>` : ''}`
         : `<p class="td-small td-muted">Bạn <a href="/dang-nhap?back=${encodeURIComponent(location.pathname)}">đăng nhập</a> đúng số điện thoại đặt hàng để dùng voucher và điểm.</p>`}
-      ${q && q.ok && q.totalDiscount ? `<ul class="td-list" style="margin-top:8px">${q.referralDiscount ? `<li><span>Giảm giới thiệu ${q.referralPercent}%</span><b>−${money(q.referralDiscount)}</b></li>` : ''}${q.voucherDiscount ? `<li><span>Voucher</span><b>−${money(q.voucherDiscount)}</b></li>` : ''}${q.pointsDiscount ? `<li><span>Dùng ${q.points.toLocaleString('vi-VN')} điểm</span><b>−${money(q.pointsDiscount)}</b></li>` : ''}<li><span>Tổng ưu đãi</span><b class="td-plus">−${money(q.totalDiscount)}</b></li></ul>` : ''}
+      ${q && q.ok && S.chon() && S.thuc === 0 ? '<p class="td-small td-muted" role="status">Đơn này chưa dùng được điểm / voucher: miến, chăn không áp dụng, hoặc đơn đang có khuyến mãi lợi hơn.</p>' : ''}
+      ${q && q.ok && q.totalDiscount && S.thuc !== 0 ? `<ul class="td-list" style="margin-top:8px">${q.referralDiscount ? `<li><span>Giảm giới thiệu ${q.referralPercent}%</span><b>−${money(q.referralDiscount)}</b></li>` : ''}${q.voucherDiscount ? `<li><span>Voucher</span><b>−${money(q.voucherDiscount)}</b></li>` : ''}${q.pointsDiscount ? `<li><span>Dùng ${q.points.toLocaleString('vi-VN')} điểm</span><b>−${money(q.pointsDiscount)}</b></li>` : ''}<li><span>Tổng ưu đãi</span><b class="td-plus">−${money(q.totalDiscount)}</b></li></ul>` : ''}
       ${q && !q.ok ? `<p class="td-note" role="alert">${esc(q.msg)}</p>` : ''}</section>`;
   }
   const value = () => ({ referralCode: S.useRef ? S.ref : '', useReferral: S.useRef, voucherCode: S.voucher, points: S.usePoints ? 999999999 : 0 });
@@ -58,6 +62,6 @@
     if (e.target.name === 'pluVc') { S.voucher = e.target.value; refresh(); }
     if (e.target.id === 'pluPts') { S.usePoints = e.target.checked; refresh(); }
   });
-  window.PolomeUuDai = Object.assign(window.PolomeUuDai || {}, { refresh, value, init });
+  window.PolomeUuDai = Object.assign(window.PolomeUuDai || {}, { refresh, value, init, ketQua });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -124,7 +124,7 @@ async function quoteFull(body = {}, user = null, orderCode = '') {
     if (summary) summary = JSON.parse(JSON.stringify(summary).replaceAll(hq.MA_CHUNG, qua.code));
   }
   // Ảnh phân loại (10/12/2026): dòng giỏ hiện ảnh của phân loại khách chọn (gói 09 chỉ biết ảnh chính của SP)
-  if (Array.isArray(q.lines)) q.lines = q.lines.map(l => { const b = base.lines.find(x => x.id === Number(l.id) && x.v === (Number(l.v) || 0)); return b && b.image ? { ...l, image: b.image } : l; });
+  if (Array.isArray(q.lines)) q.lines = q.lines.map(l => { const b = base.lines.find(x => x.id === Number(l.id) && x.v === (Number(l.v) || 0)); return b ? { ...l, image: b.image || l.image, noPromo: b.noPromo } : l; });
   // Gói 07: giảm giới thiệu / voucher / điểm (chương trình tắt → 0)
   const L = body.loyalty || {}, loyal = require('./tich-diem');
   const lin = { orderCode, phone: body.phone, goodsTotal: q.subtotal - q.discount, otherDiscount: q.discount, orderTotal: q.total,

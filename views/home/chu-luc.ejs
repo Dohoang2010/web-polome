@@ -1,5 +1,6 @@
 <% if (hero) { const _f = fp[hero.id] && fp[hero.id][0], _v = hero.variants[0] || hero, gia = _f && _f.flash ? { price: _f.price, old: _f.strike } : { price: _v.price, old: _v.old_price || 0 }; %>
-<section class="wrap spotlight">
+<% if (dd) { %><div class="wrap nua-doi"><% } %>
+<section class="<%= dd ? '' : 'wrap ' %>spotlight">
   <a href="/san-pham/<%= hero.slug %>" class="spot-img"><img src="<%= site.food_img || hero.image %>" alt="<%= hero.name %>" loading="lazy"><% if (hero.off) { %><span class="tag-off big">-<%= hero.off %>%</span><% } %></a>
   <div class="spot-txt">
     <span class="eyebrow">🍜 <%= site.food_title %></span>
@@ -14,5 +15,6 @@
     </div>
   </div>
 </section>
+<% if (dd) { %><%- include('../partials/diem-danh-nho') %></div><% } %>
 <% if (hero.slug.startsWith('mien-ga')) { %><section class="wrap"><%- include('../partials/koc-dai') %></section><% } %>
 <% } %>
