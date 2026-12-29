@@ -4,4 +4,18 @@
 .tet .noel-hero h1 { font-size: clamp(38px, 4.1vw, 54px); white-space: nowrap; }
 .tet-canh { position: relative; z-index: 1; align-self: end; }
 .tet-phao { position: absolute; left: -3%; top: -60px; width: 106%; height: calc(78% + 60px); pointer-events: none; }
-@media (max-width: 760px) { .tet .noel-hero { grid-template-columns: minmax(0, 1fr); } .tet .noel-hero h1 { font-size: min(38px, 9.4vw); } .tet-phao { left: 0; top: -14px; width: 100%; height: 78%; } }
+.tet-mb { display: none; }
+/* Điện thoại: khối gọn khoảng 1/4 màn hình – chữ trên, đồng hồ trái, số 2027 + pháo hoa phải */
+@media (max-width: 760px) {
+  .tet .noel-hero { display: block; padding: 0 14px; border-radius: 18px; }
+  .tet .noel-txt { padding: 10px 0 14px; }
+  .tet .noel-mc { width: 52%; max-width: 230px; margin: 0 0 2px -6px; }
+  .tet .noel-hero h1 { margin: 0 0 8px; font-size: min(23px, 5.9vw); line-height: 1.15; }
+  .tet .noel-k, .tet .noel-s, .tet .noel-n { display: none; }
+  .tet .ev12-count { display: block; font-size: 14px; } .tet .ev12-count > span:first-child { display: block; margin-bottom: 5px; }
+  .tet .ev12-boxes { gap: 5px; } .tet .ev12-boxes i { min-width: 42px; padding: 5px 4px 3px; border-radius: 8px; } .tet .ev12-boxes b { font-size: 20px; }
+  .tet-canh { position: absolute; right: 6px; bottom: 0; width: min(47%, 240px); }
+  .tet .noel-canh { width: 100%; padding: 0 0 6px; }
+  .tet-phao { left: 0; top: -50px; width: 100%; height: calc(78% + 50px); }
+  .tet-mb { display: block; }
+}
