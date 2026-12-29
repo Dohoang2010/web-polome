@@ -15,7 +15,7 @@ require('../src/db').saveSettings({ ctkm_foods: { on: false } }); // các bài c
 let base, server;
 const jar = {};
 async function req(method, url, { body, json, who = 'guest', form, ua } = {}) {
-  const headers = { cookie: ['v1212=1', jar[who]].filter(Boolean).join('; ') }; // v1212: coi như đã xem trang 12.12 → trang chủ không tự chuyển (bài riêng kiểm dayVe)
+  const headers = { cookie: ['v1212=1', 'vtet27=1', jar[who]].filter(Boolean).join('; ') }; // coi như đã xem tab sự kiện → trang chủ không tự chuyển (bài riêng kiểm dayVe)
   if (ua) headers['user-agent'] = ua;
   let payload;
   if (json) { headers['content-type'] = 'application/json'; payload = JSON.stringify(json); }
@@ -1128,6 +1128,19 @@ test('Khách mới vào trang chủ → tự sang trang 12.12 một lần; có c
   assert.strictEqual(ev.dayVe(mk('a=1; v1212=1'), res(), ev.START), false, 'đã chuyển 1 lần → thôi');
   assert.strictEqual(ev.dayVe(mk('', 'Googlebot/2.1'), res(), ev.START), false, 'bot tìm kiếm không bị chuyển');
   assert.strictEqual(ev.dayVe(mk(''), res(), ev.END + 1), false, 'hết 12/12 → tắt');
+});
+
+test('Có tab Tết Dương lịch: khách từ ngoài vào trang chủ → sang tab; bấm Trang chủ trong web thì vẫn về trang chủ', async () => {
+  const t = require('../src/tet-duong'), mo = Date.now() <= t.END;
+  const vao = (headers = {}) => fetch(base + '/?utm_source=fb', { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (iPhone)', ...headers } });
+  const r = await vao();
+  if (!mo) return assert.strictEqual(r.status, 200);
+  assert.deepStrictEqual([r.status, r.headers.get('location')], [302, '/tet-duong-lich?utm_source=fb']); assert.match(r.headers.get('set-cookie'), /vtet27=1; Max-Age=43200/);
+  assert.strictEqual((await vao({ referer: 'https://www.facebook.com/' })).status, 302);
+  assert.strictEqual((await vao({ cookie: 'vtet27=1' })).status, 200);
+  assert.strictEqual((await vao({ referer: base + '/tet-duong-lich' })).status, 200, 'bấm Trang chủ trong web');
+  assert.strictEqual((await vao({ 'user-agent': 'Googlebot/2.1' })).status, 200);
+  const ev = require('../src/su-kien-1212'); assert.strictEqual(ev.dayVe({ method: 'GET', originalUrl: '/', headers: {}, get: () => 'Mozilla' }, {}, t.END + 1, t.SU), false, 'hết 1/1 → tắt');
 });
 
 test('Landing Gạc hươu Sumo + Váng sữa canxi + Nước ép Lotte: gói theo tên phân loại (đảo thứ tự vẫn đúng), giữ utm, chưa tải → 404', async () => {

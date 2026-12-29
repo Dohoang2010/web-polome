@@ -83,15 +83,19 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
 }
 
 const router = express.Router();
-// Khách MỚI vào trang chủ → tự chuyển sang trang 12.12 (chủ shop yêu cầu 10/12/2026). Mỗi khách 1 lần (cookie v1212),
-// tự tắt sau khi sự kiện kết thúc; không chuyển máy tìm kiếm / bot xem trước link. Trang khác (sản phẩm, landing) không bị đụng.
+// Khách từ ngoài vào trang chủ → đưa thẳng tới tab sự kiện đang mở (chủ shop yêu cầu 10/12 và 29/12/2026). su = { URL, END, ck, han }:
+// tự tắt sau END; đã chuyển rồi (cookie ck, còn trong han) thì thôi; bấm "Trang chủ" ngay trên web thì vẫn về trang chủ;
+// không chuyển máy tìm kiếm / bot xem trước link. Trang khác (sản phẩm, landing) không bị đụng.
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i;
-const daXem = (req) => /(?:^|;\s*)v1212=1/.test(req.headers.cookie || '');
-const ghiNho = (res) => res.cookie('v1212', '1', { maxAge: 30 * 864e5, sameSite: 'lax', path: '/' });
-function dayVe(req, res, now = Date.now()) {
-  if (now > END || req.method !== 'GET' || daXem(req) || BOT.test(req.get('user-agent') || '')) return false;
-  ghiNho(res); res.set('Cache-Control', 'no-store');
-  const q = req.originalUrl.indexOf('?'); res.redirect(302, URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
+const SU = { URL, END, ck: 'v1212', han: 30 * 864e5 };
+const daXem = (req, su = SU) => String(req.headers.cookie || '').split(/;\s*/).includes(su.ck + '=1');
+const ghiNho = (res, su = SU) => res.cookie(su.ck, '1', { maxAge: su.han, sameSite: 'lax', path: '/' });
+const tuTrongWeb = (req) => { if (req.headers['sec-fetch-site'] === 'same-origin') return true; try { return new globalThis.URL(req.headers.referer).host === req.headers.host; } catch { return false; } };
+function dayVe(req, res, now = Date.now(), su = SU) {
+  if (now > su.END || req.method !== 'GET' || daXem(req, su) || BOT.test(req.get('user-agent') || '')) return false;
+  ghiNho(res, su); if (tuTrongWeb(req)) return false;
+  res.set('Cache-Control', 'no-store');
+  const q = req.originalUrl.indexOf('?'); res.redirect(302, su.URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
   return true;
 }
 // Trang ưu đãi đang mở lúc này = nơi nút "Đang giảm giá" dẫn tới: 12.12 → Tháng mua sắm (hết 01/01/2027) → trang hàng giảm giá.

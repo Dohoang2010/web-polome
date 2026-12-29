@@ -21,6 +21,8 @@ async function khoi(now = Date.now()) {
   return { dang: [...dang, ...noel.chan().map(b => ({ ...b, tag: 'Chăn ấm mùa đông' }))], sap };
 }
 
+const SU = { URL, END, ck: 'vtet27', han: 12 * 36e5 }; // vào trang chủ → đưa sang tab này, mỗi khách 1 lần trong 12 giờ
+
 const router = express.Router();
 router.get('/1-1', (req, res) => res.redirect(302, URL));
 router.get(URL, async (req, res, next) => {
@@ -32,4 +34,4 @@ router.get(URL, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-module.exports = { router, dangMo, khoi, URL, END };
+module.exports = { router, dangMo, khoi, URL, END, SU };

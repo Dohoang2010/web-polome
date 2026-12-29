@@ -17,7 +17,7 @@ const fill = (html, s) => String(html || '').replace(/\{(\w+)\}/g, (m, k) => {
 const { MON, anhMon } = require('./mon-that'), MIEN = 'mien-ga-say-thang-hoa-masterchef-pham-tuan-hai';
 // Trang chủ
 r.get('/', async (req, res) => {
-  if (require('./su-kien-1212').dayVe(req, res)) return; // khách mới → trang 12.12 (đến hết 12/12)
+  if (require('./su-kien-1212').dayVe(req, res, Date.now(), require('./tet-duong').SU)) return; // khách từ ngoài vào → tab sự kiện đang mở (hết 1/1/2027); có tab mới thì đổi SU ở đây
   const cats = res.locals.cats;
   const ageHtml = await require('./loc-ship').homeAgeChooser(); // gói 04: Chọn sản phẩm theo tuổi bé
   const flashHtml = await require('./khuyen-mai').flashBlockHtml(); // gói 09: flash sale có giờ thật
