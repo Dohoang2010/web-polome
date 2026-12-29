@@ -55,6 +55,15 @@ const HET = { // sau hạn quà: bỏ thẻ ưu đãi, dòng noscript và lựa 
   'js/site.js': [['list = ds(tuoi, to);', "list = ds(tuoi, to).filter((c) => c.id !== 'b32');"]],
 };
 
+// Giá combo canxi + men và mức giảm trang ghi cứng → giá đang bán trên web (đổi giá trong admin là trang đổi theo)
+const LE = { to: 3466000, nho: 2879000 }, vnd = n => n.toLocaleString('de-DE') + '₫';
+function giaThat(s) {
+  const B = bang(), to = B['63:2']?.gia, nho = B['63:0']?.gia, d3 = B['15:0']?.gia || 390000;
+  const doi = [...(to ? [['3.129.000₫', vnd(to)], ['3.519.000₫', vnd(to + d3)], ['337.000₫', vnd(LE.to - to)], ['to ? 3129000', 'to ? ' + to]] : []),
+    ...(nho ? [['2.735.000₫', vnd(nho)], ['144.000₫', vnd(LE.nho - nho)], [': 2735000', ': ' + nho]] : [])];
+  return s.replace(/3\.129\.000₫|3\.519\.000₫|337\.000₫|to \? 3129000|2\.735\.000₫|144\.000₫|: 2735000/g, m => doi.find(x => x[0] === m)?.[1] ?? m);
+}
+
 const daBao = new Set();
 /** Đọc tệp của trang rồi sửa. Repo đổi câu chữ làm một chỗ sửa không còn khớp thì ghi log để biết mà xem lại. */
 function doc(ten) {
@@ -64,7 +73,7 @@ function doc(ten) {
     if (moi === s && !daBao.has(ten + a)) { daBao.add(ten + a); console.warn(`[bo-3] ${ten}: không còn thấy "${a}", xem lại src/landing-bo3.js`); }
     s = moi;
   }
-  return s;
+  return giaThat(s);
 }
 
 function page() {
@@ -72,7 +81,7 @@ function page() {
   const B = bang(), gia = B['63:2'] && B['15:0'] ? B['63:2'].gia + B['15:0'].gia : 0, h = doc('index.html');
   const pixel = ejs.render(fs.readFileSync(path.join(__dirname, '..', 'views', 'partials', 'pixel.ejs'), 'utf8'),
     { site: settings(), px: [['ViewContent', { content_ids: ['63', '15'], content_type: 'product', content_name: 'Bộ 3 canxi, D3K2, men Sysy', currency: 'VND', value: gia }]] });
-  const og = `<link rel="canonical" href="${WEB}${URL}/"><meta property="og:type" content="website"><meta property="og:url" content="${WEB}${URL}/"><meta property="og:title" content="Bộ 3 cho bé: canxi, D3K2, men Sysy"><meta property="og:description" content="Chọn combo theo tuổi bé, giá và ưu đãi đang chạy trên Polome."><meta property="og:image" content="${WEB}/img/bo-3-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`;
+  const og = `<link rel="canonical" href="${WEB}${URL}/"><meta property="og:type" content="website"><meta property="og:url" content="${WEB}${URL}/"><meta property="og:title" content="Bộ 3 cho bé: canxi, D3K2, men Sysy"><meta property="og:description" content="Chọn combo theo tuổi bé, giá và ưu đãi đang chạy trên Polome."><meta property="og:image" content="${WEB}/img/bo-3-og2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`;
   // site.js gọi BO3(giỏ) trước khi ghi giỏ: đổi sang phân loại thật và báo AddToCart
   const mua = `<script>window.BO3=function(g){var B=${JSON.stringify(B)},t=0,k=[];for(var i=0;i<g.length;i++){var x=B[g[i][0]+':'+g[i][1]];if(!x)return null;t+=x.gia;k.push([g[i][0],x.v])}
 try{var d={content_ids:k.map(function(x){return String(x[0])}),content_type:'product',currency:'VND',value:t,num_items:k.length};window.fbq&&fbq('track','AddToCart',d);window.adsKhac&&adsKhac('AddToCart',d)}catch(_){}return k}</script>`;
