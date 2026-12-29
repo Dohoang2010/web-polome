@@ -1434,7 +1434,11 @@ test('Tết Dương lịch: tab + đếm ngược tới hết 1/1, tự hiện c
   if (Date.now() <= cuoi) {
     assert.match(home, /href="\/tet-duong-lich" class="sub-noel-ev"/); assert.match(home, /class="sub-noel-dem" data-countdown/);
     assert.strictEqual(r.status, 200); assert.ok(r.text.includes(`data-countdown data-end="${new Date(cuoi).toISOString()}"`)); assert.ok(!r.text.includes('sub-noel-dem'));
+    assert.match(r.text, /class="tt-the[^>]*>\s*<header class="tt-dau"><span>🍜 Món chủ lực/, 'thẻ miến đứng đầu');
   } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/tet-duong-lich')); }
+  const sp = (id, cat_slug) => ({ id, products: cat_slug ? [{ cat_slug, priority: 1 }] : [] });
+  const nh = t.chiaNhom([sp('a', 'my-pham'), sp('b', 'food'), sp('c'), sp('d', 'cho-be'), sp('e', 'danh-muc-moi')]);
+  assert.deepStrictEqual(nh.map(x => [x.ten, x.blocks.map(b => b.id)]), [['Đồ ăn', ['mien', 'b']], ['Cho bé', ['d']], ['Mỹ phẩm', ['a']], ['Ưu đãi khác', ['c', 'e']]], 'đồ ăn luôn đầu, miến đứng đầu, danh mục lạ vẫn hiện');
 });
 
 test('Trò Mở hộp quà: mã riêng chỉ dùng được khi đơn trước giao xong, đúng SĐT, 1 lần, không tính miến', async () => {

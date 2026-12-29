@@ -5,6 +5,9 @@ const express = require('express');
 const ev = require('./su-kien-1212');
 const ctkm = require('./ctkm');
 const noel = require('./noel');
+const shop = require('./shop');
+const { all } = require('./db');
+const { money } = require('./util');
 
 const URL = '/tet-duong-lich';
 const NGAY = '2027-01-01'; // ngày cuối của tab
@@ -21,6 +24,21 @@ async function khoi(now = Date.now()) {
   return { dang: [...dang, ...noel.chan().map(b => ({ ...b, tag: 'Chăn ấm mùa đông' }))], sap };
 }
 
+// Miến gà (sản phẩm chủ lực): luôn có 1 thẻ giá thường ở đầu nhóm đồ ăn, không gắn ưu đãi
+function mien() {
+  return all('SELECT p.*, c.slug cat_slug, c.name cat_name FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE p.active = 1 AND p.stock > 0 ORDER BY p.priority DESC, p.id LIMIT 1').map(shop.prep).map(p => ({
+    id: 'mien', icon: '🍜', tag: 'Món chủ lực', title: p.short_desc || p.name, head: money(p.variants.length ? p.variants[0].price : p.price) + (p.variants.length ? '/' + (/^\d+\s+(\S+)/.exec(p.variants[0].label) || [, 'sản phẩm'])[1] : ''),
+    lines: [p.deal ? `Mua ${p.deal.n} ${p.deal.unit}: chỉ ${money(p.deal.each)}/${p.deal.unit}` : '', 'Kiểm tra hàng rồi mới trả tiền'].filter(Boolean), products: [{ ...p, minPrice: p.variants.length ? p.variants[0].price : p.price, motGia: true }] })); // giá khớp với giá lớn trên thẻ
+}
+
+// Chia chương trình theo danh mục của sản phẩm đầu tiên; đồ ăn luôn đứng đầu, quà theo giá trị đơn đứng cuối
+const NHOM = [['food', '🍜', 'Đồ ăn'], ['cho-be', '🍼', 'Cho bé'], ['my-pham', '💄', 'Mỹ phẩm'], ['thoi-trang', '🧣', 'Chăn ấm & thời trang'], ['khac', '🎁', 'Ưu đãi khác']];
+function chiaNhom(dang) {
+  const ds = [...(dang.some(b => b.products.some(p => p.priority >= 100)) ? [] : mien()), ...dang];
+  const cua = b => { const s = (b.products[0] || {}).cat_slug || (b.id === 'chan' ? 'thoi-trang' : ''); return NHOM.some(n => n[0] === s) ? s : 'khac'; };
+  return NHOM.map(([id, icon, ten]) => ({ id: 'uu-dai-' + id, icon, ten, blocks: ds.filter(b => cua(b) === id) })).filter(g => g.blocks.length);
+}
+
 const SU = { URL, END, ck: 'vtet27', han: 12 * 36e5 }; // vào trang chủ → đưa sang tab này, mỗi khách 1 lần trong 12 giờ
 
 const router = express.Router();
@@ -29,9 +47,10 @@ router.get(URL, async (req, res, next) => {
   try {
     const now = Date.now();
     if (ev.hetHan(req, res, now, END)) return;
+    const { dang, sap } = await khoi(now);
     res.render('tet-duong', { title: 'Ưu đãi Tết Dương lịch 2027', desc: 'Ưu đãi Tết Dương lịch 1/1 tại Polome: tổng hợp quà tặng và giảm giá đang chạy – đồ ăn, đồ cho bé, mỹ phẩm, chăn ấm.',
-      end: dangMo(now), ...(await khoi(now)), extraCss: ['/css/su-kien-1212.css?v=10', '/css/noel.css?v=2', '/css/tet-duong.css?v=3'] });
+      end: dangMo(now), nhom: chiaNhom(dang), sap, extraCss: ['/css/tet-duong.css?v=4'] });
   } catch (e) { next(e); }
 });
 
-module.exports = { router, dangMo, khoi, URL, END, SU };
+module.exports = { router, dangMo, khoi, chiaNhom, URL, END, SU };
