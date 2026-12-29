@@ -15,7 +15,7 @@ require('../src/db').saveSettings({ ctkm_foods: { on: false } }); // các bài c
 let base, server;
 const jar = {};
 async function req(method, url, { body, json, who = 'guest', form, ua } = {}) {
-  const headers = { cookie: ['v1212=1', 'vtet27=1', jar[who]].filter(Boolean).join('; ') }; // coi như đã xem tab sự kiện → trang chủ không tự chuyển (bài riêng kiểm dayVe)
+  const headers = { 'sec-fetch-site': 'same-origin', cookie: ['v1212=1', jar[who]].filter(Boolean).join('; ') }; // coi như bấm từ trong web → trang chủ không tự chuyển (bài riêng kiểm dayVe)
   if (ua) headers['user-agent'] = ua;
   let payload;
   if (json) { headers['content-type'] = 'application/json'; payload = JSON.stringify(json); }
@@ -1135,9 +1135,10 @@ test('Có tab Tết Dương lịch: khách từ ngoài vào trang chủ → sang
   const vao = (headers = {}) => fetch(base + '/?utm_source=fb', { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (iPhone)', ...headers } });
   const r = await vao();
   if (!mo) return assert.strictEqual(r.status, 200);
-  assert.deepStrictEqual([r.status, r.headers.get('location')], [302, '/tet-duong-lich?utm_source=fb']); assert.match(r.headers.get('set-cookie'), /vtet27=1; Max-Age=43200/);
+  assert.deepStrictEqual([r.status, r.headers.get('location')], [302, '/tet-duong-lich?utm_source=fb']);
   assert.strictEqual((await vao({ referer: 'https://www.facebook.com/' })).status, 302);
-  assert.strictEqual((await vao({ cookie: 'vtet27=1' })).status, 200);
+  assert.strictEqual((await vao({ cookie: 'vtet27=1' })).status, 302, 'lần nào từ ngoài vào cũng chuyển, kể cả máy đã chuyển trước đó');
+  assert.strictEqual((await vao({ 'sec-fetch-site': 'same-origin' })).status, 200);
   assert.strictEqual((await vao({ referer: base + '/tet-duong-lich' })).status, 200, 'bấm Trang chủ trong web');
   assert.strictEqual((await vao({ 'user-agent': 'Googlebot/2.1' })).status, 200);
   const ev = require('../src/su-kien-1212'); assert.strictEqual(ev.dayVe({ method: 'GET', originalUrl: '/', headers: {}, get: () => 'Mozilla' }, {}, t.END + 1, t.SU), false, 'hết 1/1 → tắt');

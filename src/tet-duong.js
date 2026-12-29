@@ -50,7 +50,7 @@ function chiaNhom(dang) {
   return NHOM.map(([id, icon, ten]) => ({ id: 'uu-dai-' + id, icon, ten, blocks: ds.filter(b => cua(b) === id) })).filter(g => g.blocks.length);
 }
 
-const SU = { URL, END, ck: 'vtet27', han: 12 * 36e5 }; // vào trang chủ → đưa sang tab này, mỗi khách 1 lần trong 12 giờ
+const SU = { URL, END }; // không có ck = lần nào từ ngoài vào trang chủ cũng đưa sang tab này (chủ shop yêu cầu 29/12/2026)
 
 const router = express.Router();
 router.get('/1-1', (req, res) => res.redirect(302, URL));

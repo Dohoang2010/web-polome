@@ -84,16 +84,16 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
 
 const router = express.Router();
 // Khách từ ngoài vào trang chủ → đưa thẳng tới tab sự kiện đang mở (chủ shop yêu cầu 10/12 và 29/12/2026). su = { URL, END, ck, han }:
-// tự tắt sau END; đã chuyển rồi (cookie ck, còn trong han) thì thôi; bấm "Trang chủ" ngay trên web thì vẫn về trang chủ;
+// tự tắt sau END; đã chuyển rồi (cookie ck, còn trong han) thì thôi, không khai ck = lần nào vào cũng chuyển; bấm "Trang chủ" ngay trên web thì vẫn về trang chủ;
 // không chuyển máy tìm kiếm / bot xem trước link. Trang khác (sản phẩm, landing) không bị đụng.
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i;
 const SU = { URL, END, ck: 'v1212', han: 30 * 864e5 };
-const daXem = (req, su = SU) => String(req.headers.cookie || '').split(/;\s*/).includes(su.ck + '=1');
+const daXem = (req, su = SU) => !!su.ck && String(req.headers.cookie || '').split(/;\s*/).includes(su.ck + '=1');
 const ghiNho = (res, su = SU) => res.cookie(su.ck, '1', { maxAge: su.han, sameSite: 'lax', path: '/' });
 const tuTrongWeb = (req) => { if (req.headers['sec-fetch-site'] === 'same-origin') return true; try { return new globalThis.URL(req.headers.referer).host === req.headers.host; } catch { return false; } };
 function dayVe(req, res, now = Date.now(), su = SU) {
   if (now > su.END || req.method !== 'GET' || daXem(req, su) || BOT.test(req.get('user-agent') || '')) return false;
-  ghiNho(res, su); if (tuTrongWeb(req)) return false;
+  if (su.ck) ghiNho(res, su); if (tuTrongWeb(req)) return false;
   res.set('Cache-Control', 'no-store');
   const q = req.originalUrl.indexOf('?'); res.redirect(302, su.URL + (q < 0 ? '' : req.originalUrl.slice(q))); // giữ ?utm_…
   return true;
