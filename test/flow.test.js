@@ -1438,7 +1438,7 @@ test('Tết Dương lịch: tab + đếm ngược tới hết 1/1, tự hiện c
   } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/tet-duong-lich')); }
   const sp = (id, cat_slug) => ({ id, products: cat_slug ? [{ cat_slug, priority: 1 }] : [] });
   const nh = t.chiaNhom([sp('a', 'my-pham'), sp('b', 'food'), sp('c'), sp('d', 'cho-be'), sp('e', 'danh-muc-moi')]);
-  assert.deepStrictEqual(nh.map(x => [x.ten, x.blocks.map(b => b.id)]), [['Đồ ăn', ['mien', 'b']], ['Cho bé', ['d']], ['Mỹ phẩm', ['a']], ['Ưu đãi khác', ['c', 'e']]], 'đồ ăn luôn đầu, miến đứng đầu, danh mục lạ vẫn hiện');
+  assert.deepStrictEqual(nh.map(x => [x.ten, x.blocks.map(b => b.id)]), [['Miến gà', ['mien']], ['Cho bé', ['d']], ['Đồ ăn', ['b']], ['Mỹ phẩm', ['a']], ['Ưu đãi khác', ['c', 'e']]], 'miến đứng đầu, rồi cho bé, đồ ăn; danh mục lạ vẫn hiện');
 });
 
 test('Trò Mở hộp quà: mã riêng chỉ dùng được khi đơn trước giao xong, đúng SĐT, 1 lần, không tính miến', async () => {

@@ -136,3 +136,8 @@ body { background: #7A0818; }
   .tt-hny, .tt-hero h1 br { display: none; } .tt-hero h1 { font-size: min(19px, 5.3vw); } .tt-canh--dao { width: 90px; } .tt-canh2027 { width: 36%; } .tt-nhom a { min-height: 36px; }
   .tt-nhom + .tt-khoi .tt-the:first-child li + li { display: none; } .tt-the:not(.tt-the--rong) .tt-sp { grid-template-columns: 96px 1fr; } .tt-muc li { font-size: 13.5px; }
 }
+@media (min-width: 1000px) { /* thẻ 1 sản phẩm đứng riêng 1 hàng: chia đôi, ảnh to hơn */
+  .tt-the.tt-the--le .tt-than { grid-template-columns: 1fr 1fr; padding-left: 40px; } .tt-the.tt-the--le .tt-tin { align-self: center; }
+  .tt-the.tt-the--le .tt-sp { max-width: 520px; grid-template-columns: 168px 1fr; column-gap: 20px; grid-template-rows: auto 1fr auto; } .tt-the.tt-the--le .tt-anh { grid-row: 1 / 4; }
+  .tt-the.tt-the--le :is(.tt-nut, .tt-het) { grid-column: 2; } .tt-the.tt-the--le .tt-ten { font-size: 17px; } .tt-the.tt-the--le .tt-gia b { font-size: 22px; } .tt-the.tt-the--le .tt-uu { font-size: 28px; }
+}

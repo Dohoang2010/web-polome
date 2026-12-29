@@ -20,7 +20,7 @@
     <nav class="tt-nhom" aria-label="Nhóm ưu đãi"><% nhom.forEach(g => { %><a href="#<%= g.id %>"><%= g.icon %> <%= g.ten %></a><% }) %><% if (sap.length) { %><a href="#sap-mo">⏰ Sắp mở</a><% } %></nav>
     <% nhom.forEach((g, i) => { %>
     <section id="<%= g.id %>" class="tt-khoi"><h2><span><%= g.icon %> <%= g.ten %></span></h2><%- include('partials/tet-the', { blocks: g.blocks }) %></section>
-<% if (!i) { %>    <p class="tt-luuy">Giá và quà tự tính khi thêm vào giỏ. Mỗi đơn áp dụng 1 chương trình có lợi nhất.</p><% } %>
+<% if (i === 1) { %>    <p class="tt-luuy">Giá và quà tự tính khi thêm vào giỏ. Mỗi đơn áp dụng 1 chương trình có lợi nhất.</p><% } %>
     <% }) %>
     <% if (sap.length) { %>
     <section id="sap-mo" class="tt-khoi"><h2><span>⏰ Sắp mở</span></h2><p class="tt-luuy">Giá bên dưới là giá hôm nay. Tới ngày ghi trên thẻ, web tự trừ ưu đãi.</p><%- include('partials/tet-the', { blocks: sap }) %></section>

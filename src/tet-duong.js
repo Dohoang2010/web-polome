@@ -31,11 +31,11 @@ function mien() {
     lines: [p.deal ? `Mua ${p.deal.n} ${p.deal.unit}: chỉ ${money(p.deal.each)}/${p.deal.unit}` : '', 'Kiểm tra hàng rồi mới trả tiền'].filter(Boolean), products: [{ ...p, minPrice: p.variants.length ? p.variants[0].price : p.price, motGia: true }] })); // giá khớp với giá lớn trên thẻ
 }
 
-// Chia chương trình theo danh mục của sản phẩm đầu tiên; đồ ăn luôn đứng đầu, quà theo giá trị đơn đứng cuối
-const NHOM = [['food', '🍜', 'Đồ ăn'], ['cho-be', '🍼', 'Cho bé'], ['my-pham', '💄', 'Mỹ phẩm'], ['thoi-trang', '🧣', 'Chăn ấm & thời trang'], ['khac', '🎁', 'Ưu đãi khác']];
+// Chia chương trình theo danh mục của sản phẩm đầu tiên; miến đứng đầu, rồi tới hàng cho bé, đồ ăn khác (chủ shop chọn thứ tự này), quà theo giá trị đơn đứng cuối
+const NHOM = [['mien', '🍜', 'Miến gà'], ['cho-be', '🍼', 'Cho bé'], ['food', '🍘', 'Đồ ăn'], ['my-pham', '💄', 'Mỹ phẩm'], ['thoi-trang', '🧣', 'Chăn ấm & thời trang'], ['khac', '🎁', 'Ưu đãi khác']];
 function chiaNhom(dang) {
   const ds = [...(dang.some(b => b.products.some(p => p.priority >= 100)) ? [] : mien()), ...dang];
-  const cua = b => { const s = (b.products[0] || {}).cat_slug || (b.id === 'chan' ? 'thoi-trang' : ''); return NHOM.some(n => n[0] === s) ? s : 'khac'; };
+  const cua = b => { const p = b.products[0] || {}, s = (p.priority >= 100 ? 'mien' : p.cat_slug) || (b.id === 'chan' ? 'thoi-trang' : ''); return NHOM.some(n => n[0] === s) ? s : 'khac'; };
   return NHOM.map(([id, icon, ten]) => ({ id: 'uu-dai-' + id, icon, ten, blocks: ds.filter(b => cua(b) === id) })).filter(g => g.blocks.length);
 }
 
@@ -49,7 +49,7 @@ router.get(URL, async (req, res, next) => {
     if (ev.hetHan(req, res, now, END)) return;
     const { dang, sap } = await khoi(now);
     res.render('tet-duong', { title: 'Ưu đãi Tết Dương lịch 2027', desc: 'Ưu đãi Tết Dương lịch 1/1 tại Polome: tổng hợp quà tặng và giảm giá đang chạy – đồ ăn, đồ cho bé, mỹ phẩm, chăn ấm.',
-      end: dangMo(now), nhom: chiaNhom(dang), sap, extraCss: ['/css/tet-duong.css?v=6'] });
+      end: dangMo(now), nhom: chiaNhom(dang), sap, extraCss: ['/css/tet-duong.css?v=7'] });
   } catch (e) { next(e); }
 });
 
