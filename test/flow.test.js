@@ -1436,6 +1436,9 @@ test('Tết Dương lịch: tab + đếm ngược tới hết 1/1, tự hiện c
     assert.strictEqual(r.status, 200); assert.ok(r.text.includes(`data-countdown data-end="${new Date(cuoi).toISOString()}"`)); assert.ok(!r.text.includes('sub-noel-dem'));
     assert.match(r.text, /class="tt-the[^>]*>\s*<header class="tt-dau"><span>🍜 Món chủ lực/, 'thẻ miến đứng đầu');
   } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/tet-duong-lich')); }
+  const lt = t.lotteDate([{ id: 9, short_desc: 'Nước ép Lotte (cam)', variants: [{ label: 'Hộp 10 gói', price: 1 }, { label: 'Thùng 30 gói date 06/2027', price: 890000 }, { label: 'Thùng 30 gói date 03/2027', price: 690000 }, { label: 'Thùng 30 gói date 04/2027', price: 5, oos: true }] }]);
+  assert.deepStrictEqual(lt[0].products.map(p => [p.vi, p.minPrice, p.short_desc]), [[2, 690000, 'Lotte cam – thùng 30 gói, date 03/2027'], [1, 890000, 'Lotte cam – thùng 30 gói, date 06/2027']], 'nút mua đúng phân loại theo date, bỏ loại hết hàng');
+  assert.deepStrictEqual(t.lotteDate([]), []);
   const sp = (id, cat_slug) => ({ id, products: cat_slug ? [{ cat_slug, priority: 1 }] : [] });
   const nh = t.chiaNhom([sp('a', 'my-pham'), sp('b', 'food'), sp('c'), sp('d', 'cho-be'), sp('e', 'danh-muc-moi')]);
   assert.deepStrictEqual(nh.map(x => [x.ten, x.blocks.map(b => b.id)]), [['Miến gà', ['mien']], ['Cho bé', ['d']], ['Đồ ăn', ['b']], ['Mỹ phẩm', ['a']], ['Ưu đãi khác', ['c', 'e']]], 'miến đứng đầu, rồi cho bé, đồ ăn; danh mục lạ vẫn hiện');

@@ -71,7 +71,7 @@ async function blocks(now = Date.now(), w = { s: START, e: END, ngaySale: true }
     const top = Math.max(0, ...it.map((i) => Number(i.pct) || 0));
     const [fTag, ...fRest] = String(f.name || 'Giá sốc').split(/s*[:–]s*/);
     out.push({ id: f.id, icon: '⚡', tag: fTag.slice(0, 40), date: range(f.start && dm(f.start), f.end && dmHet(f.end)), title: fRest.join(' – ') || `${new Set(it.map((i) => i.productId)).size} sản phẩm giá sốc`, head: top ? `Giảm đến ${top}%` : 'Giá sốc',
-      sub: f.dailyFrom && f.dailyTo && !(f.dailyFrom === '00:00' && f.dailyTo === '23:59') ? `${f.dailyFrom}–${f.dailyTo} mỗi ngày` : '', lines: [], products: byIds([...new Set(it.map((i) => i.productId))]).slice(0, 8) });
+      sub: f.dailyFrom && f.dailyTo && !(f.dailyFrom === '00:00' && f.dailyTo === '23:59') ? `${f.dailyFrom}–${f.dailyTo} mỗi ngày` : '', lines: [], products: byIds([...new Set(it.map((i) => i.productId))]).slice(0, w.toiDa || 8) }); // w.toiDa: số sản phẩm hiện trên 1 khối
   }
   for (const cb of await km.dataStore.listItems('combo')) {
     if (!live(cb, now, w)) continue;
