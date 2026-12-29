@@ -1,6 +1,7 @@
 /* Trang /tet-duong-lich (src/tet-duong.js) – khung dùng chung noel.css, chỉ đổi màu */
 .tet .noel-hero { background: radial-gradient(circle at 74% 42%, #D7263D, #7A0C22 58%, #4A0618); }
 .tet .noel-n { color: #FFE3D3; }
+.tet .noel-hero h1 { font-size: clamp(38px, 4.1vw, 54px); white-space: nowrap; }
 .tet-canh { position: relative; z-index: 1; align-self: end; }
 .tet-phao { position: absolute; left: -3%; top: -60px; width: 106%; height: calc(78% + 60px); pointer-events: none; }
-@media (max-width: 760px) { .tet-phao { left: 0; top: -14px; width: 100%; height: 78%; } }
+@media (max-width: 760px) { .tet .noel-hero { grid-template-columns: minmax(0, 1fr); } .tet .noel-hero h1 { font-size: min(38px, 9.4vw); } .tet-phao { left: 0; top: -14px; width: 100%; height: 78%; } }
