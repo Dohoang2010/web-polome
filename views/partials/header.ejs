@@ -27,7 +27,7 @@
     </div>
   </nav>
   <% if (typeof su1212 !== 'undefined' && su1212) { %><div class="sub1212"><div class="wrap sub1212-in"><a href="/" class="sub1212-home<%= path === '/' ? ' on' : '' %>">🏠 Trang chủ</a><a href="/12-12" class="sub1212-ev<%= path === '/12-12' ? ' on' : '' %>"><b>🎁 12.12</b><span>Ngày đôi</span></a></div></div><% } %>
-  <% if (locals.noelEnd) { %><div class="sub-noel"><div class="wrap sub-noel-in"><a href="/" class="<%= path === '/' ? 'on' : '' %>">🏠 Trang chủ</a><a href="/noel" class="sub-noel-ev<%= path === '/noel' ? ' on' : '' %>"><b>🎄 Noel</b><span>Giáng sinh 2026</span></a><% if (path !== '/noel') { %><span class="sub-noel-dem" data-countdown data-end="<%= noelEnd %>"><em>còn</em> <b>00</b>:<b>00</b>:<b>00</b></span><% } %></div></div><% } %>
+  <% if (locals.tetEnd) { %><div class="sub-noel"><div class="wrap sub-noel-in"><a href="/" class="<%= path === '/' ? 'on' : '' %>">🏠 Trang chủ</a><a href="/tet-duong-lich" class="sub-noel-ev<%= path === '/tet-duong-lich' ? ' on' : '' %>"><b>🎆 1/1</b><span>Năm mới 2027</span></a><% if (path !== '/tet-duong-lich') { %><span class="sub-noel-dem" data-countdown data-end="<%= tetEnd %>"><em>còn</em> <b>00</b>:<b>00</b>:<b>00</b></span><% } %></div></div><% } %>
 </header>
 <div class="nav-mask" onclick="document.body.classList.remove('nav-open')"></div>
 <main>

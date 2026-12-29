@@ -1,0 +1,3 @@
+/* Trang /tet-duong-lich (src/tet-duong.js) – khung dùng chung noel.css, chỉ đổi màu */
+.tet .noel-hero { background: radial-gradient(circle at 74% 42%, #D7263D, #7A0C22 58%, #4A0618); }
+.tet .noel-n { color: #FFE3D3; }

@@ -1406,6 +1406,24 @@ test('Noel: tab + trang đếm ngược tới hết 25/12, hết hạn tự tắ
   } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/noel')); }
 });
 
+test('Tết Dương lịch: tab + đếm ngược tới hết 1/1, tự hiện chương trình mới thêm, hết hạn tự tắt', async () => {
+  const t = require('../src/tet-duong'), km = require('../src/khuyen-mai'); await km.ready;
+  const cuoi = Date.parse('2027-01-01T23:59:59+07:00'), nay = cuoi - 3 * 864e5;
+  assert.deepStrictEqual([t.dangMo(cuoi), t.dangMo(cuoi + 1)], [new Date(cuoi).toISOString(), '']);
+  const g = (id, start, end) => ({ id, name: id + ' – quà thử', start, end, off: false, kind: 'count', scope: 'products', mainProducts: [1], unit: 'thùng', factors: {}, tiers: [{ min: 1, qty: 5 }], giftName: 'gói quà thử', giftOptions: [{ label: 'quà' }] });
+  const ids = l => l.map(b => b.id).filter(i => /^Tet/.test(i));
+  try {
+    await km.dataStore.upsertItem('gift', g('TetDang', nay - 864e5, nay + 864e5)); await km.dataStore.upsertItem('gift', g('TetSap', nay + 864e5, null)); await km.dataStore.upsertItem('gift', g('TetXa', cuoi + 864e5, null));
+    const a = await t.khoi(nay); assert.deepStrictEqual([ids(a.dang), ids(a.sap)], [['TetDang'], ['TetSap']]);
+    const b = await t.khoi(cuoi - 1000); assert.deepStrictEqual([ids(b.dang), ids(b.sap)], [['TetSap'], []]);
+  } finally { for (const i of ['TetDang', 'TetSap', 'TetXa']) await km.dataStore.deleteItem('gift', i); }
+  const home = (await req('GET', '/')).text, r = await req('GET', '/tet-duong-lich');
+  if (Date.now() <= cuoi) {
+    assert.match(home, /href="\/tet-duong-lich" class="sub-noel-ev"/); assert.match(home, /class="sub-noel-dem" data-countdown/);
+    assert.strictEqual(r.status, 200); assert.ok(r.text.includes(`data-countdown data-end="${new Date(cuoi).toISOString()}"`)); assert.ok(!r.text.includes('sub-noel-dem'));
+  } else { assert.strictEqual(r.status, 301); assert.ok(!home.includes('/tet-duong-lich')); }
+});
+
 test('Trò Mở hộp quà: mã riêng chỉ dùng được khi đơn trước giao xong, đúng SĐT, 1 lần, không tính miến', async () => {
   const hq = require('../src/hop-qua'), shop = require('../src/shop'), { run } = require('../src/db');
   const J = async (u, json) => JSON.parse((await req('POST', u, { json, who: 'hq' })).text);

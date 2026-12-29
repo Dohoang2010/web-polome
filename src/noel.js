@@ -49,4 +49,4 @@ router.get(URL, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-module.exports = { router, dangMo, locBanner, khoi, URL, MO, END };
+module.exports = { router, chan, dangMo, locBanner, khoi, URL, MO, END };
