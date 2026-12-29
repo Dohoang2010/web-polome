@@ -8,18 +8,16 @@
       <img class="tt-den tt-den--1" src="/img/tet/den.webp?v=1" alt="" width="220" height="400"><img class="tt-den tt-den--2" src="/img/tet/den.webp?v=1" alt="" width="220" height="400">
       <div class="tt-chu">
         <img class="tt-hny" src="/img/tet-duong-chu.webp?v=1" alt="Happy New Year" width="1200" height="260">
-        <h1>Ưu đãi<br>Tết Dương lịch</h1>
-        <p class="tt-s">Quà tặng và giá tốt đón năm mới</p>
+        <h1>Ưu đãi <br>Tết Dương lịch</h1>
         <div class="tt-dem"><span>Chỉ còn</span><span class="tt-o" data-countdown data-end="<%= end %>"><i><b>00</b><small>giờ</small></i><i><b>00</b><small>phút</small></i><i><b>00</b><small>giây</small></i></span></div>
       </div>
       <div class="tt-canh2027"><canvas data-phao-hoa aria-hidden="true"></canvas><img src="/img/tet-duong-canh.webp?v=2" alt="Số 2027 vàng và hộp quà" width="900" height="560"></div>
     </section>
 
     <nav class="tt-nhom" aria-label="Nhóm ưu đãi"><% nhom.forEach(g => { %><a href="#<%= g.id %>"><%= g.icon %> <%= g.ten %></a><% }) %><% if (sap.length) { %><a href="#sap-mo">⏰ Sắp mở</a><% } %></nav>
-    <p class="tt-luuy">Giá và quà tự tính khi thêm vào giỏ. Mỗi đơn áp dụng 1 chương trình có lợi nhất.</p>
-
-    <% nhom.forEach(g => { %>
+    <% nhom.forEach((g, i) => { %>
     <section id="<%= g.id %>" class="tt-khoi"><h2><span><%= g.icon %> <%= g.ten %></span></h2><%- include('partials/tet-the', { blocks: g.blocks }) %></section>
+<% if (!i) { %>    <p class="tt-luuy">Giá và quà tự tính khi thêm vào giỏ. Mỗi đơn áp dụng 1 chương trình có lợi nhất.</p><% } %>
     <% }) %>
     <% if (sap.length) { %>
     <section id="sap-mo" class="tt-khoi"><h2><span>⏰ Sắp mở</span></h2><p class="tt-luuy">Giá bên dưới là giá hôm nay. Tới ngày ghi trên thẻ, web tự trừ ưu đãi.</p><%- include('partials/tet-the', { blocks: sap }) %></section>
