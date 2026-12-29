@@ -1,7 +1,7 @@
 // Pháo hoa bắn liên tục ở trang /tet-duong-lich: vẽ lên <canvas data-phao-hoa>, nằm sau ảnh số 2027.
 // Tự dừng khi cuộn khỏi màn hình; máy bật "giảm chuyển động" thì chỉ hiện pháo hoa đứng yên.
-(function () {
-  var c = document.querySelector('[data-phao-hoa]'); if (!c || !c.getContext) return;
+Array.prototype.forEach.call(document.querySelectorAll('[data-phao-hoa]'), function (c) {
+  if (!c.getContext) return;
   var g = c.getContext('2d'), W = 0, H = 0, S = 1, dan = [], hat = [], cho = 0, viTri = 0, truoc = 0, raf = 0;
   var MAU = [['#FFD84A', '#FFF3B0'], ['#7FE9FF', '#E2FCFF'], ['#FF8FBC', '#FFDCEA'], ['#9DF08A', '#E9FFD9'], ['#FFAE57', '#FFE6C2'], ['#D3A6FF', '#F3E6FF']];
   var COT = [0.18, 0.8, 0.5, 0.3, 0.68]; // vị trí bắn lần lượt trái – phải – giữa
@@ -41,4 +41,4 @@
   window.addEventListener('resize', function () { if (c.clientWidth !== W || c.clientHeight !== H) { co(); ve(); } });
   if (tinh) return;
   if (window.IntersectionObserver) new IntersectionObserver(function (e) { chay(e[e.length - 1].isIntersecting); }).observe(c); else chay(true);
-})();
+});
