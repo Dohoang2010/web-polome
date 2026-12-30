@@ -62,7 +62,7 @@ router.get(URL, async (req, res, next) => {
     if (ev.hetHan(req, res, now, END)) return;
     const { dang, sap } = await khoi(now);
     res.render('tet-duong', { title: 'Ưu đãi Tết Dương lịch 2027', desc: 'Ưu đãi Tết Dương lịch 1/1 tại Polome: tổng hợp quà tặng và giảm giá đang chạy – đồ ăn, đồ cho bé, mỹ phẩm, chăn ấm.',
-      end: dangMo(now), nhom: chiaNhom(dang), sap, extraCss: ['/css/tet-duong.css?v=8'] });
+      end: dangMo(now), nhom: chiaNhom(dang), sap, extraCss: ['/css/tet-duong.css?v=9'] });
   } catch (e) { next(e); }
 });
 
