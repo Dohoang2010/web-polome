@@ -59,7 +59,7 @@ try{var _d={content_ids:[String(id)],content_type:'product',currency:'VND',value
     </div>`)
     .replace('[CẦN NỘI DUNG: link Zalo và số điện thoại nhận đơn]', 'Giao toàn quốc · kiểm hàng trước khi trả tiền · đổi trả 7 ngày')
     .replace('<!-- ===== 5. Thông tin mua hàng ===== -->', kocHtml() + '\n  <!-- ===== 5. Thông tin mua hàng ===== -->')
-    .replace('</head>', KOC_CSS + pixel + '</head>')
+    .replace('</head>', '<link rel="canonical" href="https://polome.vn/mien-ga/">' + KOC_CSS + pixel + '</head>')
     .replace('</body>', buy + '</body>');
 }
 

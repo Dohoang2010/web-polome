@@ -1,6 +1,7 @@
 // Các trang cửa hàng (khách)
 const express = require('express');
 const { all, get, run, insert, update } = require('./db');
+const fs = require('fs'), path = require('path');
 const { parseCookies, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, tooMany, addFail, clearFail } = require('./util');
 const shop = require('./shop');
 const PROVINCES = require('./provinces.json');
@@ -69,7 +70,7 @@ r.get('/san-pham/:slug', async (req, res, next) => {
   const related = all('SELECT * FROM products WHERE category_id = ? AND id != ? AND active = 1 ORDER BY priority DESC, sold DESC LIMIT 5', p.category_id, p.id).map(shop.prep);
   const qua = await require('./khuyen-mai').giftsFor(p.id).catch(() => []); // quà tặng đang chạy cho sản phẩm này
   const _f = (res.locals.fp[p.id] || [])[p.v0], giaHien = _f && _f.flash ? _f.price : p.variants.length ? p.variants[p.v0].price : p.price; // giá đang hiện trên trang
-  res.render('product', { p, koc: p.slug === MIEN ? require('./landing').KOC : null, related, mk, qua, reviews, rating, px: [['ViewContent', { content_ids: [String(p.id)], content_type: 'product', content_name: p.name, value: giaHien, currency: 'VND' }]], extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image, ogType: 'product' });
+  res.render('product', { p, giaHien, koc: p.slug === MIEN ? require('./landing').KOC : null, related, mk, qua, reviews, rating, px: [['ViewContent', { content_ids: [String(p.id)], content_type: 'product', content_name: p.name, value: giaHien, currency: 'VND' }]], extraCss: ['/mua-kem/assets/mua-kem.css?v=1', '/cskh/assets/cskh.css?v=1'], extraJs: ['/mua-kem/assets/mua-kem.js?v=1', '/cskh/assets/danh-gia.js?v=1', '/cskh/assets/goi-lai.js?v=1'], title: p.seo_title || p.name, desc: p.seo_desc || p.short_desc || String(p.description).replace(/<[^>]+>/g, '').slice(0, 160), ogImage: p.image, ogType: 'product' });
 });
 
 r.get('/gio-hang', (req, res) => res.render('cart', { goiY: shop.listProducts({ cat: 'food', per: 4 }).items, title: 'Giỏ hàng', noindex: true, preJs: ['/loc-ship/assets/dia-chi-checkout.js?v=1', '/hang-qua/assets/hang-qua.js?v=1'], extraCss: ['/hang-qua/assets/hang-qua.css?v=1'] }));
@@ -203,10 +204,11 @@ r.post('/lien-he', (req, res) => {
 r.get('/doi-tac', (req, res) => res.render('doi-tac', { title: 'Đối tác bán hàng', desc: `Trở thành đối tác ${res.locals.site.name}: chia sẻ link sản phẩm, nhận hoa hồng cho mỗi đơn giao thành công.` }));
 r.get('/do-chi-so', (req, res) => res.render('do-chi-so', { title: 'Đo chỉ số cho bé và bố mẹ – chuẩn WHO', desc: 'Đo chiều cao, cân nặng, BMI của bé 0–19 tuổi theo chuẩn WHO và BMI, cân nặng nên có, calo mỗi ngày cho bố mẹ. Miễn phí, kết quả hiện ngay.' }));
 r.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /gio-hang\nDisallow: /thanh-toan\nDisallow: /tai-khoan\nSitemap: ${res.locals.baseUrl}/sitemap.xml\n`));
+const LANDING = ['mien-ga', 'bo-3', 'd3k2', 'gac-huou-non', 'hexacare', 'lotte', 'mabelle', 'vang-sua-canxi']; // landing có mã trang trên máy chủ mới đưa vào sơ đồ
 r.get('/sitemap.xml', async (req, res) => {
   const b = res.locals.baseUrl;
   const ev = (await require('./khuyen-mai').sitemap()).map(e => e.loc.replace(/^https?:\/\/[^/]+/, ''));
-  const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug), ...ev, ...[require('./su-kien-1212')].filter(s => Date.now() <= s.END_CN).map(s => s.URL_CN)]; // trang Tháng mua sắm: hết hạn thì bỏ khỏi sitemap
+  const urls = ['/', '/san-pham', '/do-chi-so', '/doi-tac', ...res.locals.cats.map(c => '/danh-muc/' + c.slug), ...all('SELECT slug FROM products WHERE active = 1').map(p => '/san-pham/' + p.slug), ...res.locals.footerPages.map(p => '/trang/' + p.slug), ...ev, ...(require('./tet-duong').dangMo() ? ['/tet-duong-lich'] : []), ...LANDING.filter(x => fs.existsSync(path.join(__dirname, '..', 'landing', x, 'index.html'))).map(x => `/${x}/`), ...[require('./su-kien-1212')].filter(s => Date.now() <= s.END_CN).map(s => s.URL_CN)]; // trang Tháng mua sắm: hết hạn thì bỏ khỏi sitemap
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${b}${u}</loc></url>`).join('')}</urlset>`;
   res.type('application/xml').send((await (await require('./noi-dung')).sitemap({ existingXml: xml })).xml); // + bài Cẩm nang (gói 12)
 });

@@ -2,7 +2,7 @@
 body { background: #7A0818; }
 .le-dai { background: linear-gradient(90deg, #A30D1E, #D11A2D, #A30D1E) !important; border-color: #FFC933 !important; }
 .sub-noel { background: #7A0818; border-color: #FFC933; } .sub-noel a { color: #FFE9C7; } .sub-noel a.on, .sub-noel a:hover { border-color: #FFC933; }
-.sub-noel-ev b { background: linear-gradient(180deg, #FFE58A, #FFB81C); color: #8A0E1C; box-shadow: none; } .sub-noel-ev span { color: #FFD86B; }
+.sub-noel-ev b { background: linear-gradient(180deg, #FFE58A, #FFB81C); color: #8A0E1C; box-shadow: none; } .sub-noel-ev span { color: #FFD86B; } .sub-noel-ct b { background: transparent; color: #FFE9C7; border: 1.5px solid #FFC933; }
 
 .tt { --vang: #FFC933; --kem: #FFF8EA; --do: #C8102E; position: relative; overflow: clip; padding: 20px 0 40px; background: linear-gradient(180deg, #A50F24, #C5162C 700px, #A90F25 55%, #7A0818); }
 .tt-nen, .tt-nen::before { position: absolute; inset: 0; pointer-events: none; }

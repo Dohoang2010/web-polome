@@ -4,7 +4,7 @@ const path = require('path');
 const express = require('express');
 const compression = require('compression');
 const { get, all, settings } = require('./src/db');
-const { money, readSession, imgV } = require('./src/util');
+const { money, readSession, imgV, imgNho } = require('./src/util');
 // Chỉ Quản trị viên mới vào được mục Đối tác (xem CCCD, số tài khoản, bấm "Đã trả")
 // Quyền vào trang quản trị của các gói rời theo vai trò (Admin › Vai trò & phân quyền)
 const { userCan, adminOf } = require('./src/bao-mat');
@@ -36,7 +36,7 @@ app.use(async (req, res, next) => {
   const ship = await require('./src/loc-ship').config(); // phí ship & freeship do gói 04 quản lý
   res.locals.site.ship_fee = ship.homeFixedFee || ship.minFee; res.locals.site.freeship_min = ship.freeshipFrom; // HN theo cân (homeFixedFee 0) → hiện mức tối thiểu
   res.locals.money = money;
-  res.locals.imgV = imgV;
+  res.locals.imgV = imgV; res.locals.imgNho = imgNho;
   res.locals.path = req.path;
   res.locals.query = req.query;
   res.locals.STATUS = shop.STATUS;

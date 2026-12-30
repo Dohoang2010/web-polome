@@ -30,7 +30,7 @@
       <div class="ev12-tiles">
         <% const used = new Set(), tiles = []; for (const b of blocks) { const p = b.products.find(x => !used.has(x.id)); if (p && tiles.length < 6) { used.add(p.id); tiles.push([b, p]); } } %>
         <% tiles.forEach(([b, p]) => { /* mỗi ô 1 sản phẩm khác nhau */ %>
-        <div class="ev12-tile"><i class="ev12-ti"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="120" height="120"></i><span><%= b.tag %></span><b><%= b.head %></b></div>
+        <div class="ev12-tile"><i class="ev12-ti"><img src="<%= imgNho(p.image) %>" alt="<%= p.name %>" loading="lazy" width="120" height="120"></i><span><%= b.tag %></span><b><%= b.head %></b></div>
         <% }) %>
       </div>
       <p class="ev12-poster-foot">Kiểm tra hàng rồi mới trả tiền</p>

@@ -12,7 +12,7 @@
       <div class="ev12-prods">
         <% b.products.forEach(p => { const _f = fp[p.id] && fp[p.id][0]; const _v = p.variants[0], ro = !(_f && _f.flash) && _v && _v.price > p.minPrice; /* loại vào giỏ đắt hơn giá "từ" → ghi đúng giá + tên loại đó */ const pr = _f && _f.flash ? _f.price : ro ? _v.price : p.minPrice; %>
         <article class="ev12-p">
-          <a href="/san-pham/<%= p.slug %>" class="ev12-pimg"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300"></a>
+          <a href="/san-pham/<%= p.slug %>" class="ev12-pimg"><img src="<%= imgNho(p.image) %>" alt="<%= p.name %>" loading="lazy" width="300" height="300"></a>
           <div class="ev12-pbody">
             <% if (p.brand || p.cat_name) { %><small class="ev12-brand"><%= p.brand || p.cat_name %></small><% } %>
             <a href="/san-pham/<%= p.slug %>" class="ev12-pname"><%= p.short_desc || p.name %></a>

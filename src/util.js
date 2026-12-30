@@ -9,6 +9,16 @@ const searchText = (...a) => unaccent(a.join(' ')).toLowerCase();
 // Gắn số phiên bản vào link ảnh: thay ảnh cùng tên thì tăng IMG_V để trình duyệt tải ảnh mới
 const IMG_V = 3;
 const imgV = u => (u && /^\/(img|uploads)\//.test(u) && !u.includes('?') ? u + '?v=' + IMG_V : u);
+// Ảnh nhẹ cho thẻ sản phẩm: /uploads/a.jpg → /uploads/nho/uploads-a.jpg.webp (rộng 600, tạo bằng tools/anh-nho.cjs). Chưa có, hoặc ảnh gốc mới hơn → dùng ảnh gốc.
+const PUB = path.join(__dirname, '..', 'public'), nhoNho = new Map();
+const imgNho = u => {
+  const m = /^\/((?:img|uploads)\/[\w./-]+\.(?:jpe?g|png|webp))(?:\?v=\d+)?$/i.exec(u || ''); if (!m || m[1].includes('..')) return u;
+  const c = nhoNho.get(m[1]); if (c && c.t > Date.now()) return c.co ? c.link : u;
+  const ten = m[1].replace(/\//g, '-') + '.webp', mt = f => { try { return fs.statSync(f).mtimeMs; } catch { return 0; } };
+  const nho = mt(path.join(PUB, 'uploads', 'nho', ten)), co = nho > 0 && nho >= mt(path.join(PUB, m[1])), link = `/uploads/nho/${ten}?v=${Math.round(nho / 1000)}`;
+  if (nhoNho.size > 5000) nhoNho.clear(); nhoNho.set(m[1], { co, link, t: Date.now() + 60e3 });
+  return co ? link : u;
+};
 // File dữ liệu JSON của các gói rời (cạnh shop.db; khi kiểm thử thì cạnh DB tạm)
 const dataFile = name => process.env.DB_FILE ? process.env.DB_FILE.replace(/\.db$/, '') + '-' + name + '.json' : path.join(__dirname, '..', 'data', name + '.json');
 const money = n => (Number(n) || 0).toLocaleString('vi-VN') + '₫';
@@ -68,4 +78,4 @@ const tooMany = ip => { const f = fails.get(ip); return f && f.n >= 8 && Date.no
 const addFail = ip => { const f = fails.get(ip) || { n: 0, t: Date.now() }; if (Date.now() - f.t > 15 * 60e3) { f.n = 0; f.t = Date.now(); } f.n++; fails.set(ip, f); };
 const clearFail = ip => fails.delete(ip);
 
-module.exports = { parseCookies, secret, dataFile, imgV, unaccent, slugify, searchText, money, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, readSession, tooMany, addFail, clearFail };
+module.exports = { parseCookies, secret, dataFile, imgV, imgNho, unaccent, slugify, searchText, money, int, phoneOk, cleanPhone, hashPassword, checkPassword, setSession, readSession, tooMany, addFail, clearFail };

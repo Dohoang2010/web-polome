@@ -1528,3 +1528,28 @@ test('Trang chủ: bảng điểm danh cạnh khối miến – tắt thì ẩn,
     assert.strictEqual(q.discount, 0, 'miến không dùng điểm');
   } finally { await s.saveCheckinConfig({ ...DEFAULT_CHECKIN, bat: false }, 'test'); run('UPDATE products SET khong_uu_dai = ? WHERE id = ?', mien.khong_uu_dai, mien.id); }
 });
+
+test('Mua nhiều rẻ hơn: chỉ so cùng đơn vị với loại đầu', () => {
+  const { prep } = require('../src/shop'), d = (...v) => prep({ images: '[]', docs: '[]', variants: JSON.stringify(v.map(([label, price]) => ({ label, price }))) }).deal;
+  assert.deepStrictEqual(d(['1 thùng miến', 435000], ['2 thùng miến', 780000]), { i: 1, n: 2, n0: 1, unit: 'thùng', each: 390000 });
+  assert.strictEqual(d(['1 hộp 90 gói', 2480000], ['2 hộp váng sữa', 4960000], ['30 gói (không hộp)', 830000]), undefined, 'gói lẻ không so với hộp');
+  assert.strictEqual(d(['1 hộp váng sữa 90 gói + 1 D3K2', 2870000], ['2 hộp váng sữa', 4960000]), undefined, 'bộ combo không so');
+  assert.strictEqual(d(['Men Baby (nâu)', 986000], ['20 gói nhỏ', 399000]), undefined);
+  assert.strictEqual(d(['10 gói', 390000], ['20 gói', 780000], ['30 gói', 1150000]).n, 30);
+});
+
+test('Giá gửi Google = giá đang hiện; sitemap có tab Tết; tab Sale cuối năm; ảnh nhẹ', async () => {
+  const db = require('../src/db'), fs = require('fs'), path = require('path');
+  for (const p of db.all('SELECT slug FROM products WHERE active = 1 LIMIT 6')) {
+    const h = (await req('GET', '/san-pham/' + p.slug)).text, g = /"@type":"Offer","priceCurrency":"VND","price":(\d+)/.exec(h), t = /id="pPrice">([\d.]+)/.exec(h);
+    assert.strictEqual(g[1], t[1].replace(/\./g, ''), p.slug);
+  }
+  const ev = require('../src/su-kien-1212'), mo = Date.now() <= ev.END_CN, sm = (await req('GET', '/sitemap.xml')).text, home = (await req('GET', '/')).text;
+  assert.strictEqual(sm.includes('/tet-duong-lich</loc>'), !!require('../src/tet-duong').dangMo());
+  assert.strictEqual(/href="\/thang-mua-sam" class="sub-noel-ev sub-noel-ct/.test(home), mo && !ev.navOn());
+  const { imgNho } = require('../src/util'), up = path.join(__dirname, '..', 'public', 'uploads'), a = path.join(up, 'thu-nho-1.jpg'), n = path.join(up, 'nho', 'uploads-thu-nho-1.jpg.webp');
+  fs.mkdirSync(path.join(up, 'nho'), { recursive: true });
+  assert.strictEqual(imgNho('/uploads/chua-co.jpg?v=3'), '/uploads/chua-co.jpg?v=3', 'chưa có ảnh nhẹ → ảnh gốc');
+  assert.strictEqual(imgNho('https://x.vn/a.jpg'), 'https://x.vn/a.jpg'); assert.strictEqual(imgNho('/uploads/../a.jpg'), '/uploads/../a.jpg');
+  try { fs.writeFileSync(a, 'x'); fs.writeFileSync(n, 'y'); assert.match(imgNho('/uploads/thu-nho-1.jpg?v=3'), /^\/uploads\/nho\/uploads-thu-nho-1\.jpg\.webp\?v=\d+$/); } finally { fs.rmSync(a, { force: true }); fs.rmSync(n, { force: true }); }
+});

@@ -93,9 +93,13 @@ label input, label select, label textarea { margin-top: 5px; font-weight: 400; }
 .sub-noel a.on, .sub-noel a:hover { border-color: var(--primary); }
 .sub-noel-ev b { padding: 5px 12px; border-radius: 8px; color: #fff; background: linear-gradient(135deg, #C8102E, #E5533D); box-shadow: 0 4px 12px rgba(200, 16, 46, .3); }
 .sub-noel-ev span { font-size: 13.5px; color: #146C3A; }
+.sub-noel-ct b { background: linear-gradient(135deg, #E8590C, #F59E0B); box-shadow: 0 4px 12px rgba(232, 89, 12, .3); } .sub-noel-ct span { color: #B4430A; }
+.float-zalo, .cskh-chat__fab { transition: opacity .18s, visibility .18s; } .ne-nut { opacity: 0 !important; visibility: hidden !important; } /* nút nổi tự ẩn khi đang đè lên nút mua */
 .sub-noel-dem { font-weight: 600; font-size: 14px; color: var(--ink-2); } .sub-noel-dem em { font-style: normal; }
 .sub-noel-dem b { display: inline-block; min-width: 28px; padding: 3px 4px; border-radius: 6px; background: #A30D1E; color: #fff; text-align: center; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .sub-noel-in { gap: 10px; min-height: 44px; } .sub-noel a { min-height: 44px; padding: 0 2px; font-size: 14px; } .sub-noel-ev span, .sub-noel-dem em { display: none; } .sub-noel-dem { margin-left: auto; } }
+@media (max-width: 440px) { .sub-noel-in { gap: 7px; } .sub-noel a { gap: 5px; } .sub-noel-ev b { padding: 5px 8px; } .sub-noel-dem b { min-width: 24px; padding: 3px 2px; font-size: 13px; } }
+@media (max-width: 370px) { .sub-noel-dem { display: none; } }
 /* chấm chuyển banner: vùng bấm 26×36px, chấm vẽ bằng ::before – trắng viền tối để rõ trên mọi màu banner */
 .dots { position: absolute; bottom: 2px; left: 40px; right: 12px; z-index: 3; display: flex; pointer-events: none; }
 .dots button { flex: 0 1 26px; min-width: 0; height: 36px; border: 0; background: none; cursor: pointer; padding: 0; display: grid; place-items: center; pointer-events: auto; }

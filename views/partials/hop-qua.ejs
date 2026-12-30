@@ -19,7 +19,7 @@
     <li>Quên mã thì vào <a href="/tra-cuu-don">Tra cứu đơn hàng</a> để xem lại</li>
   </ul>
   <% if (_q.goiY.length) { %><h3>Dùng mã được cho các món này</h3>
-  <div class="hq-goi-y"><% _q.goiY.forEach(p => { %><a href="/san-pham/<%= p.slug %>"><img src="<%= p.image %>" alt="" width="120" height="120" loading="lazy"><span><%= p.short_desc || p.name %></span><b><%= p.variants.length > 1 ? 'Từ ' : '' %><%= money(p.minPrice) %></b></a><% }) %></div><% } %>
+  <div class="hq-goi-y"><% _q.goiY.forEach(p => { %><a href="/san-pham/<%= p.slug %>"><img src="<%= imgNho(p.image) %>" alt="" width="120" height="120" loading="lazy"><span><%= p.short_desc || p.name %></span><b><%= p.variants.length > 1 ? 'Từ ' : '' %><%= money(p.minPrice) %></b></a><% }) %></div><% } %>
   <% } %>
 <% } %>
 </section>

@@ -23,10 +23,13 @@ function prep(p) {
   p.v0 = Math.max(0, p.variants.findIndex(v => !v.oos)); // phân loại chọn sẵn = loại đầu tiên còn hàng
   p.off = p.minOld > p.minPrice ? Math.round((1 - p.minPrice / p.minOld) * 100) : 0;
   // Mua nhiều rẻ hơn: phân loại "2 thùng…" có giá mỗi thùng thấp hơn mua lẻ → ghi rõ, khỏi nhầm với giá mua 1
-  for (const v of p.variants) {
-    const m = /^(\d+)\s+(\S+)/.exec(v.label), n = m ? Number(m[1]) : 0;
-    if (n > 1 && v.price / n < p.variants[0].price) { p.deal = { n, unit: m[2], each: Math.round(v.price / n) }; break; }
-  }
+  // Chỉ so CÙNG đơn vị với loại đầu ("1 thùng" ↔ "2 thùng"); "1 hộp 90 gói" ↔ "30 gói" hay bộ combo có dấu + thì bỏ qua
+  const dem = v => /^(\d+)\s+([^\s(]+)/.exec(String((v && v.label) || '')), g = p.variants.length > 1 && !String(p.variants[0].label).includes('+') ? dem(p.variants[0]) : null, n0 = g ? Number(g[1]) : 0;
+  if (n0) p.variants.some((v, i) => {
+    const m = dem(v), n = m ? Number(m[1]) : 0;
+    if (n <= n0 || v.oos || m[2].toLowerCase() !== g[2].toLowerCase() || v.price / n >= p.variants[0].price / n0) return false;
+    p.deal = { i, n, n0, unit: m[2], each: Math.round(v.price / n) }; return true;
+  });
   p.ban = (p.sold || 0) + (p.sold_ngoai || 0); // "Đã bán" hiện cho khách = đơn web + bán ngoài web
   return p;
 }

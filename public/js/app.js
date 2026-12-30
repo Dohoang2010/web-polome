@@ -172,6 +172,18 @@
     bindCoupon(render); refresh(render);
   }
 
+  // Nút nổi Zalo / Chat: đang đè lên nút bấm hay ô nhập thì tự ẩn, cuộn qua là hiện lại
+  let hen = 0;
+  const neNut = () => { hen = 0; [['.float-zalo'], ['.cskh-chat__fab']].forEach(([s]) => {
+    const f = $(s); if (!f || f.getAttribute('aria-expanded') === 'true') return;
+    const b = f.getBoundingClientRect(); if (!b.width) return;
+    const de = [[0, 0], [.5, 0], [1, 0], [0, .5], [.5, .5], [1, .5], [0, 1], [.5, 1], [1, 1]].some(([x, y]) => document.elementsFromPoint(b.left + 1 + (b.width - 2) * x, b.top + 1 + (b.height - 2) * y)
+      .some(e => { const n = e.closest('main .btn, main button, main label, main input, main select, main textarea'); return n && !n.closest('.cskh-chat'); }));
+    f.classList.toggle('ne-nut', de);
+  }); };
+  const hoanNe = () => { hen = hen || requestAnimationFrame(neNut); };
+  addEventListener('scroll', hoanNe, { passive: true }); addEventListener('resize', hoanNe); addEventListener('load', hoanNe); setTimeout(hoanNe, 1500);
+
   // Trang thanh toán
   const co = $('#checkout');
   if (co) {
