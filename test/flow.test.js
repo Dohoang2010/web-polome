@@ -1144,6 +1144,14 @@ test('Có tab Tết Dương lịch: khách từ ngoài vào trang chủ → sang
   const ev = require('../src/su-kien-1212'); assert.strictEqual(ev.dayVe({ method: 'GET', originalUrl: '/', headers: {}, get: () => 'Mozilla' }, {}, t.END + 1, t.SU), false, 'hết 1/1 → tắt');
 });
 
+test('Ảnh người dùng thật: đúng sản phẩm, đủ file; sản phẩm chưa có ảnh thật thì không gắn', () => {
+  const { anhThat } = require('../src/anh-that'), b = (name, them = {}, id = 'x') => ({ id, products: [{ name, priority: 0, ...them }] });
+  const co = [b('Miến gà', { priority: 100 }), b('Lotte cam', {}, 'lotte-date'), b('Nước Ép Hữu Cơ LOTTE Nho'), b('Váng sữa canxi hữu cơ'), b('Granola Fuwa-Saku')].map(anhThat);
+  for (const t of co) for (const a of t.anh) assert.ok(fs.existsSync(path.join(__dirname, '../public', a.src)), a.src);
+  assert.deepStrictEqual(co[4].anh.map(a => a.ten), ['Phương Oanh', 'Mạnh Trường', 'Phương Phạm']);
+  for (const x of [b('Gạc hươu non Sumo'), b('Bò xuyên tiêu'), b('Kem Lotte'), { id: 'don', products: [] }]) assert.strictEqual(anhThat(x), null);
+});
+
 test('Landing Gạc hươu Sumo + Váng sữa canxi + Nước ép Lotte: gói theo tên phân loại (đảo thứ tự vẫn đúng), giữ utm, chưa tải → 404', async () => {
   const { LANDINGS, sanPham } = require('../src/landing-tinh');
   const db = require('../src/db');

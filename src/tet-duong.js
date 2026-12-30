@@ -6,6 +6,7 @@ const ev = require('./su-kien-1212');
 const ctkm = require('./ctkm');
 const noel = require('./noel');
 const shop = require('./shop');
+const { anhThat } = require('./anh-that');
 const { all } = require('./db');
 const { money } = require('./util');
 
@@ -45,7 +46,8 @@ function mien() {
 // Chia chương trình theo danh mục của sản phẩm đầu tiên; miến đứng đầu, rồi tới hàng cho bé, đồ ăn khác (chủ shop chọn thứ tự này), quà theo giá trị đơn đứng cuối
 const NHOM = [['mien', '🍜', 'Miến gà'], ['cho-be', '🍼', 'Cho bé'], ['food', '🍘', 'Đồ ăn'], ['my-pham', '💄', 'Mỹ phẩm'], ['thoi-trang', '🧣', 'Chăn ấm & thời trang'], ['khac', '🎁', 'Ưu đãi khác']];
 function chiaNhom(dang) {
-  const ds = [...(dang.some(b => b.products.some(p => p.priority >= 100)) ? [] : mien()), ...dang];
+  const nguon = [...(dang.some(b => b.products.some(p => p.priority >= 100)) ? [] : mien()), ...dang].map(b => ({ ...b, that: anhThat(b) }));
+  const ds = [...nguon.filter(b => b.that), ...nguon.filter(b => !b.that)]; // khối có ảnh người dùng thật lên trước trong nhóm
   const cua = b => { const p = b.products[0] || {}, s = (p.priority >= 100 ? 'mien' : p.cat_slug) || (b.id === 'chan' ? 'thoi-trang' : ''); return NHOM.some(n => n[0] === s) ? s : 'khac'; };
   return NHOM.map(([id, icon, ten]) => ({ id: 'uu-dai-' + id, icon, ten, blocks: ds.filter(b => cua(b) === id) })).filter(g => g.blocks.length);
 }
@@ -60,7 +62,7 @@ router.get(URL, async (req, res, next) => {
     if (ev.hetHan(req, res, now, END)) return;
     const { dang, sap } = await khoi(now);
     res.render('tet-duong', { title: 'Ưu đãi Tết Dương lịch 2027', desc: 'Ưu đãi Tết Dương lịch 1/1 tại Polome: tổng hợp quà tặng và giảm giá đang chạy – đồ ăn, đồ cho bé, mỹ phẩm, chăn ấm.',
-      end: dangMo(now), nhom: chiaNhom(dang), sap, extraCss: ['/css/tet-duong.css?v=7'] });
+      end: dangMo(now), nhom: chiaNhom(dang), sap, extraCss: ['/css/tet-duong.css?v=8'] });
   } catch (e) { next(e); }
 });
 

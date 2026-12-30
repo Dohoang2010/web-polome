@@ -1,7 +1,7 @@
 <%# Thẻ chương trình kiểu bao lì xì cho trang /tet-duong-lich. Cần biến blocks. Giá: cùng cách tính với views/partials/card.ejs. %>
 <div class="tt-luoi">
-  <% let le = 0; blocks.forEach((b, i) => { const n = b.products.length; if (n === 1) le++; const doi = n === 1 && le % 2 === 1 && (blocks[i + 1] || { products: [] }).products.length !== 1; if (n !== 1 || doi) le = 0; /* thẻ lẻ không có cặp → trải hết hàng */ const hoa1 = s => s.charAt(0).toUpperCase() + s.slice(1); %>
-  <article class="tt-the<%= n > 1 ? ' tt-the--rong' : doi ? ' tt-the--le' : '' %><%= n ? '' : ' tt-the--chu' %>">
+  <% let le = 0; blocks.forEach((b, i) => { const n = b.products.length, t = b.that, don = x => x && x.products.length === 1 && !x.that; if (don(b)) le++; const doi = n === 1 && (t || (le % 2 === 1 && !don(blocks[i + 1]))); if (!don(b) || doi) le = 0; /* thẻ lẻ không có cặp → trải hết hàng */ const hoa1 = s => s.charAt(0).toUpperCase() + s.slice(1); %>
+  <article class="tt-the<%= n > 1 ? ' tt-the--rong' : doi ? ' tt-the--le' : '' %><%= n ? '' : ' tt-the--chu' %><%= t ? ' tt-the--that' : '' %>">
     <header class="tt-dau"><span><%= b.icon === '🎀' ? '🎁' : b.icon %> <%= b.tag %></span><% if (b.date) { %><time><%= b.date %></time><% } %></header>
     <div class="tt-than">
       <div class="tt-tin">
@@ -12,6 +12,7 @@
         <% if (it < b.lines.length) { %><details class="tt-them"><summary>Xem thêm <%= b.lines.length - it %> mức</summary><ul class="tt-muc"><% b.lines.slice(it).forEach(l => { %><li><%= l %></li><% }) %></ul></details><% } %>
         <% } %>
       </div>
+      <% if (t) { %><div class="at"><b>⭐ <%= t.tua %></b><div class="at-ds" tabindex="0" role="group" aria-label="<%= t.tua %>"><% t.anh.forEach(a => { const mo = (a.ten || 'Khách') + ' dùng ' + (b.id === 'mien' ? 'miến gà' : b.tag); if (a.link) { %><a href="<%= a.link %>" target="_blank" rel="noopener nofollow"><img src="<%= a.src %>" alt="<%= a.ten %> ăn thử miến gà" loading="lazy" width="480" height="640"><i aria-hidden="true">▶</i><span><%= a.ten %></span></a><% } else { %><button type="button" data-xem-anh="<%= a.ten %>"<% if (a.rong) { %> class="at-rong"<% } %>><img src="<%= a.src %>" alt="<%= mo %>" loading="lazy" width="<%= a.rong ? 800 : 480 %>" height="<%= a.rong ? 236 : 640 %>"><% if (a.ten) { %><span><%= a.ten %></span><% } %></button><% } }) %></div></div><% } %>
       <% if (n) { %>
       <div class="tt-sps">
         <% b.products.forEach(p => { const f = fp[p.id] && fp[p.id][0], sale = f && f.flash, gia = sale ? f.price : p.minPrice, cu = sale ? f.strike : p.minOld; %>
