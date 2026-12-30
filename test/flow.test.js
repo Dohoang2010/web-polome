@@ -1059,7 +1059,7 @@ test('Trang 12.12: tab menu, đếm ngược, liệt kê chương trình đang c
   if (con) { assert.match(r.text, /Ngày đôi/); assert.match(r.text, /class="ev12-big">12\.12</); assert.match(r.text, /data-countdown data-end="2026-12-1\dT/); }
   else { assert.strictEqual((await req('GET', '/12-12')).status, 301); assert.ok(!home.includes('/12-12'), 'trang chủ không còn link 12.12'); }
   const bl = con ? await ev.blocks() : await ev.blocks(Date.now(), { s: Date.now(), e: Date.now(), ngaySale: false });
-  for (const b of bl) { assert.ok(b.tag && b.head, 'khối có nhãn + tiêu đề'); if (mo && b.products.length) assert.ok(r.text.includes(`data-id="${b.products[0].id}" data-go="1"`)); }
+  for (const b of bl) { assert.ok(b.tag && b.head, 'khối có nhãn + tiêu đề'); if (mo && b.products.length) assert.ok(r.text.includes(`data-id="${b.products[0].id}" data-gia="`)); }
   const tl = [...r.text.matchAll(/class="ev12-ti"><img src="([^"]+)"/g)].map(m => m[1]);
   assert.ok(tl.length <= 6 && new Set(tl).size === tl.length, 'poster: các ô không lặp sản phẩm');
   assert.strictEqual((await req('GET', '/1212')).status, 301);
@@ -1142,6 +1142,15 @@ test('Có tab Tết Dương lịch: khách từ ngoài vào trang chủ → sang
   assert.strictEqual((await vao({ referer: base + '/tet-duong-lich' })).status, 200, 'bấm Trang chủ trong web');
   assert.strictEqual((await vao({ 'user-agent': 'Googlebot/2.1' })).status, 200);
   const ev = require('../src/su-kien-1212'); assert.strictEqual(ev.dayVe({ method: 'GET', originalUrl: '/', headers: {}, get: () => 'Mozilla' }, {}, t.END + 1, t.SU), false, 'hết 1/1 → tắt');
+});
+
+test('Nút mua trên trang sự kiện kèm giá đúng loại vào giỏ → sự kiện AddToCart có số tiền', async () => {
+  for (const url of ['/tet-duong-lich', '/thang-mua-sam']) {
+    const r = await req('GET', url); if (r.status !== 200) continue; // hết đợt
+    const nut = r.text.match(/<button[^>]*add-cart[^>]*>/g) || [];
+    for (const n of nut.filter(x => /data-go|ev12-cart|tt-gio/.test(x))) assert.match(n, /data-gia="[1-9]\d*"/, url + ': ' + n);
+  }
+  assert.match(fs.readFileSync(path.join(__dirname, '../public/js/app.js'), 'utf8'), /Number\(b\.dataset\.gia\)/);
 });
 
 test('Ảnh người dùng thật ở tab Tết: chỉ khối miến, đủ file ảnh; sản phẩm khác không gắn', () => {

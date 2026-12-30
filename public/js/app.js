@@ -31,7 +31,7 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('.add-cart'); if (!b) return;
     e.preventDefault(); const g = $('.price b', b.closest('.card, .spot-txt') || b); // giá đang hiện trên thẻ → gửi kèm cho mã quảng cáo
-    Cart.add(b.dataset.id, Number(b.dataset.v) || 0, 1, soTien(g));
+    Cart.add(b.dataset.id, Number(b.dataset.v) || 0, 1, Number(b.dataset.gia) || soTien(g)); // data-gia: giá đúng loại sẽ vào giỏ (thẻ ở trang sự kiện chỉ hiện giá "từ")
     if (b.dataset.go) location.href = '/gio-hang'; else toast('✓ Đã thêm vào giỏ hàng');
   });
 
