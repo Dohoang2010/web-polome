@@ -95,3 +95,4 @@
 .ev12-hero--txt .ev12-hang { right: 36px; }
 @media (max-width: 1100px) { .ev12-hero--txt .ev12-hang { right: 12px; width: 110px; } }
 .ev12-price small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; font-size: 12.5px; line-height: 1.35; font-weight: 500; }
+.ev12-them { margin-top: 4px; } .ev12-them summary { display: inline-flex; align-items: center; min-height: 32px; color: #C2410C; font-weight: 700; font-size: 13.5px; cursor: pointer; list-style: none; } .ev12-them summary::-webkit-details-marker { display: none; } .ev12-them summary::after { content: ' ▾'; margin-left: 4px; } .ev12-them[open] summary::after { content: ' ▴'; } .ev12-them .ev12-ticks { margin: 0; }

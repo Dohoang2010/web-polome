@@ -6,7 +6,7 @@
         <div class="ev12-pills"><span class="ev12-ico"><%= b.icon %></span><span class="ev12-tag"><%= b.tag %></span><% if (b.date) { %><span class="ev12-date"><%= b.date %></span><% } %></div>
         <h2><%= b.title %></h2>
         <p class="ev12-head"><%= b.head %></p><% if (b.sub) { %><p class="ev12-sub"><%= b.sub %></p><% } %>
-        <% if (b.lines.length) { %><ul class="ev12-ticks"><% b.lines.forEach(l => { %><li><%= l %></li><% }) %></ul><% } %>
+        <% if (b.lines.length) { const _n = b.lines.length > 5 ? 4 : b.lines.length; /* nhiều mức quá → hiện 4 mức, còn lại bấm mở */ %><ul class="ev12-ticks"><% b.lines.slice(0, _n).forEach(l => { %><li><%= l %></li><% }) %></ul><% if (b.lines.length > _n) { %><details class="ev12-them"><summary>Xem thêm <%= b.lines.length - _n %> mức</summary><ul class="ev12-ticks"><% b.lines.slice(_n).forEach(l => { %><li><%= l %></li><% }) %></ul></details><% } } %>
       </div>
       <% if (b.products.length) { %>
       <div class="ev12-prods">

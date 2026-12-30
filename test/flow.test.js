@@ -1560,5 +1560,9 @@ test('Trang Tháng mua sắm: banner gọn, nền quà động, lưu ý ưu đã
   assert.ok(h.includes('class="sl-nen"') && h.includes('class="sl-bia"') && h.includes('/css/sale-nam.css'), 'nền động + quà ở banner');
   assert.ok(!h.includes('class="ev12-poster"') && !h.includes('class="ev12-gifts"'), 'bỏ poster cho gọn');
   assert.match(h, /ev12-notes sl-luu">[\s\S]*mỗi đơn 1 chương trình/);
+  const km = require('../src/khuyen-mai'); await km.ready; const now = Date.now();
+  await km.dataStore.upsertItem('gift', { id: 'NhieuMuc', name: 'NhieuMuc – quà thử', start: now - 864e5, end: now + 864e5, off: false, kind: 'count', scope: 'products', mainProducts: [1], unit: 'gói', factors: {}, tiers: [5, 10, 15, 20, 25, 30, 35].map((min, i) => ({ min, qty: i + 1 })), giftName: 'gói thử', giftOptions: [{ label: 'gói thử' }] });
+  const h2 = (await req('GET', ev.URL_CN)).text; await km.dataStore.deleteItem('gift', 'NhieuMuc');
+  assert.ok(h2.includes('Xem thêm 3 mức') && h2.includes('Mua 35 gói tặng 7 gói thử'), 'nhiều mức: hiện 4, còn lại bấm mở');
   assert.ok(!(await req('GET', '/san-pham')).text.includes('sl-nen'), 'trang khác không có nền này');
 });
