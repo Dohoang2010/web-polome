@@ -1148,6 +1148,7 @@ test('Nút mua trên trang sự kiện kèm giá đúng loại vào giỏ → s�
   for (const url of ['/tet-duong-lich', '/thang-mua-sam']) {
     const r = await req('GET', url); if (r.status !== 200) continue; // hết đợt
     const nut = r.text.match(/<button[^>]*add-cart[^>]*>/g) || [];
+    for (const m of r.text.matchAll(/(?:tt-gia|ev12-price)">(từ )?<b>([^<]+)[\s\S]*?data-gia="(\d+)"/g)) assert.strictEqual(Number(m[2].replace(/\D/g, '')), Number(m[3]), url + ': giá trên thẻ = giá loại vào giỏ');
     for (const n of nut.filter(x => /data-go|ev12-cart|tt-gio/.test(x))) assert.match(n, /data-gia="[1-9]\d*"/, url + ': ' + n);
   }
   assert.match(fs.readFileSync(path.join(__dirname, '../public/js/app.js'), 'utf8'), /Number\(b\.dataset\.gia\)/);

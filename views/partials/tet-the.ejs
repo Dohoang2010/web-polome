@@ -15,11 +15,11 @@
       <% if (t) { %><div class="at"><b>⭐ <%= t.tua %></b><div class="at-ds" tabindex="0" role="group" aria-label="<%= t.tua %>"><% t.anh.forEach(a => { %><a href="<%= a.link %>" target="_blank" rel="noopener nofollow"><img src="<%= a.src %>" alt="<%= a.ten %> ăn thử miến gà" loading="lazy" width="480" height="640"><i aria-hidden="true">▶</i><span><%= a.ten %></span></a><% }) %></div></div><% } %>
       <% if (n) { %>
       <div class="tt-sps">
-        <% b.products.forEach(p => { const f = fp[p.id] && fp[p.id][0], sale = f && f.flash, gia = sale ? f.price : p.minPrice, cu = sale ? f.strike : p.minOld; %>
+        <% b.products.forEach(p => { const f = fp[p.id] && fp[p.id][0], sale = f && f.flash, v = p.variants[p.vi || 0], ro = !sale && v && v.price > p.minPrice, /* loại vào giỏ đắt hơn giá "từ" → ghi đúng giá + tên loại đó */ gia = sale ? f.price : ro ? v.price : p.minPrice, cu = sale ? f.strike : ro ? v.old_price || 0 : p.minOld; %>
         <div class="tt-sp">
           <a href="/san-pham/<%= p.slug %>" class="tt-anh"><img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" width="300" height="300"><% if (cu > gia) { %><i>-<%= Math.round((1 - gia / cu) * 100) %>%</i><% } %></a>
           <a href="/san-pham/<%= p.slug %>" class="tt-ten"><%= p.short_desc || p.name %></a>
-          <p class="tt-gia"><%= p.variants.length > 1 && !p.motGia ? 'từ ' : '' %><b><%= money(gia) %></b><% if (cu > gia) { %> <s><%= money(cu) %></s><% } %></p>
+          <p class="tt-gia"><%= p.variants.length > 1 && !p.motGia && !ro ? 'từ ' : '' %><b><%= money(gia) %></b><% if (cu > gia) { %> <s><%= money(cu) %></s><% } %><% if (ro) { %><small><%= v.label %></small><% } %></p>
           <% if (p.stock > 0) { %><div class="tt-nut"><button class="add-cart" data-id="<%= p.id %>" data-gia="<%= sale ? gia : (p.variants[p.vi || 0] || {}).price || p.price %>"<% if (p.vi) { %> data-v="<%= p.vi %>"<% } %> data-go="1">Mua ngay</button><button class="add-cart tt-gio" data-id="<%= p.id %>" data-gia="<%= sale ? gia : (p.variants[p.vi || 0] || {}).price || p.price %>"<% if (p.vi) { %> data-v="<%= p.vi %>"<% } %> aria-label="Thêm vào giỏ" title="Thêm vào giỏ"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="17" cy="20.5" r="1.3"/></svg></button></div><% } else { %><p class="tt-het">Tạm hết hàng</p><% } %>
         </div>
         <% }) %>
