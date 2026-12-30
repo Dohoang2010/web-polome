@@ -1,0 +1,50 @@
+/* Trang /thang-mua-sam (chỉ nạp ở trang này): nền quà – huy hiệu – tag giá chuyển động + banner gọn. Hình: src/hinh-sale.js */
+body { background: linear-gradient(180deg, #FFE1C4, #FFD0B0 45%, #FFC2A6) fixed; }
+.sl-nen { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.sl-nen svg, .sl-bia svg { display: block; height: auto; overflow: visible; font-family: Montserrat, sans-serif; }
+.sl-tia { position: absolute; left: 50%; top: 40%; width: 190vmax; height: 190vmax; margin: -95vmax 0 0 -95vmax; background: repeating-conic-gradient(rgba(255, 255, 255, .3) 0 9deg, transparent 9deg 18deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 70%); mask: radial-gradient(circle, #000 10%, transparent 70%); animation: sl-quay 120s linear infinite; }
+/* Hình bay từ dưới lên, luồn phía sau các thẻ */
+.sl-bay { position: absolute; top: 100%; width: 54px; animation: sl-len 18s linear infinite; } .sl-bay svg { width: 100%; animation: sl-lac 3.4s ease-in-out infinite alternate; }
+.sl-bay--1 { left: 1%; animation-delay: -2s; } .sl-bay--2 { left: 93%; animation-delay: -6s; animation-duration: 21s; } .sl-bay--3 { left: 7%; width: 32px; animation-delay: -11s; } .sl-bay--4 { left: 88%; width: 44px; animation-delay: -15s; } .sl-bay--5 { left: 49%; animation-delay: -4s; animation-duration: 23s; }
+.sl-bay--6 { left: 96%; width: 30px; animation-delay: -13s; } .sl-bay--7 { left: 4%; animation-delay: -16s; animation-duration: 22s; } .sl-bay--8 { left: 90%; width: 46px; animation-delay: -1s; animation-duration: 24s; } .sl-bay--9 { left: 26%; animation-delay: -9s; } .sl-bay--10 { left: 72%; width: 42px; animation-delay: -12s; }
+/* Hai bên trang (màn hình rộng) */
+.sl-ben { display: none; position: absolute; top: 176px; bottom: 0; width: calc((100vw - 1220px) / 2); container-type: size; } .sl-ben--t { left: 0; } .sl-ben--p { right: 0; }
+.sl-ben > * { position: absolute; }
+.sl-treo { top: 74px; transform-origin: 50% 0; animation: sl-dua 3.4s ease-in-out infinite alternate; } .sl-treo--1 { width: min(58cqw, 16cqh, 130px); } .sl-treo--2 { width: min(38cqw, 11cqh, 88px); animation-duration: 2.8s; animation-direction: alternate-reverse; }
+.sl-ben--t .sl-treo--1 { left: 6cqw; } .sl-ben--t .sl-treo--2 { right: 0; } .sl-ben--p .sl-treo--1 { right: 6cqw; } .sl-ben--p .sl-treo--2 { left: 0; }
+.sl-huy { width: min(70cqw, 24cqh, 170px); top: 40cqh; animation: sl-nhip 1.8s ease-in-out infinite; } .sl-ben--t .sl-huy { left: 12cqw; } .sl-ben--p .sl-huy { right: 12cqw; top: 37cqh; width: min(60cqw, 16cqh, 130px); }
+.sl-qua { width: min(82cqw, 30cqh, 220px); animation: sl-nhun 2.8s ease-in-out infinite; } .sl-ben--t .sl-qua { left: 8cqw; bottom: 4cqh; } .sl-ben--p .sl-qua { right: 8cqw; bottom: 170px; width: min(76cqw, 22cqh, 200px); animation-delay: -1.3s; }
+@media (min-width: 1400px) { .sl-ben { display: block; } .sl-bay--1, .sl-bay--2, .sl-bay--4, .sl-bay--7, .sl-bay--8 { display: none; } }
+/* Nắp hộp bật, sao bay ra, vành răng xoay */
+.sl-nap { transform-box: fill-box; transform-origin: 0 100%; animation: sl-mo 2.8s ease-in-out infinite; } .sl-sao { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; animation: sl-phun 2.8s ease-out infinite; } .sl-rang { transform-box: fill-box; transform-origin: 50% 50%; animation: sl-quay 14s linear infinite; }
+@keyframes sl-quay { to { transform: rotate(360deg); } }
+@keyframes sl-len { to { transform: translateY(calc(-100vh - 220px)); } }
+@keyframes sl-lac { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+@keyframes sl-dua { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes sl-nhip { 0%, 100% { transform: scale(1) rotate(-5deg); } 50% { transform: scale(1.1) rotate(5deg); } }
+@keyframes sl-nhun { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-12px) rotate(-3deg); } }
+@keyframes sl-mo { 0%, 60%, 100% { transform: none; } 20%, 40% { transform: translateY(-14px) rotate(-12deg); } }
+@keyframes sl-phun { 0%, 12% { opacity: 0; transform: translateY(24px) scale(.4); } 30% { opacity: 1; } 58%, 100% { opacity: 0; transform: translateY(-46px) scale(1.25); } }
+
+/* Banner gọn: nhìn được hàng sản phẩm đầu tiên ngay màn hình đầu */
+.ev12 .crumbs { display: none; } .ev12 { padding-top: 14px; }
+.ev12-hero--txt { display: flex; align-items: center; height: 164px; padding: 0 34px; border-radius: 20px; gap: 0; }
+.ev12-hero--txt .ev12-hang { right: 330px; width: 120px; } .ev12-hero--txt .ev12-rays { left: 60%; top: 50%; }
+.ev12-hero--txt .ev12-hero-txt { flex: 1; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 44px; }
+.ev12-hero--txt .ev12-kicker { margin: 0; font-size: 23px; } .ev12-hero--txt .ev12-big--txt { grid-row: 2 / 4; font-size: 62px; white-space: nowrap; } .ev12-hero--txt .ev12-slogan { grid-column: 2; margin: 0 0 8px; font-size: 14px; letter-spacing: .04em; } .ev12-hero--txt .ev12-count { grid-column: 2; }
+.ev12-hero--txt .ev12-count { gap: 10px; font-size: 14px; }
+.sl-bia { position: relative; flex: none; width: 250px; height: 140px; } .sl-bia svg { position: absolute; bottom: 0; } .sl-bia .sl-bia-1 { width: 118px; right: 0; } .sl-bia .sl-bia-2 { width: 92px; right: 122px; } .sl-bia .sl-bia-3 { width: 68px; right: 88px; } .sl-bia .sl-bia-h { width: 56px; right: 196px; bottom: 82px; animation: sl-nhip 1.8s ease-in-out infinite; }
+.sl-bia-2 .sl-nap, .sl-bia-2 .sl-sao { animation-delay: -1.4s; } .sl-bia-3 .sl-nap, .sl-bia-3 .sl-sao { animation-delay: -.7s; }
+.ev12-hero--txt + .ev12-grid, .ev12-hero--txt ~ .ev12-grid { margin-top: 14px; }
+.sl-luu { max-width: none; margin: 20px 0 0; padding: 14px 18px 14px 34px; border-radius: 16px; background: #fff; color: var(--ink-2); font-size: 14px; }
+@media (max-width: 1100px) { .ev12-hero--txt .ev12-hang { display: none; } .ev12-hero--txt .ev12-big--txt { font-size: 50px; } .ev12-hero--txt .ev12-hero-txt { column-gap: 24px; } .sl-bia { width: 190px; } .sl-bia .sl-bia-h, .sl-bia .sl-bia-3 { display: none; } }
+@media (max-width: 900px) { .ev12-hero--txt .ev12-slogan { display: none; } .ev12-hero--txt .ev12-count > span:first-child { display: none; } .ev12-hero--txt .ev12-big--txt { font-size: 42px; } .ev12-hero--txt .ev12-kicker { font-size: 18px; } }
+@media (min-width: 761px) and (max-height: 780px) { .topbar { display: none; } .ev12-hero--txt { height: 140px; } .ev12 { padding-top: 10px; } .sl-bia { height: 124px; } .sl-bia .sl-bia-1 { width: 106px; } }
+@media (max-width: 760px) {
+  .sl-bay { width: 34px; } .sl-bay--3, .sl-bay--6 { width: 24px; } .sl-bay--4, .sl-bay--8, .sl-bay--10 { width: 30px; }
+  .ev12 { padding-top: 8px; } .ev12-hero--txt { height: auto; padding: 9px 14px 10px; border-radius: 16px; } .ev12-hero::before { inset: 4px; border-radius: 13px; }
+  .ev12-hero--txt .ev12-hero-txt { display: block; } .ev12-hero--txt .ev12-kicker { font-size: min(13.5px, 3.5vw); white-space: nowrap; } .ev12-hero--txt .ev12-big--txt { margin: 1px 0 0; font-size: min(32px, 8.6vw); }
+  .ev12-hero--txt .ev12-boxes i { min-width: 40px; padding: 3px 3px 1px; } .ev12-hero--txt .ev12-boxes b { font-size: 17px; line-height: 1.2; } .ev12-hero--txt .ev12-boxes small { font-size: 11px; }
+  .sl-bia { align-self: flex-end; width: 118px; height: 96px; } .sl-bia .sl-bia-1 { width: 74px; } .sl-bia .sl-bia-2 { width: 52px; right: 68px; } .ev12-hero--txt ~ .ev12-grid { margin-top: 10px; gap: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .sl-nen *, .sl-bia * { animation: none !important; } .sl-bay { display: none; } }

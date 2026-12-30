@@ -1,6 +1,7 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
 <% const E = locals.ev || { crumbB: '🎁 12.12', crumbT: 'Ngày đôi', pSmall: 'Ngày đôi cuối năm', pBig: '12.12', pEm: 'Sale cho cả nhà', hang: '12.12', kicker: 'Ngày đôi', big: '12.12', slogan: 'Sale cuối năm cho cả nhà' }; %>
+<% if (E.nen) { %><%- E.nen %><% } %>
 <div class="wrap ev12">
   <nav class="crumbs"><a href="/">🏠 Trang chủ</a> / <span class="ev12-crumb"><b><%= E.crumbB %></b> <%= E.crumbT %></span></nav>
 
@@ -15,7 +16,7 @@
         <g class="ev12-sw"><circle cx="180" cy="72" r="18" fill="url(#g12a)"/><rect x="174" y="48" width="12" height="7" rx="2" fill="#FBBF24"/></g>
         <defs><radialGradient id="g12a" cx=".35" cy=".3"><stop offset="0" stop-color="#FFF7CC"/><stop offset=".55" stop-color="#FBBF24"/><stop offset="1" stop-color="#B45309"/></radialGradient>
         <radialGradient id="g12b" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#FDE9D9"/><stop offset="1" stop-color="#F3B9A0"/></radialGradient></defs></svg>
-      <svg class="ev12-gifts" viewBox="0 0 300 230">
+      <% if (!E.nen) { %>      <svg class="ev12-gifts" viewBox="0 0 300 230">
         <ellipse cx="150" cy="222" rx="140" ry="9" fill="#7F1D1D" opacity=".25"/>
         <rect x="20" y="120" width="120" height="100" rx="8" fill="#FFF3E8"/><rect x="14" y="104" width="132" height="28" rx="6" fill="#FFFFFF"/><rect x="70" y="104" width="20" height="116" fill="#F59E0B"/>
         <path d="M80 104c-22-30-52-18-38-2 8 8 38 2 38 2zM80 104c22-30 52-18 38-2-8 8-38 2-38 2z" fill="#FBBF24"/>
@@ -24,8 +25,9 @@
         <rect x="95" y="160" width="80" height="62" rx="6" fill="#DC2626"/><rect x="90" y="150" width="90" height="18" rx="4" fill="#EF4444"/><rect x="128" y="150" width="14" height="72" fill="#FFE08A"/>
         <text x="80" y="180" text-anchor="middle" font-size="26" font-weight="900" fill="#B91C1C">%</text>
       </svg>
+      <% } %>
     </div>
-    <div class="ev12-poster" aria-hidden="true">
+    <% if (!E.nen) { /* trang Tháng mua sắm: banner gọn, bỏ poster */ %><div class="ev12-poster" aria-hidden="true">
       <div class="ev12-poster-top"><span>Polome</span><small><%= E.pSmall %></small><b<%- E.bigTxt ? ' class="ev12-pbig-txt"' : '' %>><%= E.pBig %></b><em><%= E.pEm %></em></div>
       <div class="ev12-tiles">
         <% const used = new Set(), tiles = []; for (const b of blocks) { const p = b.products.find(x => !used.has(x.id)); if (p && tiles.length < 6) { used.add(p.id); tiles.push([b, p]); } } %>
@@ -34,9 +36,9 @@
         <% }) %>
       </div>
       <p class="ev12-poster-foot">Kiểm tra hàng rồi mới trả tiền</p>
-    </div>
+    </div><% } %>
     <div class="ev12-hero-txt">
-      <span class="ev12-state ev12-state--<%= st %>"><%= st === 'soon' ? '⏰ Sắp diễn ra' : st === 'on' ? '🔥 Đang diễn ra' : 'Đã kết thúc' %></span>
+      <% if (!E.nen) { %><span class="ev12-state ev12-state--<%= st %>"><%= st === 'soon' ? '⏰ Sắp diễn ra' : st === 'on' ? '🔥 Đang diễn ra' : 'Đã kết thúc' %></span><% } %>
       <p class="ev12-kicker"><%= E.kicker %></p>
       <h1 class="ev12-big<%= E.bigTxt ? ' ev12-big--txt' : '' %>"><% if (E.bigTxt) { %><span class="sr-only"><%= E.kicker %> </span><% } %><%= E.big %></h1>
       <p class="ev12-slogan"><%= E.slogan %></p>
@@ -45,15 +47,17 @@
         <span class="ev12-boxes" data-countdown data-end="<%= st === 'soon' ? start : end %>"><i><b>00</b><small>giờ</small></i><i><b>00</b><small>phút</small></i><i><b>00</b><small>giây</small></i></span>
       </div>
       <% } %>
-      <ul class="ev12-notes">
+      <% const _luu = c => { %><ul class="ev12-notes<%= c %>">
         <li>Ưu đãi bên dưới là các chương trình đang chạy trên web – giá và quà được tính tự động khi bạn thêm vào giỏ.</li>
         <li>Ưu đãi giảm giá / quà không cộng dồn với nhau – mỗi đơn 1 chương trình, web tự chọn mức có lợi nhất cho bạn.</li>
         <li>Kiểm tra hàng rồi mới trả tiền.</li>
-      </ul>
+      </ul><% }; if (!E.nen) _luu(''); %>
     </div>
+    <% if (E.nen) { %><%- E.bia %><% } %>
   </section>
 
   <% if (!blocks.length) { %><p class="box">Các chương trình ưu đãi đang được cập nhật – bạn quay lại sau nhé.</p><% } %>
   <%- include('partials/su-kien-the', { blocks }) %>
+  <% if (E.nen) _luu(' sl-luu'); %>
 </div>
 <%- include('partials/footer') %>

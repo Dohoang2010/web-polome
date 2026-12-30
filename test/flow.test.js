@@ -1553,3 +1553,12 @@ test('Giá gửi Google = giá đang hiện; sitemap có tab Tết; tab Sale cu�
   assert.strictEqual(imgNho('https://x.vn/a.jpg'), 'https://x.vn/a.jpg'); assert.strictEqual(imgNho('/uploads/../a.jpg'), '/uploads/../a.jpg');
   try { fs.writeFileSync(a, 'x'); fs.writeFileSync(n, 'y'); assert.match(imgNho('/uploads/thu-nho-1.jpg?v=3'), /^\/uploads\/nho\/uploads-thu-nho-1\.jpg\.webp\?v=\d+$/); } finally { fs.rmSync(a, { force: true }); fs.rmSync(n, { force: true }); }
 });
+
+test('Trang Tháng mua sắm: banner gọn, nền quà động, lưu ý ưu đãi vẫn còn', async () => {
+  const ev = require('../src/su-kien-1212'); if (Date.now() > ev.END_CN) return;
+  const h = (await req('GET', ev.URL_CN)).text;
+  assert.ok(h.includes('class="sl-nen"') && h.includes('class="sl-bia"') && h.includes('/css/sale-nam.css'), 'nền động + quà ở banner');
+  assert.ok(!h.includes('class="ev12-poster"') && !h.includes('class="ev12-gifts"'), 'bỏ poster cho gọn');
+  assert.match(h, /ev12-notes sl-luu">[\s\S]*mỗi đơn 1 chương trình/);
+  assert.ok(!(await req('GET', '/san-pham')).text.includes('sl-nen'), 'trang khác không có nền này');
+});

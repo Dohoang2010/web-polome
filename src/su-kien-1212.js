@@ -128,14 +128,14 @@ router.get(URL, async (req, res, next) => {
 // Nút "Đang giảm giá" trên menu và loạt banner cuối năm dẫn về đây.
 const URL_CN = '/thang-mua-sam', END_CN = Date.parse('2027-01-01T23:59:59+07:00');
 const EV_CN = { crumbB: '🛍️ Tháng mua sắm', crumbT: 'cuối năm', pSmall: 'Chào mừng tháng mua sắm', pBig: 'CUỐI NĂM', pEm: 'Ưu đãi cho cả nhà', hang: 'SALE',
-  kicker: 'Chào mừng tháng mua sắm', big: 'CUỐI NĂM', bigTxt: true, slogan: 'Quà tặng & giá tốt đến hết 01/01' };
+  kicker: 'Chào mừng tháng mua sắm', big: 'CUỐI NĂM', bigTxt: true, slogan: 'Quà tặng & giá tốt đến hết 01/01', ...require('./hinh-sale') };
 router.get(URL_CN, async (req, res, next) => {
   try {
     const now = Date.now();
     if (hetHan(req, res, now, END_CN)) return;
     res.render('su-kien-1212', { title: 'Chào mừng tháng mua sắm cuối năm', desc: 'Tháng mua sắm cuối năm tại Polome: tổng hợp ưu đãi, quà tặng đang chạy – Miến gà, Lotte, Váng sữa canxi, Gạc Sumo…',
       ev: EV_CN, st: 'on', start: new Date(now).toISOString(), end: new Date(END_CN).toISOString(),
-      blocks: await blocks(now, { s: now, e: now, ngaySale: false }), extraCss: ['/css/su-kien-1212.css?v=12'] });
+      blocks: await blocks(now, { s: now, e: now, ngaySale: false }), extraCss: ['/css/su-kien-1212.css?v=12', '/css/sale-nam.css?v=1'] });
   } catch (e) { next(e); }
 });
 
