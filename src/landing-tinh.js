@@ -7,11 +7,13 @@
 // (không phụ thuộc thứ tự phân loại mà trang ghi cứng), bỏ vào giỏ rồi sang trang thanh toán. Không tìm thấy gói → để code của trang tự xử lý.
 const fs = require('fs'), path = require('path'), ejs = require('ejs'), express = require('express');
 const { settings, get } = require('./db');
+const { BAT } = require('./free-ship');
 
 const LANDINGS = [
   { url: '/gac-huou-non', env: 'LANDING_SUMO_DIR', folder: 'gac-huou-non', slug: 'gac-huou-non-tang-can-sumo', name: 'Gạc hươu non Sumo',
     goi: [/^\s*10 gói/i, /^\s*20 gói/i, /^\s*30 gói/i, /thùng\s*40/i] },          // data-g / data-mua của trang: 10, 20, 30 gói, thùng 40
   { url: '/vang-sua-canxi', env: 'LANDING_VS_DIR', folder: 'vang-sua-canxi', slug: 'vang-sua-canxi-huu-co-calciumore', name: 'Váng sữa canxi Calciumore',
+    sua: [['<span>chưa gồm phí giao</span>', '<span>Freeship từ 1 hộp</span>'], ['1 hộp váng sữa và 1 lọ D3K2</span></p>', '1 hộp váng sữa và 1 lọ D3K2, freeship</span></p>'], ['<p class="nho">Thanh toán khi nhận hàng', '<p class="nho"><b>Freeship cả đơn khi mua từ 1 hộp 90 gói.</b> Thanh toán khi nhận hàng']],
     goi: [/^\s*1 hộp(?!.*d3k2)/i, /^\s*2 hộp/i, /d3k2/i, /30 gói/i, /^\s*3 hộp/i, /^\s*4 hộp/i] }, // 1 hộp, 2 hộp, 1 hộp + D3K2, 30 gói, 3 hộp, 4 hộp
   { url: '/lotte', env: 'LANDING_LOTTE_DIR', folder: 'lotte', slug: 'nuoc-ep-lotte-hoa-qua-va-rau-cu-organic-ho-tro-be-phat-trien-chieu-cao-an-ngon-m', name: 'Nước ép hữu cơ Lotte', nut: 'v',
     goi: [/^xanh(?!.*thùng)/i, /^hồng(?!.*thùng)/i, /^cam(?!.*thùng)/i, /^xanh.*thùng/i, /^hồng.*thùng/i, /^cam.*thùng/i, /mix.*thùng/i] }, // data-v của trang: xanh/hồng/cam hộp 10 gói, xanh/hồng/cam thùng 30, mix thùng
@@ -47,7 +49,8 @@ var s=SP.goi[i];if(!s)return;e.preventDefault();e.stopImmediatePropagation();
 var k=[];try{k=JSON.parse(localStorage.getItem('cart')||'[]')}catch(_){}var f=k.filter(function(x){return x.id==SP.id&&(+x.v||0)==s.v})[0];
 if(f)f.q=Math.max(+f.q||0,n);else k.push({id:SP.id,v:s.v,q:n});localStorage.setItem('cart',JSON.stringify(k));
 try{var _d={content_ids:[String(SP.id)],content_type:'product',currency:'VND',value:s.gia*n,num_items:n};window.fbq&&fbq('track','AddToCart',_d);window.adsKhac&&adsKhac('AddToCart',_d)}catch(_){}location.href='/thanh-toan';},true)})();</script>`;
-  return fs.readFileSync(file, 'utf8').replace('</head>', pixel + '</head>').replace('</body>', buy + '</body>');
+  const html = (BAT && L.sua || []).reduce((s, [a, b]) => s.replace(a, () => b), fs.readFileSync(file, 'utf8')); // ghi freeship canxi
+  return html.replace('</head>', pixel + '</head>').replace('</body>', buy + '</body>');
 }
 
 const q = (req) => { const i = req.originalUrl.indexOf('?'); return i < 0 ? '' : req.originalUrl.slice(i); }; // giữ ?utm_…, fbclid

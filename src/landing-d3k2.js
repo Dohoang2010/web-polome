@@ -4,12 +4,17 @@
 // gắn Meta Pixel; nút mua → tìm đúng phân loại theo TÊN trên web (không phụ thuộc thứ tự), bỏ vào giỏ, sang thanh toán.
 const fs = require('fs'), path = require('path'), ejs = require('ejs'), express = require('express');
 const { settings, get } = require('./db');
+const { BAT } = require('./free-ship');
 
 const URL = '/d3k2';
 const SLUG = 'vitamin-d3k2-pure-vitality-30ml';
 const dir = () => process.env.LANDING_D3_DIR || path.join(__dirname, '..', 'landing', 'd3k2');
 // Gói trong trang (data-g / data-mua = 0, 1, 2) → chữ nhận ra phân loại trên web
 const GOI = [/^\s*1 lọ\s*$/i, /^\s*2 lọ\s*$/i, /váng sữa/i];
+
+// Ghi freeship canxi (src/free-ship.js): chỉ combo có hộp váng sữa mới được, 1–2 lọ D3K2 vẫn tính ship
+const SUA = [['<span>chưa gồm phí giao</span>', '<span>chưa gồm phí giao, riêng combo freeship</span>'], ['1 lọ D3K2 và 1 hộp váng sữa</span></p>', '1 lọ D3K2 và 1 hộp váng sữa, freeship</span></p>'],
+  ['<span>Váng sữa canxi Calciumore, 90 gói</span>', '<span>Váng sữa canxi Calciumore, 90 gói. Freeship</span>']];
 
 /** { id, goi: [{ v, gia } | null, …] } theo dữ liệu thật trên web; null khi không có sản phẩm. */
 function sanPham() {
@@ -39,7 +44,8 @@ var s=SP.goi[i];if(!s)return;e.preventDefault();e.stopImmediatePropagation();
 var k=[];try{k=JSON.parse(localStorage.getItem('cart')||'[]')}catch(_){}var f=k.filter(function(x){return x.id==SP.id&&(+x.v||0)==s.v})[0];
 if(f)f.q=Math.max(+f.q||0,n);else k.push({id:SP.id,v:s.v,q:n});localStorage.setItem('cart',JSON.stringify(k));
 try{var _d={content_ids:[String(SP.id)],content_type:'product',currency:'VND',value:s.gia*n,num_items:n};window.fbq&&fbq('track','AddToCart',_d);window.adsKhac&&adsKhac('AddToCart',_d)}catch(_){}location.href='/thanh-toan';},true)})();</script>`;
-  return fs.readFileSync(file, 'utf8').replace('</head>', pixel + '</head>').replace('</body>', buy + '</body>');
+  const html = (BAT ? SUA : []).reduce((s, [a, b]) => s.replace(a, () => b), fs.readFileSync(file, 'utf8'));
+  return html.replace('</head>', pixel + '</head>').replace('</body>', buy + '</body>');
 }
 
 const q = req => { const i = req.originalUrl.indexOf('?'); return i < 0 ? '' : req.originalUrl.slice(i); }; // giữ ?utm_…, fbclid

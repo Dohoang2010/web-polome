@@ -2,7 +2,7 @@
 // Mã trang để nguyên từ repo qanh140303-design/bo-3-landing, đặt ở landing/bo-3 (không đưa vào git).
 // Cập nhật trang: sudo -u polome sh /opt/polome/tools/landing-update.sh trên VPS. Máy chủ chỉ sửa lúc trả trang:
 // - gắn mã quảng cáo, ảnh xem trước khi dán link; nút mua tìm đúng phân loại theo TÊN trên web (không phụ thuộc thứ tự);
-// - sửa chỗ trang ghi khác web: hotline cũ, "freeship" (web tính ship từ 30.000₫); quà 2 hộp canxi tự ẩn khi hết hạn.
+// - sửa chỗ trang ghi khác web: hotline cũ, mốc freeship 500.000₫ (web chỉ freeship khi có từ 1 hộp canxi); quà 2 hộp canxi tự ẩn khi hết hạn.
 const fs = require('fs'), path = require('path'), ejs = require('ejs'), express = require('express');
 const { settings, get } = require('./db');
 
@@ -35,15 +35,16 @@ const SUA = {
   'index.html': [
     [/0393266266/g, '0393226266'], [/0393 266 266/g, '0393 226 266'],
     [/<meta name="claude:search"[^>]*>\s*/, ''],
-    [' · freeship</small>', '</small>'], [', freeship cả đơn. Thêm', '. Thêm'], [' Freeship cả đơn.</p>', ' Phí ship từ 30.000₫.</p>'],
-    ['Canxi + men Sysy, freeship cả đơn', 'Canxi + men Sysy, giảm đến 337.000₫'],
-    ['Miễn phí giao hàng cho đơn từ 500.000₫', 'Giao toàn quốc, phí từ 30.000₫'],
-    ['Mốc 500.000₫ tính sau giảm giá.', 'Phí tính theo cân nặng và địa chỉ nhận.'],
-    ['Combo canxi + men Sysy: freeship cả đơn.', 'Bạn thấy phí ở trang thanh toán trước khi đặt hàng.'],
+    // Freeship khi có từ 1 hộp canxi (src/free-ship.js): các chỗ trang ghi freeship cho combo có canxi là đúng, chỉ sửa mốc 500.000₫
+    ['Miễn phí giao hàng cho đơn từ 500.000₫', 'Freeship khi mua từ 1 hộp canxi'],
+    ['Mốc 500.000₫ tính sau giảm giá.', 'Áp dụng cho cả đơn, tính cả combo có canxi 90 gói.'],
+    ['Combo canxi + men Sysy: freeship cả đơn.', 'Đơn không có canxi: phí ship từ 30.000₫, tính theo cân nặng và địa chỉ.'],
   ],
   'js/site.js': [
-    [/const GIAO = \{.*\};/, "const GIAO = { nhan: 'GIAO HÀNG', ve: ['Giao toàn quốc', 'Phí ship từ 30.000₫'], loi: 'Nhận hàng mới trả tiền. Phí ship từ 30.000₫.' };"],
-    ["'Freeship cả đơn'", "'Phí ship từ 30.000₫'"], [/ Freeship cả đơn\.`/g, ' Phí ship từ 30.000₫.`'], [' Miễn phí giao hàng.`', ' Phí ship từ 30.000₫.`'],
+    [/const GIAO = \{.*\};/, "const GIAO = { nhan: 'GIAO HÀNG', ve: ['Giao toàn quốc', 'Phí ship từ 30.000₫'], loi: 'Nhận hàng mới trả tiền. Phí ship từ 30.000₫.' }, CD = __CD__;"],
+    // combo canxi + D3K2: giá thật trên web, freeship
+    ['gia: CANXI + D3K2, ...GIAO,', "gia: CD, ...(CD < CANXI + D3K2 ? { le: CANXI + D3K2, ve: [`Giảm ${tien(CANXI + D3K2 - CD)}`, 'So với mua lẻ từng món', 'Freeship cả đơn'], loi: `Đã giảm ${tien(CANXI + D3K2 - CD)} so với mua lẻ. Freeship cả đơn.` } : { nhan: 'GIAO HÀNG', ve: ['Freeship cả đơn'], loi: 'Freeship cả đơn.' }),"],
+    ['bo3 - CANXI - D3K2', 'bo3 - CD'],
     [/là đơn được miễn phí giao hàng/g, 'để giao chung một chuyến'], [', được miễn phí giao hàng.', '.'],
     ['Đơn dưới 500.000₫ chưa được miễn phí giao hàng.', 'Phí ship từ 30.000₫, tính theo địa chỉ.'],
     ['const vaoGio = (gio, link) => {', 'const vaoGio = (gio, link) => { if (window.BO3) { gio = window.BO3(gio); if (!gio) { location.href = link; return; } }'],
@@ -58,7 +59,8 @@ const HET = { // sau hạn quà: bỏ thẻ ưu đãi, dòng noscript và lựa 
 // Giá combo canxi + men và mức giảm trang ghi cứng → giá đang bán trên web (đổi giá trong admin là trang đổi theo)
 const LE = { to: 3466000, nho: 2879000 }, vnd = n => n.toLocaleString('de-DE') + '₫';
 function giaThat(s) {
-  const B = bang(), to = B['63:2']?.gia, nho = B['63:0']?.gia, d3 = B['15:0']?.gia || 390000;
+  const B = bang(); s = s.replace('__CD__', B['62:0']?.gia || 2870000);
+  const to = B['63:2']?.gia, nho = B['63:0']?.gia, d3 = B['15:0']?.gia || 390000;
   const doi = [...(to ? [['3.129.000₫', vnd(to)], ['3.519.000₫', vnd(to + d3)], ['337.000₫', vnd(LE.to - to)], ['to ? 3129000', 'to ? ' + to]] : []),
     ...(nho ? [['2.735.000₫', vnd(nho)], ['144.000₫', vnd(LE.nho - nho)], [': 2735000', ': ' + nho]] : [])];
   return s.replace(/3\.129\.000₫|3\.519\.000₫|337\.000₫|to \? 3129000|2\.735\.000₫|144\.000₫|: 2735000/g, m => doi.find(x => x[0] === m)?.[1] ?? m);

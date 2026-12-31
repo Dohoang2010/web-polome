@@ -724,6 +724,21 @@ test('Landing Hexacare 4 chai: gắn pixel, nút mua đúng loại vào giỏ, l
   delete process.env.LANDING_HX_DIR;
 });
 
+test('Freeship cả đơn khi có từ 1 hộp váng sữa canxi (31/12/2026)', async () => {
+  const db = require('../src/db'), c = get('SELECT id FROM categories LIMIT 1').id, ids = [];
+  const them = (slug, labels) => { db.run('INSERT INTO products (name, slug, category_id, price, stock, variants, active) VALUES (?, ?, ?, 1000000, 50, ?, 1)', slug, slug, c, JSON.stringify(labels.map(label => ({ label, price: 1000000 })))); const id = get('SELECT id FROM products WHERE slug = ?', slug).id; ids.push(id); return id; };
+  const co = get("SELECT id, variants, active, stock FROM products WHERE slug = 'vang-sua-canxi-huu-co-calciumore'"), V = ['1 hộp 90 gói', '2 hộp váng sữa', '30 gói (không hộp)'];
+  let vs; if (co) { vs = co.id; db.run('UPDATE products SET variants = ?, active = 1, stock = 50 WHERE id = ?', JSON.stringify(V.map(label => ({ label, price: 1000000 }))), vs); } else vs = them('vang-sua-canxi-huu-co-calciumore', V);
+  const men = them('fs-men', ['1 Hộp váng sữa', 'Váng sữa 90 gói + Men Kids hộp nhỏ 20 gói (xanh)', 'Men Kids hộp to 60 gói (xanh)']), d3 = them('fs-d3', ['1 lọ', '1 lọ D3K2 + 1 hộp váng sữa canxi']);
+  const ship = async (items, province = 'Nghệ An') => { const q = await (await fetch(base + '/api/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items, province }) })).json(); assert.strictEqual(q.total, q.subtotal - q.discount + q.shipping); return q.shipping; };
+  try {
+    for (const i of [[vs, 0], [vs, 1], [men, 0], [men, 1], [d3, 1]]) for (const t of ['Nghệ An', 'Hà Nội', '']) assert.strictEqual(await ship([{ id: i[0], v: i[1], q: 1 }], t), 0, 'phải freeship ' + i + t);
+    for (const i of [[vs, 2], [men, 2], [d3, 0]]) assert.ok(await ship([{ id: i[0], v: i[1], q: 3 }]) >= 30000, 'vẫn tính ship ' + i);
+    assert.strictEqual(await ship([{ id: vs, v: 0, q: 1 }, { id: d3, v: 0, q: 20 }]), 0, 'mua kèm món khác: freeship cả đơn');
+    assert.match((await req('GET', '/san-pham/fs-men')).text, /Freeship cả đơn/);
+  } finally { for (const id of ids) db.run('DELETE FROM products WHERE id = ?', id); if (co) db.run('UPDATE products SET variants = ?, active = ?, stock = ? WHERE id = ?', co.variants, co.active, co.stock, vs); }
+});
+
 test('Landing Bộ 3: phân loại theo tên, sửa hotline và freeship, giữ utm', async () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'b3-')); process.env.LANDING_BO3_DIR = d; fs.mkdirSync(path.join(d, 'js'));
   fs.writeFileSync(path.join(d, 'index.html'), '<html><head></head><body>0393 266 266 <small>3.519.000₫ · freeship</small><b>3.129.000₫</b></body></html>');
@@ -733,8 +748,8 @@ test('Landing Bộ 3: phân loại theo tên, sửa hotline và freeship, giữ 
   try {
     const b = require('../src/landing-bo3').bang(); assert.deepStrictEqual([b['63:0'], b['63:2'], b['63:3']], [{ v: 2, gia: 3 }, { v: 1, gia: 2 }, undefined]);
     assert.strictEqual((await req('GET', '/bo-3?utm_source=fb')).location, '/bo-3/?utm_source=fb');
-    const t = (await req('GET', '/bo-3/')).text; assert.match(t, /0393 226 266/); assert.doesNotMatch(t, /freeship|0393 266 266/i); assert.match(t, /window\.BO3=/); assert.match(t, /og:image/); assert.match(t, /<b>2₫<\/b>/); assert.doesNotMatch(t, /3\.129|3\.519/); // giá lấy theo web
-    const j = (await req('GET', '/bo-3/js/site.js?v=9')).text; assert.match(j, /cm = to \? 2 : 3;/); assert.match(j, /window\.BO3\(gio\)/); assert.doesNotMatch(j, /freeship/i);
+    const t = (await req('GET', '/bo-3/')).text; assert.match(t, /0393 226 266/); assert.match(t, /freeship/); assert.doesNotMatch(t, /0393 266 266/); assert.match(t, /window\.BO3=/); assert.match(t, /og:image/); assert.match(t, /<b>2₫<\/b>/); assert.doesNotMatch(t, /3\.129|3\.519/); // giá lấy theo web
+    const j = (await req('GET', '/bo-3/js/site.js?v=9')).text; assert.match(j, /cm = to \? 2 : 3;/); assert.match(j, /window\.BO3\(gio\)/); assert.match(j, /Freeship cả đơn/);
     assert.strictEqual((await req('GET', '/bo-3/README.md')).status, 404);
   } finally { if (cu) db.run('UPDATE products SET variants = ?, active = ? WHERE id = 63', cu.variants, cu.active); else db.run('DELETE FROM products WHERE id = 63'); }
   fs.rmSync(d, { recursive: true, force: true }); assert.strictEqual((await req('GET', '/bo-3/')).status, 404); delete process.env.LANDING_BO3_DIR;

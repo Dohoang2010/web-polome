@@ -28,7 +28,8 @@ const km = createPromo({
     shippingFor: async ({ items, province }) => {
       const bySlug = new Map(all('SELECT id, slug, price, variants FROM products').map(p => [p.id, p]));
       const lines = items.map(i => { const p = bySlug.get(Number(i.id)); if (!p) return null; const vs = JSON.parse(p.variants || '[]'), v = vs[Number(i.v) || 0];
-        return { slug: p.slug, qty: Number(i.q) || 1, price: v ? v.price : p.price, basePrice: vs[0] ? vs[0].price : p.price }; }).filter(Boolean);
+        return { slug: p.slug, label: v ? v.label : '', qty: Number(i.q) || 1, price: v ? v.price : p.price, basePrice: vs[0] ? vs[0].price : p.price }; }).filter(Boolean);
+      if (lines.some(l => require('./free-ship').coHop(l.slug, l.label))) return { fee: 0, freeshipMin: 0 }; // có từ 1 hộp canxi: freeship cả đơn
       const s = await loc.quote({ province, method: 'standard', subtotal: 0, lines });
       return { fee: s.fee == null ? s.shipFrom : s.fee, freeshipMin: s.freeshipFrom };
     },

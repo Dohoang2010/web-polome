@@ -74,6 +74,7 @@ ${SELLER}` },
 <h2>2. Phí giao hàng</h2>
 <ul>
 <li>Phí giao hàng tối thiểu <b>{ship_fee}</b>/đơn, đơn nặng hoặc cồng kềnh tính thêm theo cân nặng (cân thật hoặc quy đổi theo kích thước thùng) và khu vực nhận, theo bảng giá đơn vị vận chuyển.</li>
+<li><b>Miễn phí giao hàng</b> cho cả đơn khi có từ 1 hộp váng sữa canxi Calciumore 90 gói (kể cả combo kèm D3K2 hoặc men Sysy). Không áp dụng cho loại 30 gói không hộp.</li>
 <li>Phí giao hàng luôn được hiển thị rõ ở trang Thanh toán trước khi bạn đặt hàng. Cửa hàng không thu thêm khoản phí nào khác ngoài số tiền đã hiển thị.</li>
 </ul>
 <h2>3. Chính sách kiểm hàng</h2>
