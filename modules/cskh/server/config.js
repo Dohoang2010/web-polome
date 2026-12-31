@@ -68,6 +68,7 @@ export const DEFAULT_CONFIG = {
     maxVideoBytes: 25 * 1048576,   // HCK: tối đa 25MB
     allowVideoInChat: true,        // HCK cho gửi video trong chat; đánh giá chỉ nhận ảnh
     perOwner10m: 15, perIp10m: 40, // HCK: 15 tệp / phiên, 40 tệp / IP trong 10 phút
+    perStaff10m: 60,               // nhân viên gửi cho 1 khách: 60 tệp / 10 phút
   },
 };
 

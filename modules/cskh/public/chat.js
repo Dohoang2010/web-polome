@@ -7,7 +7,7 @@
   'use strict';
   if (window.top !== window || document.getElementById('cskhChat')) return;
   const me = document.currentScript;
-  const API = '/api/cskh', KS = 'cskh_chat_s';
+  const API = '/api/cskh', KS = 'cskh_chat_s', MAX_FILES = 10;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = (n) => (Number(n) || 0).toLocaleString('vi-VN') + 'đ';
   const hhmm = (t) => { const d = new Date(Number(t) + 7 * 36e5); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0'); };
@@ -34,7 +34,7 @@
   function attachHtml(a, mine) {
     if (!a) return '';
     if (a.type === 'image') return `<a href="${esc(a.url)}" target="_blank" rel="noopener"><img class="cskh-att-img" src="${esc(a.preview || a.url)}" alt="Ảnh đã gửi" loading="lazy"></a>`;
-    if (a.type === 'video') return `<video class="cskh-att-img" src="${esc(a.preview || a.url)}" controls preload="metadata" playsinline></video>`;
+    if (a.type === 'video') return `<video class="cskh-att-img" src="${esc(a.preview || a.url)}" controls preload="metadata" playsinline></video>${mine || !a.url ? '' : `<a class="cskh-att-open" href="${esc(a.url)}" target="_blank" rel="noopener">Mở video</a>`}`;
     if (a.type === 'product') return `<div class="cskh-att-card">${a.image ? `<img src="${esc(a.image)}" alt="">` : ''}<div><a href="${esc(a.url)}">${esc(a.name)}</a><b>${money(a.price)}</b>${!mine && a.url ? `<a class="cskh-btn" href="${esc(a.url)}">${a.invite ? 'Đặt hàng ngay' : 'Xem sản phẩm'}</a>` : ''}</div></div>`;
     if (a.type === 'cart') return `<div class="cskh-att-card"><div><b>🛒 Giỏ hàng · ${a.count} món</b>${cartLines(a)}<b>Tạm tính ${money(a.total)}</b><small>Chưa gồm phí ship</small></div></div>`;
     if (a.type === 'order') return `<div class="cskh-att-card"><div><b>Đơn ${esc(a.code)}</b><small>${esc(a.date || '')}${a.status ? ' · ' + esc(a.status) : ''}</small><span>${esc(a.summary || '')}</span><b>${a.total ? money(a.total) : ''}</b></div></div>`;
@@ -90,15 +90,25 @@
       sysNote(e.status ? e.message : 'Mạng đang chập chờn, tin chưa gửi được. Bạn thử lại hoặc gọi hotline nhé.');
     } finally { sending = false; loop(); }
   }
+  const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  let fileChain = Promise.resolve(); // nhiều tệp: gửi lần lượt, đúng thứ tự đã chọn
+  function sendFiles(list) {
+    const fs = [...(list || [])];
+    if (fs.length > MAX_FILES) sysNote(`Mỗi lần gửi tối đa ${MAX_FILES} ảnh/video, shop nhận ${MAX_FILES} tệp đầu nhé.`);
+    fs.slice(0, MAX_FILES).forEach((f) => { fileChain = fileChain.then(() => sendFile(f)); });
+  }
   async function sendFile(file) {
     if (!file) return;
-    const isVideo = /^video\//.test(file.type);
-    if (!/^image\//.test(file.type) && !(isVideo && cfg?.chat.video)) return sysNote('Bạn chỉ gửi được ảnh' + (cfg?.chat.video ? ' hoặc video' : '') + ' nhé.');
+    // Máy tính không biết kiểu của ảnh / video iPhone (HEIC, MOV) → xem thêm đuôi tệp
+    const isVideo = /^video\//.test(file.type) || (!file.type && /\.(mov|mp4|m4v|webm)$/i.test(file.name));
+    const isImage = /^image\//.test(file.type) || (!file.type && /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name));
+    if (!isImage && !(isVideo && cfg?.chat.video)) return sysNote('Bạn chỉ gửi được ảnh' + (cfg?.chat.video ? ' hoặc video' : '') + ' nhé.');
     if (isVideo && file.size > 25 * 1048576) return sysNote('Video tối đa 25MB. Bạn gửi video ngắn hơn hoặc gửi ảnh nhé.');
     let blob = file;
     if (!isVideo) try {
       const bm = await createImageBitmap(file); const k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
-      if (k < 1 || file.size > 1.5 * 1048576) { const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height); blob = await new Promise((ok) => c.toBlob((b) => ok(b || file), 'image/jpeg', 0.85)); }
+      const goc = /^image\/(jpeg|png|webp|gif)$/.test(file.type); // kiểu khác (HEIC…) → đổi sang JPG
+      if (file.type !== 'image/gif' && (!goc || k < 1 || file.size > 1.5 * 1048576)) { const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height); blob = await new Promise((ok) => c.toBlob((b) => ok(b || file), 'image/jpeg', 0.85)); }
     } catch { /* gửi nguyên tệp */ }
     const preview = URL.createObjectURL(blob); const tmp = { from: 'customer', pending: true, at: Date.now(), attach: { type: isVideo ? 'video' : 'image', preview } };
     msgs.push(tmp); renderMsgs();
@@ -106,8 +116,9 @@
       if (!s) setS((await post('/chat/start', { page: location.pathname })).s);
       const up = await api(`/upload?for=chat&s=${encodeURIComponent(s)}`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: blob });
       msgs = msgs.filter((m) => m !== tmp);
+      for (let i = 0; sending && i < 100; i++) await sleep(100); // đang gửi tin chữ → chờ, không bỏ rơi tệp
       await send({ attach: { type: up.kind, uploadId: up.id } });
-    } catch (e) { msgs = msgs.filter((m) => m !== tmp); sysNote(e.message); }
+    } catch (e) { msgs = msgs.filter((m) => m !== tmp); sysNote(e.status ? e.message : 'Mạng đang chập chờn, tệp chưa gửi được. Bạn thử lại nhé.'); }
     setTimeout(() => URL.revokeObjectURL(preview), 60000);
   }
 
@@ -161,7 +172,7 @@
         <div class="cskh-chat__msgs" id="cskhChatMsgs" aria-live="polite"></div>
         <div class="cskh-chat__picker" id="cskhChatPicker" hidden></div>
         <div class="cskh-chat__pin" id="cskhChatPin" hidden></div>
-        <div class="cskh-chat__tools">${cfg && cfg.chat.uploads ? `<button type="button" data-chat-file>${ICON_IMG}Ảnh${cfg.chat.video ? '/video' : ''}</button>` : ''}<button type="button" data-pick="product">${ICON_BAG}Sản phẩm</button>${cfg && cfg.chat.orders ? `<button type="button" data-pick="order">${ICON_BOX}Đơn hàng</button>` : ''}<input type="file" id="cskhChatFile" accept="image/*${cfg && cfg.chat.video ? ',video/*' : ''}" hidden></div>
+        <div class="cskh-chat__tools">${cfg && cfg.chat.uploads ? `<button type="button" data-chat-file>${ICON_IMG}Ảnh${cfg.chat.video ? '/video' : ''}</button>` : ''}<button type="button" data-pick="product">${ICON_BAG}Sản phẩm</button>${cfg && cfg.chat.orders ? `<button type="button" data-pick="order">${ICON_BOX}Đơn hàng</button>` : ''}<input type="file" id="cskhChatFile" accept="image/*${cfg && cfg.chat.video ? ',video/*' : ''}" multiple hidden></div>
         <form class="cskh-chat__form" id="cskhChatForm" autocomplete="off"><label class="cskh-sr" for="cskhChatText">Nhập tin nhắn</label><textarea class="cskh-input" id="cskhChatText" rows="1" maxlength="${cfg ? cfg.chat.maxChars : 1000}" placeholder="Nhập tin nhắn…"></textarea><button type="submit" class="cskh-chat__send" aria-label="Gửi">${ICON_SEND}</button></form>
         <div class="cskh-chat__foot">Cần gấp? ${cfg && cfg.hotline ? `<a href="tel:${esc(cfg.hotline.replace(/\s/g, ''))}">Gọi ${esc(cfg.hotline)}</a> · ` : ''}${cfg && cfg.zaloLink ? `<a href="${esc(cfg.zaloLink)}" target="_blank" rel="noopener">Nhắn Zalo</a> · ` : ''}<button type="button" data-cskh-goi-lai>Gọi lại cho tôi</button></div>
       </section>`;
@@ -182,12 +193,12 @@
     });
     w.addEventListener('submit', (e) => { if (e.target.id !== 'cskhTraDon') return; e.preventDefault(); const f = e.target; listOrders({ code: f.code.value.trim().toUpperCase(), phone: f.phone.value.trim() }); });
     w.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) setOpen(false); });
-    document.getElementById('cskhChatFile').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; sendFile(f); });
+    document.getElementById('cskhChatFile').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; sendFiles(f); });
     const o = document.getElementById('cskhChatText');
     const grow = () => { o.style.height = 'auto'; o.style.height = Math.min(120, o.scrollHeight) + 'px'; };
     o.addEventListener('input', grow);
     o.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); document.getElementById('cskhChatForm').requestSubmit(); } });
-    o.addEventListener('paste', (e) => { const f = [...((e.clipboardData || {}).files || [])][0]; if (f && cfg?.chat.uploads) { e.preventDefault(); sendFile(f); } });
+    o.addEventListener('paste', (e) => { const f = [...((e.clipboardData || {}).files || [])]; if (f.length && cfg?.chat.uploads) { e.preventDefault(); sendFiles(f); } });
     document.getElementById('cskhChatForm').addEventListener('submit', (e) => { e.preventDefault(); const v = o.value.trim(); if (!v) return; if (sending) return; o.value = ''; grow(); const a = pinAttach(); send(a ? { text: v, attach: a } : { text: v }, { text: v }); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { poll(); loop(); } else clearTimeout(timer); });
     document.addEventListener('click', (e) => {

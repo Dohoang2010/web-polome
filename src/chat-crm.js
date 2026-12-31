@@ -1,9 +1,11 @@
 // NỐI CHAT WEBSITE ↔ CRM (crm.polome.vn › Chat Website), theo chuẩn "chatApi" CRM đang dùng:
 //   CRM gọi web:  GET /api?action=chatApi&key=…&viec=ds | xem | traLoi | webhook
+//   CRM gửi ảnh / video: POST /api?action=chatApi&viec=guiTep&phien=…&nv=…  thân = nguyên tệp (application/octet-stream), khoá ở header x-hck-chat-key
 //   Web đẩy CRM:  POST <địa chỉ CRM đăng ký> kèm header x-hck-chat-key, mỗi khi có tin mới.
 // Khoá = POLOME_CSKH_CHAT_API_KEY trong .env (CRM giữ cùng khoá ở CHAT_API_KEY). Trống = cổng đóng.
 const crypto = require('crypto');
 const fs = require('fs');
+const express = require('express');
 const { all, get } = require('./db');
 const { dataFile, imgV } = require('./util');
 
@@ -59,6 +61,24 @@ async function api(req, res, next) {
   } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
 }
 
+// POST /api?action=chatApi&viec=guiTep – kiểm khoá TRƯỚC khi nhận tệp
+function guiTep(req, res, next) {
+  if (req.query.action !== 'chatApi') return next();
+  if (!keyOk(req.get('x-hck-chat-key'))) return res.status(401).json({ ok: false, error: 'Sai khoá' });
+  if (req.query.viec !== 'guiTep') return res.json({ ok: false, error: 'viec không hợp lệ' });
+  const { service } = require('./cskh'), max = Math.max(service.cfg.upload.maxImageBytes, service.cfg.upload.maxVideoBytes);
+  express.raw({ type: 'application/octet-stream', limit: max })(req, res, async loi => {
+    if (loi) return res.status(loi.status || 400).json({ ok: false, error: loi.status === 413 ? `Tệp quá lớn (tối đa ${Math.round(max / 1048576)}MB)` : 'Chưa nhận được tệp' });
+    try {
+      const id = String(req.query.phien || '');
+      const u = await service.upload(Buffer.isBuffer(req.body) ? req.body : null, { purpose: 'chat', s: id, staff: true });
+      if (!u.ok) return res.status(u.status || 400).json({ ok: false, error: u.msg });
+      const r = await service.chat.adminReply(id, { attach: { type: u.kind, uploadId: u.id } }, String(req.query.nv || 'Polome'));
+      res.json(r.ok ? { ok: true, tin: tin(r.message) } : { ok: false, error: r.msg });
+    } catch (e) { res.status(500).json({ ok: false, error: e.message }); }
+  });
+}
+
 // Tin mới (khách / tự trả lời / nhân viên) → đẩy sang CRM. Gọi sau khi lưu tin.
 function push(m) {
   const url = load().url; if (!url || !KEY() || !m) return;
@@ -83,4 +103,4 @@ function productLink(req, res) {
   res.redirect(301, p ? '/san-pham/' + p.slug : '/san-pham');
 }
 
-module.exports = { api, push, dataJs, productLink, tin, phien };
+module.exports = { api, guiTep, push, dataJs, productLink, tin, phien };

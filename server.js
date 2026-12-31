@@ -105,6 +105,7 @@ app.use(async (req, res, next) => { res.locals.fp = req.path.startsWith('/admin'
 app.use('/api/crm', require('./src/crm').api); // cổng kết nối CRM (khoá API)
 const chatCrm = require('./src/chat-crm'); // chat website ↔ CRM (chatApi)
 app.get('/api', chatCrm.api);
+app.post('/api', chatCrm.guiTep); // CRM gửi ảnh / video cho khách
 app.get('/js/data.js', chatCrm.dataJs);
 app.get('/product.html', chatCrm.productLink);
 const reports = require('./src/bao-cao'); // gói 10: thống kê, nguồn khách, thành viên

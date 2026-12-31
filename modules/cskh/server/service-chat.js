@@ -53,8 +53,7 @@ export function chatService(c) {
   /** Đính kèm khách gửi. Ảnh/video: mã tệp của chính cuộc chat. Sản phẩm: lấy từ danh mục. Đơn: phải là đơn của tài khoản đang đăng nhập. */
   async function resolveAttach(a, conv, user, { staff = false } = {}) {
     if (!a || typeof a !== 'object') return null;
-    if (a.type === 'image' || a.type === 'video') {
-      if (staff) return null;
+    if (a.type === 'image' || a.type === 'video') { // khách và nhân viên: tệp phải thuộc đúng cuộc chat này
       const u = await store.getUpload(String(a.uploadId || ''));
       return u && u.owner === 'c:' + conv.id && u.purpose === 'chat' ? { type: u.kind, url: u.url } : null;
     }
@@ -169,7 +168,7 @@ export function chatService(c) {
       if (conv.unreadShop) await store.updateConversation(conv.id, { unreadShop: 0 });
       return { ok: true, conversation: { ...conversationRow(conv), unread: 0, phoneMasked: maskPhone(conv.phone) }, messages: list.map(publicMessage) };
     },
-    /** Nhân viên trả lời: chữ và/hoặc sản phẩm (invite=true → khách thấy nút "Đặt hàng ngay"). */
+    /** Nhân viên trả lời: chữ, ảnh / video (đã tải lên cho cuộc chat này) và/hoặc sản phẩm (invite=true → khách thấy nút "Đặt hàng ngay"). */
     async adminReply(id, { text, attach } = {}, actor = 'Nhân viên') {
       const conv = conversationIdOk(id) ? await store.getConversation(id) : null;
       if (!conv) return { ok: false, msg: 'Không thấy cuộc chat' };

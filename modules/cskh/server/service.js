@@ -83,8 +83,9 @@ export function createCskhService({ store, config = {}, secrets = {}, hooks = {}
     /**
      * Nhận tệp (ảnh đánh giá / ảnh, video chat). Kiểm nội dung tệp, rồi giao cho hook saveUpload của Polome lưu.
      * purpose 'review' cần đăng nhập; 'chat' cần mã cuộc chat của chính người gửi.
+     * staff=true: nhân viên gửi cho khách (nơi gọi PHẢI kiểm quyền trước) – không bao giờ lấy từ dữ liệu trình duyệt gửi lên.
      */
-    async upload(buf, { purpose, user, s, ip = '' } = {}) {
+    async upload(buf, { purpose, user, s, ip = '', staff = false } = {}) {
       if (typeof hooks.saveUpload !== 'function') return { ok: false, status: 501, msg: 'Web chưa bật tải ảnh' };
       let owner = '';
       if (purpose === 'review') {
@@ -92,10 +93,10 @@ export function createCskhService({ store, config = {}, secrets = {}, hooks = {}
         owner = 'u:' + user.id;
       } else if (purpose === 'chat') {
         const conv = conversationIdOk(s) ? await store.getConversation(s) : null;
-        if (!conv || !chat.canAccess(conv, user)) return { ok: false, status: 403, msg: 'Phiên chat không hợp lệ' };
+        if (!conv || !(staff || chat.canAccess(conv, user))) return { ok: false, status: 403, msg: 'Phiên chat không hợp lệ' };
         owner = 'c:' + conv.id;
       } else return { ok: false, status: 400, msg: 'Thiếu mục đích tải tệp' };
-      if (!limiter.hit('upo:' + owner, cfg.upload.perOwner10m, 600e3) || !limiter.hit('upi:' + ip, cfg.upload.perIp10m, 600e3)) return { ok: false, status: 429, msg: 'Bạn gửi nhiều tệp quá, chờ ít phút rồi gửi tiếp nhé' };
+      if (staff ? !limiter.hit('ups:' + owner, cfg.upload.perStaff10m, 600e3) : !limiter.hit('upo:' + owner, cfg.upload.perOwner10m, 600e3) || !limiter.hit('upi:' + ip, cfg.upload.perIp10m, 600e3)) return { ok: false, status: 429, msg: 'Bạn gửi nhiều tệp quá, chờ ít phút rồi gửi tiếp nhé' };
       const chk = checkUpload(buf, purpose, cfg); if (!chk.ok) return chk;
       const saved = await hooks.saveUpload({ buffer: buf, ext: chk.type.ext, mime: chk.type.mime, kind: chk.type.kind, purpose });
       if (!saved || !saved.url) return { ok: false, status: 500, msg: 'Chưa lưu được tệp, thử lại sau' };

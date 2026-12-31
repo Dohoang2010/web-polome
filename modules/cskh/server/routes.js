@@ -44,6 +44,11 @@ export function buildRoutes(s, secrets = {}) {
     { method: 'GET', path: `${A}/admin/chats`, auth: PERMS.CHAT, handler: () => s.chat.adminList() },
     { method: 'GET', path: `${A}/admin/chats/:id`, auth: PERMS.CHAT, handler: (ctx) => s.chat.adminOpen(ctx.params.id, { after: q(ctx, 'after', 20) }) },
     { method: 'POST', path: `${A}/admin/chats/:id/reply`, auth: PERMS.CHAT, handler: (ctx) => s.chat.adminReply(ctx.params.id, ctx.body, ctx.actor) },
+    { method: 'POST', path: `${A}/admin/chats/:id/upload`, auth: PERMS.CHAT, raw: true, handler: async (ctx) => {
+      const r = await s.upload(ctx.raw, { purpose: 'chat', s: ctx.params.id, staff: true });
+      if (!r.ok && r.status) throw new HttpError(r.status, r.msg);
+      return r;
+    } },
     { method: 'GET', path: `${A}/admin/products`, auth: PERMS.CHAT, handler: (ctx) => s.products(q(ctx, 'q')) },
     { method: 'GET', path: `${A}/admin/callbacks`, auth: PERMS.CALLBACK, handler: (ctx) => s.callbacks.adminList({ status: q(ctx, 'status', 20) }) },
     { method: 'POST', path: `${A}/admin/callbacks/:id`, auth: PERMS.CALLBACK, handler: (ctx) => s.callbacks.adminUpdate(ctx.params.id, ctx.body, ctx.actor) },

@@ -947,6 +947,24 @@ test('Chat: khách gửi ảnh / video, quản trị và CRM thấy; tệp lạ,
     assert.deepStrictEqual([m.attach.type, m.attach.url], [kind, u.url]);
     assert.deepStrictEqual(require('../src/chat-crm').tin(m).dk, { loai, url: u.url }, 'CRM nhận đúng ảnh / video');
   }
+  // Shop → khách: từ trang quản trị web và từ CRM
+  const qt = async (id, buf, cookie) => { const r = await fetch(`${base}/api/cskh/admin/chats/${id}/upload`, { method: 'POST', headers: { 'content-type': 'application/octet-stream', cookie: cookie || '' }, body: buf }); return { status: r.status, ...(await r.json()) }; };
+  assert.strictEqual((await qt(a.s, png)).status, 403, 'chưa đăng nhập quản trị thì không gửi được');
+  const ua = await qt(a.s, png, jar.adm); assert.ok(ua.ok, ua.msg); xoa.push(path.join(__dirname, '..', 'public', ua.url));
+  assert.ok((await J(`/api/cskh/admin/chats/${a.s}/reply`, { attach: { type: 'image', uploadId: ua.id } }, 'adm')).ok);
+  assert.strictEqual((await J(`/api/cskh/admin/chats/${b.s}/reply`, { attach: { type: 'image', uploadId: ua.id } }, 'adm')).ok, false, 'tệp của khách này không gửi nhầm sang khách khác');
+  const K = 'k'.repeat(32), crm = async (id, buf, key) => { const r = await fetch(`${base}/api?action=chatApi&viec=guiTep&nv=Polome&phien=${id}`, { method: 'POST', headers: { 'content-type': 'application/octet-stream', 'x-hck-chat-key': key }, body: buf }); return { status: r.status, ...(await r.json()) }; };
+  assert.strictEqual((await crm(a.s, png, K)).status, 401, 'chưa đặt khoá = cổng đóng');
+  process.env.POLOME_CSKH_CHAT_API_KEY = K;
+  try {
+    assert.strictEqual((await crm(a.s, png, 'sai')).status, 401);
+    const c = await crm(a.s, mp4, K); assert.ok(c.ok, c.error); assert.strictEqual(c.tin.tu, 'nv'); assert.strictEqual(c.tin.dk.loai, 'video'); xoa.push(path.join(__dirname, '..', 'public', c.tin.dk.url));
+    assert.strictEqual((await crm(a.s, Buffer.from('khong phai anh hay video'), K)).status, 415);
+    assert.strictEqual((await crm('c' + '0'.repeat(24), png, K)).status, 403);
+    assert.strictEqual((await crm(a.s, Buffer.alloc(26 * 1048576), K)).status, 413);
+  } finally { delete process.env.POLOME_CSKH_CHAT_API_KEY; }
+  const kh = JSON.parse((await req('GET', `/api/cskh/chat/poll?s=${a.s}&after=0`, { who: 'chat3' })).text).messages.filter(m => m.from === 'shop').map(m => m.attach.type);
+  assert.deepStrictEqual(kh, ['image', 'video'], 'khách nhận đủ ảnh và video shop gửi');
   assert.strictEqual((await gui(a.s, Buffer.from('<svg onload=alert(1)>________________'))).status, 415);
   assert.strictEqual((await gui('sai-phien', png)).status, 403);
   xoa.forEach(f => fs.rmSync(f));

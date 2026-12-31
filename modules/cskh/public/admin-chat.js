@@ -6,8 +6,8 @@
 
   function attach(a) {
     if (!a) return '';
-    if (a.type === 'image') return `<a class="ca-att" href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="Ảnh khách gửi"></a>`;
-    if (a.type === 'video') return `<span class="ca-att"><video src="${esc(a.url)}" controls preload="metadata"></video></span>`;
+    if (a.type === 'image') return `<a class="ca-att" href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.url)}" alt="Ảnh trong chat"></a>`;
+    if (a.type === 'video') return `<span class="ca-att"><video src="${esc(a.url)}" controls preload="metadata" playsinline></video><a href="${esc(a.url)}" target="_blank" rel="noopener">Mở video ↗</a></span>`;
     if (a.type === 'product') return `<div class="ca-att-card"><b>${esc(a.name)}</b> · ${money(a.price)}${a.invite ? ' · <i>đã mời đặt hàng</i>' : ''} <a href="${esc(a.url)}" target="_blank" rel="noopener">Xem ↗</a></div>`;
     if (a.type === 'cart') return `<div class="ca-att-card"><b>🛒 Giỏ hàng của khách · ${a.count} món</b>${a.lines.map((l) => `<br>${esc(l.name)}${l.variant ? ` – ${esc(l.variant)}` : ''} <b>x${l.qty}</b> · ${money(l.price * l.qty)}`).join('')}<br>${a.discount ? `Giảm ${money(a.discount)} · ` : ''}<b>Tạm tính ${money(a.total)}</b> (chưa gồm ship)</div>`;
     if (a.type === 'order') return `<div class="ca-att-card"><b>Đơn ${esc(a.code)}</b> · ${esc(a.date)} · ${esc(a.status)}<br>${esc(a.summary)} · <b>${money(a.total)}</b></div>`;
@@ -20,7 +20,7 @@
         <div class="ca-chat__msgs" id="caMsgs" aria-live="polite"></div>
         <div class="ca-chat__pick" id="caPick" hidden></div>
         <div class="ca-chat__tpl">${tpl.map((t, i) => `<button type="button" data-tpl="${i}" title="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-        <form class="ca-chat__form" id="caForm"><button type="button" class="ca-btn ca-btn--ghost" id="caPickBtn">Sản phẩm</button><textarea class="ca-input" id="caText" aria-label="Câu trả lời" rows="2" maxlength="2000" placeholder="Nhập câu trả lời… (Enter để gửi, Shift+Enter xuống dòng)" disabled></textarea><button class="ca-btn" type="submit" id="caSend" disabled>Gửi</button></form>
+        <form class="ca-chat__form" id="caForm"><button type="button" class="ca-btn ca-btn--ghost" id="caPickBtn">Sản phẩm</button><button type="button" class="ca-btn ca-btn--ghost" id="caFileBtn" title="Gửi ảnh / video (dán Ctrl+V cũng được)" disabled>Ảnh/video</button><input type="file" id="caFile" accept="image/*,video/*" multiple hidden><textarea class="ca-input" id="caText" aria-label="Câu trả lời" rows="2" maxlength="2000" placeholder="Nhập câu trả lời… (Enter để gửi, Shift+Enter xuống dòng)" disabled></textarea><button class="ca-btn" type="submit" id="caSend" disabled>Gửi</button></form>
         <p class="ca-muted ca-small" style="margin:0 12px 10px">Khách nhận tin trong khung chat trên web sau vài giây.</p></section></div>`;
   }
   function renderList() {
@@ -56,7 +56,7 @@
   function choose(id) {
     cur = id; lastId = 0; msgs = []; history.replaceState(null, '', '/admin/chat#' + id);
     document.getElementById('caChat').classList.add('has-open');
-    document.getElementById('caText').disabled = false; document.getElementById('caSend').disabled = false;
+    document.getElementById('caText').disabled = false; document.getElementById('caSend').disabled = false; document.getElementById('caFileBtn').disabled = false;
     renderList(); loadMsgs(true).then(() => CA.refreshSummary().catch(() => {}));
   }
   async function reply(text, att) {
@@ -64,6 +64,26 @@
     const btn = document.getElementById('caSend'); btn.disabled = true;
     try { const r = await CA.post(`/chats/${encodeURIComponent(cur)}/reply`, { text, attach: att || null }); msgs.push(r.message); lastId = Math.max(lastId, r.message.id); renderMsgs(); loadList(); }
     catch (e) { CA.toast(e.message, true); } finally { btn.disabled = false; }
+  }
+  /* Ảnh chụp điện thoại thu về 1600px JPG trước khi gửi; video gửi nguyên (tối đa 25MB) */
+  async function nen(f) {
+    if (/^video\//.test(f.type) || f.type === 'image/gif' || (f.size < 1.5 * 1048576 && /^image\/(jpeg|png|webp)$/.test(f.type))) return f;
+    try { const bm = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bm.width, bm.height)), c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height); return await new Promise((ok) => c.toBlob((b) => ok(b || f), 'image/jpeg', 0.85)); } catch { return f; }
+  }
+  async function sendFiles(list) {
+    const id = cur, fs = [...list].slice(0, 10), btn = document.getElementById('caFileBtn'); if (!id || !fs.length || btn.disabled) return;
+    if (list.length > 10) CA.toast('Mỗi lần gửi tối đa 10 tệp, đã lấy 10 tệp đầu', true);
+    btn.disabled = true;
+    try {
+      for (let i = 0; i < fs.length; i++) {
+        btn.textContent = `Đang gửi ${i + 1}/${fs.length}`;
+        if (/^video\//.test(fs[i].type) && fs[i].size > 25 * 1048576) throw new Error(`Video "${fs[i].name}" quá 25MB`);
+        const up = await CA.api(`/chats/${encodeURIComponent(id)}/upload`, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: await nen(fs[i]) });
+        const r = await CA.post(`/chats/${encodeURIComponent(id)}/reply`, { attach: { type: up.kind, uploadId: up.id } });
+        if (cur === id && !msgs.some((m) => m.id === r.message.id)) { msgs.push(r.message); lastId = Math.max(lastId, r.message.id); renderMsgs(); }
+      }
+    } catch (e) { CA.toast(e.message, true); } finally { btn.disabled = false; btn.textContent = 'Ảnh/video'; loadList(); }
   }
   async function pick(q) {
     const p = document.getElementById('caPick'); p.hidden = !picking; if (!picking) return;
@@ -80,10 +100,13 @@
       const c = t.closest('[data-conv]'); if (c) return choose(c.dataset.conv);
       if (t.closest('[data-back]')) { document.getElementById('caChat').classList.remove('has-open'); return; }
       const tp = t.closest('[data-tpl]'); if (tp) { const x = document.getElementById('caText'); x.value = CA.info().templates[Number(tp.dataset.tpl)]; x.focus(); return; }
+      if (t.id === 'caFileBtn') { document.getElementById('caFile').click(); return; }
       if (t.id === 'caPickBtn') { picking = !picking; pick(''); return; }
       const sp = t.closest('[data-sp]'); if (sp) { picking = false; document.getElementById('caPick').hidden = true;
         return reply(sp.dataset.invite ? 'Dạ bạn tham khảo sản phẩm này nhé, bấm "Đặt hàng ngay" để đặt nhanh ạ.' : '', { type: 'product', id: sp.dataset.sp, invite: !!sp.dataset.invite }); }
     });
+    el.addEventListener('change', (e) => { if (e.target.id !== 'caFile') return; const f = [...e.target.files]; e.target.value = ''; sendFiles(f); });
+    el.addEventListener('paste', (e) => { const f = [...((e.clipboardData || {}).files || [])]; if (e.target.id === 'caText' && f.length) { e.preventDefault(); sendFiles(f); } });
     el.addEventListener('input', (e) => { if (e.target.id === 'caPickQ') pick(e.target.value); });
     el.addEventListener('submit', (e) => { if (e.target.id !== 'caForm') return; e.preventDefault(); const x = document.getElementById('caText'); const v = x.value; x.value = ''; reply(v); });
     el.addEventListener('keydown', (e) => { if (e.target.id === 'caText' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); document.getElementById('caForm').requestSubmit(); } });
