@@ -24,7 +24,8 @@ function orderJson(o) {
     note: o.note, admin_note: o.admin_note, payment: o.payment,
     subtotal: o.subtotal, discount: o.discount, shipping: o.shipping, total: o.total, coupon: o.coupon,
     gift: promo.gift ? promo.gift.text || '' : '',
-    items: all('SELECT i.product_id, p.sku, i.name, i.variant, i.price, i.qty FROM order_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.order_id = ?', o.id),
+    items: all('SELECT i.product_id, p.sku, i.name, i.variant, i.price, i.qty FROM order_items i LEFT JOIN products p ON p.id = i.product_id WHERE i.order_id = ? ORDER BY i.id', o.id)
+      .map(i => { const g = (promo.goc || []).find(x => x.id === i.product_id && x.variant === i.variant); return { ...i, list_price: g && g.gia > i.price ? g.gia : i.price }; }), // list_price = giá trước giảm
     history: all('SELECT status, note, by_user, created_at FROM order_logs WHERE order_id = ? ORDER BY id', o.id),
   };
 }

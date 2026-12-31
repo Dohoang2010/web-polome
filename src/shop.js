@@ -168,6 +168,13 @@ function newCode() {
   }
 }
 
+/** Giá trước giảm (giá web gạch ngang) của 1 dòng hàng; 0 = không giảm. Ghi vào đơn lúc đặt để CRM biết khách được giảm bao nhiêu. */
+function giaGoc(l) {
+  const p = get('SELECT price, old_price, variants FROM products WHERE id = ?', Number(l.id)); if (!p) return 0;
+  const v = JSON.parse(p.variants || '[]')[Number(l.v) || 0] || p, g = Math.max(Number(v.price) || 0, Number(v.old_price) || 0);
+  return g > l.price ? g : 0;
+}
+
 // Đặt hàng COD
 async function createOrder(body, customer) {
   const customerId = customer && customer.id;
@@ -180,7 +187,7 @@ async function createOrder(body, customer) {
   const province = addr.tinh, address = [addr.chiTiet, addr.xa].filter(Boolean).join(', ').slice(0, 300);
   const code = newCode();
   const { q, summary } = await quoteFull(body, customer, code);
-  const km = require('./khuyen-mai');
+  const km = require('./khuyen-mai'), goc = q.lines.map(l => ({ id: Number(l.id), variant: l.variant, gia: giaGoc(l) })).filter(x => x.gia);
   if (!q.lines.length || q.ship.fee === null) {
     km.orderStatusChanged(code, 'cancelled'); // trả lượt mã đã giữ
     throw new Error(!q.lines.length ? q.errors[0] || 'Giỏ hàng trống' : 'Vui lòng chọn tỉnh / thành phố để tính phí giao hàng');
@@ -197,7 +204,7 @@ async function createOrder(body, customer) {
 
     const orderId = insert('orders', {
       code, customer_id: cus.id, name, phone, email: String(body.email || '').slice(0, 100), address, province,
-      note: note.slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: body.payment === 'bank' ? 'bank' : 'cod', client_order_id: String(body.clientOrderId || '').slice(0, 60), promo: JSON.stringify(summary || {}),
+      note: note.slice(0, 500), subtotal: q.subtotal, discount: q.discount, shipping: q.shipping, total: q.total, coupon: q.coupon, payment: body.payment === 'bank' ? 'bank' : 'cod', client_order_id: String(body.clientOrderId || '').slice(0, 60), promo: JSON.stringify({ ...(summary || {}), ...(goc.length ? { goc } : {}) }),
     });
     for (const l of q.lines) {
       insert('order_items', { order_id: orderId, product_id: l.id, name: l.name, variant: l.variant, image: l.image, price: l.price, qty: l.qty });

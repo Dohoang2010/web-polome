@@ -724,6 +724,20 @@ test('Landing Hexacare 4 chai: gắn pixel, nút mua đúng loại vào giỏ, l
   delete process.env.LANDING_HX_DIR;
 });
 
+test('Đơn hàng giữ giá trước giảm và gửi sang CRM (list_price)', async () => {
+  const db = require('../src/db'), shop = require('../src/shop'), slug = 'gia-goc-thu';
+  db.run('INSERT INTO products (name, slug, category_id, price, stock, variants, active) VALUES (?, ?, ?, 715500, 50, ?, 1)', slug, slug, get('SELECT id FROM categories LIMIT 1').id, JSON.stringify([{ label: 'Giảm', price: 715500, old_price: 795000 }, { label: 'Thường', price: 100000 }]));
+  const id = get('SELECT id FROM products WHERE slug = ?', slug).id;
+  try {
+    const o = await shop.createOrder({ name: 'Khách thử', phone: '0901112233', province: 'Hà Nội', address: 'Số 5', items: [{ id, v: 0, q: 1 }, { id, v: 1, q: 2 }] });
+    const key = (await req('POST', '/admin/crm/key', { body: {}, who: 'adm' })).text.match(/plm_[\w-]+/)[0];
+    const j = await (await fetch(base + '/api/crm/orders/' + o.code, { headers: { 'x-api-key': key } })).json();
+    assert.deepStrictEqual(j.order.items.map(i => [i.variant, i.price, i.list_price]), [['Giảm', 715500, 795000], ['Thường', 100000, 100000]]);
+    db.run('UPDATE products SET variants = ? WHERE id = ?', JSON.stringify([{ label: 'Giảm', price: 999000 }]), id); // đổi giá sau khi đặt: đơn cũ giữ nguyên
+    assert.strictEqual((await (await fetch(base + '/api/crm/orders/' + o.code, { headers: { 'x-api-key': key } })).json()).order.items[0].list_price, 795000);
+  } finally { db.run('UPDATE products SET active = 0 WHERE id = ?', id); }
+});
+
 test('Freeship cả đơn khi có từ 1 hộp váng sữa canxi (31/12/2026)', async () => {
   const db = require('../src/db'), c = get('SELECT id FROM categories LIMIT 1').id, ids = [];
   const them = (slug, labels) => { db.run('INSERT INTO products (name, slug, category_id, price, stock, variants, active) VALUES (?, ?, ?, 1000000, 50, ?, 1)', slug, slug, c, JSON.stringify(labels.map(label => ({ label, price: 1000000 })))); const id = get('SELECT id FROM products WHERE slug = ?', slug).id; ids.push(id); return id; };

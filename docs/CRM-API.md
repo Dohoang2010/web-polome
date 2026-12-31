@@ -37,10 +37,12 @@ Trả các đơn có `updated_at` **sau** mốc `since`, xếp theo `updated_at`
     "shipping_address": { "province": "Hà Nội", "address": "12 Hàng Bài, Phường Hoàn Kiếm" },
     "note": "", "admin_note": "", "payment": "cod",
     "subtotal": 435000, "discount": 43500, "shipping": 30000, "total": 421500, "coupon": "POLOME10", "gift": "",
-    "items": [{ "product_id": 1, "sku": "", "name": "Miến gà…", "variant": "Thùng 6 hộp", "price": 435000, "qty": 1 }],
+    "items": [{ "product_id": 1, "sku": "", "name": "Miến gà…", "variant": "Thùng 6 hộp", "price": 435000, "qty": 1, "list_price": 435000 }],
     "history": [{ "status": "pending", "note": "Khách đặt hàng", "by_user": "Khách", "created_at": "2026-12-01 19:30:05" }]
   }] }
 ```
+
+`price` là giá khách trả cho 1 món (đã trừ flash sale / giảm giá sản phẩm), `list_price` là giá trước giảm (bằng `price` nếu không giảm). `discount` là phần giảm thêm trên cả đơn (mã, combo, điểm).
 
 Trạng thái đơn: `pending` (chờ xác nhận) · `confirmed` (đã xác nhận) · `shipping` (đang giao) · `done` (hoàn thành) · `cancelled` (đã huỷ).
 
