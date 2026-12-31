@@ -382,6 +382,14 @@ test('Cổng CRM: đóng khi chưa có khoá, lấy đơn bằng khoá, CRM đ�
   assert.strictEqual((await get2('/api/crm/orders', 'sai')).status, 401);
   const list = await (await get2('/api/crm/orders?limit=500')).json();
   assert.ok(list.ok && list.count > 0 && list.orders[0].items.length);
+  // tài khoản nhận tiền: CRM đọc đúng cái đang cài trên web, không có khoá thì không đọc được
+  const { settings, saveSettings } = require('../src/db'), cu = settings();
+  assert.strictEqual((await get2('/api/crm/bank', 'sai')).status, 401);
+  saveSettings({ ...cu, pay_bank_account: '' });
+  assert.strictEqual((await (await get2('/api/crm/bank')).json()).bank, null);
+  saveSettings({ ...cu, pay_bank_name: 'Ngân hàng thử', pay_bank_bin: '970436', pay_bank_account: '0123 456', pay_bank_holder: 'CTY THU' });
+  assert.deepStrictEqual((await (await get2('/api/crm/bank')).json()).bank, { name: 'Ngân hàng thử', bin: '970436', account: '0123456', holder: 'CTY THU' });
+  saveSettings({ ...cu, pay_bank_name: cu.pay_bank_name || '', pay_bank_bin: cu.pay_bank_bin || '', pay_bank_account: cu.pay_bank_account || '', pay_bank_holder: cu.pay_bank_holder || '' });
   // webhook: dựng máy nhận thử
   const got = [];
   const srv = http.createServer((rq, rs) => { let b = ''; rq.on('data', d => (b += d)); rq.on('end', () => { got.push({ b, sig: rq.headers['x-polome-signature'], ev: rq.headers['x-polome-event'] }); rs.end('ok'); }); });
